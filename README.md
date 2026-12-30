@@ -62,6 +62,11 @@ The result is in `source/out`.
 
 This covers the author's own work. Third-party parts keep their own licence (texts in `licences/`). One of them is not MIT: Huiver's reverb, `source/src/huiver_reverb.h`, is LGPL 2.1. If you pass on Huiver, keep the source and the licence texts with it.
 
+## Contributors
+
+- **Jeroen van Zutphen** ([vanzea](https://github.com/vanzea)): concept, design and direction, the KROES synthesizer, and testing on the Maschine+
+- **Claude** (Anthropic): programming, computer tests and manual, working to Jeroen's instructions
+
 ## Credits
 
 - **Huiver** is a port of [Audrey II](https://github.com/Synthux-Academy/Audrey-II) by Synthux Academy (concept and firmware: Nick Donaldson; MIT). It uses DaisySP by Electrosmith (MIT, with a reverb under LGPL 2.1). See `licences/HUIVER-CREDITS.txt`.
