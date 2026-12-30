@@ -96,8 +96,7 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. At the time of writing only an early Slagwerk has been loaded on the Maschine+ itself; '
-            'the current versions have not yet been confirmed on the hardware.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All eleven have been verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -372,7 +371,7 @@ story += bullets([
 story += [P('The model is a stand-in for ears, not a replacement. A high score means that a sound has the features this model learned for that label, not that it sounds right to you. '
             'The reference recordings and the model were used only to measure: nothing of them is in the plug-in. '
             'Other checks on 2.0: the Steinberg validator passes all 47 tests; 105 minutes of audio with knobs turned at random, scenes switched, pads hit and block sizes varied, at sample rates from 22 to 192 kHz, gave no bad sample. '
-            'It has not yet been run on the Maschine+ itself.', 'note')]
+            'It has been verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Huiver
 story += plugin('Huiver', '1.0.0', 'Drone synthesizer', 'a port of Audrey II, the open-source "droning horroscape generator"')
@@ -711,6 +710,10 @@ story += bullets([
     '<b>Games and other visuals</b>, for when the music is running.',
 ])
 story += [P('The plug-ins in this manual can be downloaded from the same page, under Other tools. His music is on ' '<a href="https://soundcloud.com/vanzea" color="#b4541a">soundcloud.com/vanzea</a>.')]
+story += [P('Source code and licence', 'h2'),
+          P('The plug-ins and their source code are on <a href="https://github.com/vanzea/Native-Instruments-Maschine-Plus-Plugins" color="#b4541a">GitHub</a>, under the MIT licence: '
+            'you may use, change and share them, also commercially, as long as the copyright notice stays with them. They come without warranty. '
+            'Parts made by others keep their own licence; Huiver\u2019s reverb falls under the LGPL 2.1. The texts are in the folder "licences".')]
 
 # ------------------------------------------------------------------ page furniture
 def furniture(c, doc):

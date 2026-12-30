@@ -29,7 +29,7 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. The current versions have not all been confirmed on the Maschine+ itself, so save your project before you try one. They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All eleven have been verified on the Maschine+ itself. They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 
@@ -39,6 +39,7 @@ Every plug-in passes Steinberg's VST3 validator and a test host on a computer. T
 | `MrJeroen-plugins-manual.pdf` | The manual |
 | `TECHNICAL-NOTES.txt` | How each plug-in works, what was measured, known limits |
 | `source/` | Commented source code, tests, and the browser pages some plug-ins are based on |
+| `LICENSE` | The MIT licence for this project |
 | `licences/` | Licences of third-party code |
 
 ## Build from source
@@ -55,7 +56,13 @@ pip install ziglang
 
 The result is in `source/out`.
 
-## Credits and licences
+## Licence
+
+[MIT](LICENSE), copyright 2026 Jeroen van Zutphen. You may use, change and share the plug-ins and their source, also commercially, as long as the copyright notice stays with them. There is no warranty.
+
+This covers the author's own work. Third-party parts keep their own licence (texts in `licences/`). One of them is not MIT: Huiver's reverb, `source/src/huiver_reverb.h`, is LGPL 2.1. If you pass on Huiver, keep the source and the licence texts with it.
+
+## Credits
 
 - **Huiver** is a port of [Audrey II](https://github.com/Synthux-Academy/Audrey-II) by Synthux Academy (concept and firmware: Nick Donaldson; MIT). It uses DaisySP by Electrosmith (MIT, with a reverb under LGPL 2.1). See `licences/HUIVER-CREDITS.txt`.
 - **Rondzing** is based on a browser page that describes itself as an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa. **Dreun** is based on a browser page that describes itself as rebuilt from a teardown of the plug-in Open Kick. Neither is affiliated with those products.

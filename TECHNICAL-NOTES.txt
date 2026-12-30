@@ -7,6 +7,8 @@ DIEP 1.0.0 - bass synthesizer after the TR-808 bass drum
 RONDZING 1.0.0 - struck, scraped and bowed wood and springs with feedback
 ZWAAR 1.3.0 - overdriven bass synthesizer
 KROES 1.2.0 - synthesizer with 825 factory presets                       (vendor: MrJeroen)
+By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
+own licence, see the folder "licences". All eleven are verified on the Maschine+ itself.
 VST3 instruments, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument; Dreun can be that instrument.
 
@@ -191,7 +193,7 @@ VELDWERK - stereo ambience that sounds like a field recording, all synthesized, 
   The measuring tools and what the probes showed: source/tools/MEASURING.txt.
   Other checks: Steinberg validator 47 of 47 tests; 105 minutes of audio with knobs turned at random,
   scenes switched, pads hit and block sizes varied at 22 to 192 kHz: no bad sample, never more than 61
-  of the 256 grains in use. Not yet run on the Maschine+ itself.
+  of the 256 grains in use. Verified on the Maschine+ itself.
 
 HUIVER - a feedback drone synthesizer: a port of Audrey II, the open-source instrument by Synthux Academy
   (https://github.com/Synthux-Academy/Audrey-II, concept and firmware by Nick Donaldson).
@@ -208,7 +210,7 @@ HUIVER - a feedback drone synthesizer: a port of Audrey II, the open-source inst
   settings of 12 seconds, all knobs turned halfway, identical in every bit at 48 kHz. The original only
   runs at 48 kHz; at other rates Huiver is scaled to match but not identical.
   Other checks: Steinberg validator 47 of 47 tests; 20 minutes of random settings at 22 to 192 kHz
-  without a bad sample. Not yet run on the Maschine+ itself.
+  without a bad sample. Verified on the Maschine+ itself.
   Licences: MIT, except the reverb, which is LGPL 2.1. See licences/HUIVER-CREDITS.txt. If you pass
   Huiver on, pass on the folders "licences" and "source" too.
 
@@ -226,7 +228,7 @@ DREUN - a kick drum synthesizer, ported from the browser page "Open Kick Groove"
   The page describes itself as rebuilt from a teardown of a plug-in called Open Kick. Check that
   plug-in's licence before you distribute Dreun to others.
   Checks: Steinberg validator 47 of 47 tests; 25 minutes of random settings at 22 to 192 kHz without a
-  bad sample. Not yet run on the Maschine+ itself.
+  bad sample. Verified on the Maschine+ itself.
 
 DIEP - a monophonic bass synthesizer on the principle of the TR-808 bass drum: one resonator, hit by a
   short pulse. Held, it is a pure sine bass; with Punch and Click it is a kick. The distortion adds
@@ -239,7 +241,7 @@ DIEP - a monophonic bass synthesizer on the principle of the TR-808 bass drum: o
   page against plug-in, at 48 kHz: the difference is at least 118 dB below the sound.
   Measured: plain sine with all overtones 103 dB down; with Lock on the bass tone moves at most 0.03 dB
   for every type at 20 to 100 % drive; 8 minutes of random settings at 22 to 96 kHz without a bad sample.
-  Steinberg validator 47 of 47 tests. Not yet run on the Maschine+ itself.
+  Steinberg validator 47 of 47 tests. Verified on the Maschine+ itself.
   It models how the 808 circuit behaves, not each component (after Werner, Abel and Smith, DAFx-14).
   Not affiliated with Roland.
 
@@ -258,7 +260,7 @@ RONDZING - a physical-modelling synthesizer, ported from the browser page "Rondz
   Two things on the page were not copied: a gap of a few samples when Filter first leaves "Off", and
   silent bow and burst voices that keep computing.
   Checks: Steinberg validator 47 of 47 tests; 7.5 minutes of random settings at 22 to 192 kHz without a
-  bad sample. Not yet run on the Maschine+ itself.
+  bad sample. Verified on the Maschine+ itself.
   The page calls itself an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa, not
   affiliated with it. Check that product's terms before you distribute Rondzing to others.
 
