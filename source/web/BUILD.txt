@@ -1,0 +1,17 @@
+Veldwerk test bench: the plug-in's engine (src/veldwerk_engine.h) compiled to WebAssembly.
+
+  cd source/web
+  python3 -m ziglang c++ -target wasm32-wasi -O2 -std=c++17 -fno-exceptions -mexec-model=reactor \
+      -Wl,--strip-all -o veldwerk.wasm veldwerk_wasm.cpp
+  then put the base64 of veldwerk.wasm in place of __WASM_B64__ in veldwerk-test.src.html.
+
+veldwerk_wasm.cpp defines VELDWERK_INSPECT, which adds read-only hooks (state, source positions,
+event log) to the engine. Without it, as in the plug-in, those hooks compile to nothing.
+
+Check: script_native.cpp and script_wasm.js play the same script (a pad, two knob turns, all six
+scenes). Built natively against musl (python3 -m ziglang c++ -target x86_64-linux-musl -static ...),
+the output of engine 2.0 is identical to the WebAssembly build, bit for bit. Against glibc (the
+plug-in's maths library) the random details differ, because sin/exp/log differ in the last bits and
+the noise stream follows them, but level, stereo and spectrum stay the same.
+
+Diep: sh build_diep.sh compiles diep_wasm.cpp (with src/diep_engine.h) and writes diep.html.

@@ -1,0 +1,25 @@
+# name | seconds | settings | labels to report
+rain_mid      | 30 | scene=1 rain=.5 wind=0 water=0 life=0 human=0 hiss=0 | Rain;Rain on surface;Raindrop;White noise;Static
+rain_heavy    | 30 | scene=1 rain=1 wind=0 water=0 life=0 human=0 hiss=0 | Rain;Rain on surface;Raindrop;White noise;Static
+rain_light    | 30 | scene=1 rain=.12 wind=0 water=0 life=0 human=0 hiss=0 | Rain;Rain on surface;Raindrop;White noise;Static
+rain_city     | 30 | scene=5 rain=.8 wind=0 water=0 life=0 human=0 hiss=0 | Rain;Rain on surface;Raindrop;White noise;Static
+wind_forest   | 30 | scene=0 wind=.8 rain=0 water=0 life=0 human=0 hiss=0 | Wind;Rustling leaves;Wind noise (microphone);White noise;Pink noise
+wind_polder   | 30 | scene=4 wind=.55 rain=0 water=0 life=0 human=0 hiss=0 | Wind;Rustling leaves;Wind noise (microphone);White noise;Pink noise
+wind_beach    | 30 | scene=3 wind=.6 rain=0 water=0 life=0 human=0 hiss=0 | Wind;Rustling leaves;Wind noise (microphone);White noise;Pink noise
+stream        | 30 | scene=0 water=1 wind=0 rain=0 life=0 human=0 hiss=0 | Stream;Water;Gurgling;Waterfall;White noise
+stream_soft   | 30 | scene=0 water=.5 wind=0 rain=0 life=0 human=0 hiss=0 | Stream;Water;Gurgling;Waterfall;White noise
+surf          | 40 | scene=3 water=.5 wind=0 rain=0 life=0 human=0 hiss=0 | Waves, surf;Ocean;Wind;White noise;Pink noise
+crickets_pond | 30 | scene=2 life=.5 wind=0 rain=0 water=0 human=0 hiss=0 | Cricket;Insect;Sine wave;Beep;bleep
+crickets_poldr| 30 | scene=4 life=.6 wind=0 rain=0 water=0 human=0 hiss=0 | Cricket;Insect;Sine wave;Beep;bleep
+drips         | 30 | scene=1 water=1 rain=0 wind=0 life=0 human=0 hiss=0 | Drip;Plop;Water;Liquid;Wood block
+thunder       | 40 | scene=1 rain=0 wind=0 water=0 life=0 human=0 hiss=0 every=36@13 | Thunder;Thunderstorm;Explosion;Pink noise;Rumble
+car           | 40 | scene=5 rain=0 wind=0 water=0 life=0 human=0 hiss=0 every=37@13 | Car passing by;Vehicle;Car;Traffic noise, roadway noise;Pink noise
+aircraft      | 60 | scene=0 rain=0 wind=0 water=0 life=0 human=0 hiss=0 pad=38@0.5 | Aircraft;Fixed-wing aircraft, airplane;Vehicle;Pink noise;Wind
+rustle        | 30 | scene=0 rain=0 wind=0 water=0 life=0 human=0 hiss=0 every=42@2.5 | Rustling leaves;Rustle;Crackle;Crunch;Walk;footsteps
+hum_city      | 30 | scene=5 human=.5 busy=0 rain=0 wind=0 water=0 life=0 hiss=0 | Traffic noise, roadway noise;Vehicle;Outside, urban or manmade;Pink noise;Rumble
+scene_forest  | 60 | scene=0 | Outside, rural or natural;Field recording;Environmental noise;Stream;Wind
+scene_rain    | 60 | scene=1 | Rain;Rain on surface;Raindrop;Outside, rural or natural;White noise
+scene_pond    | 60 | scene=2 | Cricket;Insect;Outside, rural or natural;Field recording;Stream
+scene_beach   | 60 | scene=3 | Waves, surf;Ocean;Wind;Outside, rural or natural;White noise
+scene_polder  | 60 | scene=4 | Wind;Rustling leaves;Outside, rural or natural;Field recording;Wind noise (microphone)
+scene_city    | 60 | scene=5 | Outside, urban or manmade;Traffic noise, roadway noise;Vehicle;Environmental noise;Pink noise

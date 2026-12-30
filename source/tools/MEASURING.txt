@@ -1,0 +1,49 @@
+How Veldwerk 2.0 was measured (nobody could listen to it while it was made)
+
+WHAT WAS USED - none of it is in this package or in the plug-in
+  * A pretrained sound recognition model: CED-small, trained on AudioSet (527 labels), run through
+    sherpa-onnx.  pip install sherpa-onnx soundfile numpy scipy matplotlib
+    Model: sherpa-onnx-ced-small-audio-tagging-2024-04-19, from the sherpa-onnx releases on GitHub
+    (k2-fsa/sherpa-onnx, release "audio-tagging-models"). Point VELDWERK_TAGGER at its folder.
+  * Real recordings as the reference: ESC-50 (github.com/karolpiczak/ESC-50; the classes rain,
+    sea_waves, crickets, water_drops, wind, pouring_water, thunderstorm, airplane, engine) and the
+    ambience recordings of Moodist (github.com/remvze/moodist, public/sounds: river, waterfall, waves,
+    wind-in-trees, wind, walk-on-leaves, crickets, thunder, light and heavy rain, road, highway,
+    airplane). They were only analysed; no sound of them is used anywhere.
+
+THE TOOLS
+  ../src/vw_solo.cpp   renders the engine to a WAV file with chosen knob settings and pads:
+                       g++ -O2 -std=c++17 -I../src -o vw_solo ../src/vw_solo.cpp
+                       ./vw_solo out.wav 40 scene=1 rain=.5 wind=0 water=0 life=0 human=0 hiss=0
+  tagger.py            tags groups of audio files and prints the mean probability of chosen labels
+  tryit.py             renders variants with vw_solo, tags them, prints labels, octave-band spectrum,
+                       level spread and kurtosis; --seeds N averages over N seeds
+  evalset.py, elements.txt   the fixed list of single sounds and whole scenes that was run for 1.3 and 2.0
+  spectrum.py          octave-band spectrum, spread of the level over time and impulsiveness of files
+  specgram.py          sheets of spectrograms, real recording next to Veldwerk
+  compare_sheet.py     the picture in this package (Veldwerk-2.0-compared.png): for five sounds the
+                       spectrogram of a real recording, of Veldwerk 1.3 and of Veldwerk 2.0, same knobs.
+                       In the thunder and car rows the Veldwerk panels also contain the scene around it
+                       (light rain, the town), which the real recordings do not have.
+  envstats.py          statistics of the level contour of 12 bands (how bursty, how fast, how alike)
+  texture_probe.py     takes a real recording and rebuilds it from noise at several levels of detail
+                       (same spectrum only; same loudness contour; the contour of each of N bands) and
+                       tags every version: this shows which features the model needs for a label
+  proto_bands.py, proto_mix.py   two of the prototypes; proto_mix.py is the one that led to the stream
+                       (a steady floor with the river's colour plus a sparse layer of bubbles)
+  ../src/bench_veldwerk.cpp  processor load, fastest of several runs
+  ../src/soak_veldwerk.cpp   an hour of random knob turns, scene switches, pads and block sizes
+  ../src/test_veldwerk.cpp   levels, stereo, events and extremes of every scene
+
+WHAT THE PROBES SHOWED (the reasons behind the models)
+  Rain     smooth noise, however coloured, is heard as "waterfall" or "pink noise"; single drops with
+           the right resonances are heard as rain. So the wash had to become drops.
+  Stream   noise with the exact spectrum of the real river already scores 0.44; a pure cloud of
+           bubbles is heard as an idling engine; the floor plus a few hundred bubbles scores 0.5-0.6.
+  Surf     the spectrum was wrong before (too much bass and treble); real surf peaks around 800 Hz.
+  Thunder  smooth noise bursts are heard as explosions or waves; a rough, fluttering level made it
+           thunder. Real thunder has most of its energy between 100 and 700 Hz, not below.
+  Cars     real pass-bys show one low engine tone (60-90 Hz), a hump of tyre noise at 1 kHz and
+           narrow tones of the tread; a pass-by of plain noise is heard as a wave.
+  Wind     the real recording of wind in trees is itself tagged "pink noise" (0.60), so this label
+           says little there; the spectrum was matched instead.

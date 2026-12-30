@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fieldwork • Stereo sound generator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#203e34;font:15px Arial,sans-serif}main{max-width:1020px;margin:auto;padding:30px 28px}header,.row,footer,nav,label{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:24px}strong{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:10px}small,output,footer,select,.mono{font:12px monospace;letter-spacing:1px;text-transform:uppercase}button,select{cursor:pointer;color:inherit;background:none;border:1px solid #b1bdb1;border-radius:6px;padding:12px 17px;font-size:14px}button:hover,select:hover{background:#e2e7db}button:disabled{opacity:.55}nav{gap:0}nav button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;padding:16px 3px;color:#51665d}nav button[aria-pressed=true]{border-color:#e56b3d;color:#193e32;font-weight:bold;background:#e6e9de}section{height:310px;position:relative;overflow:hidden;background:#264337;color:#fff9e9;border-radius:0 0 10px 10px}canvas{width:100%;height:100%;position:absolute}article{position:absolute;bottom:0;padding:32px;width:100%;background:linear-gradient(transparent,#0b241ecc);padding-top:75px}h1{font:normal clamp(38px,6vw,68px)/1 Georgia,serif;letter-spacing:-2px;margin:9px 0}p{line-height:1.55;margin:0}#play{background:#ff985d;border:none;color:#142d26;font-weight:bold;font-size:16px;min-width:122px;padding:16px;border-radius:30px}#play:hover{background:#ffb283}.transport{background:#1c392f;color:#faf7e9;padding:16px 23px;margin-top:12px;border-radius:10px;display:flex;align-items:center;gap:24px}#meters{flex:1;max-width:390px;margin-left:auto}#meters div{display:flex;align-items:center;gap:10px;font:11px monospace;margin:4px}i{height:7px;flex:1;background:repeating-linear-gradient(90deg,transparent 0 5px,#1c392f 5px 7px),linear-gradient(to right,#bade9d var(--m,0%),#486154 0)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:24px 54px;padding:30px 4px}label{flex-wrap:wrap;font-weight:600}input{width:100%;margin:0;accent-color:#255944;cursor:pointer;height:16px}output{color:#486757}footer{border-top:1px solid #c2cbbf;padding-top:20px;flex-wrap:wrap}footer button{font:14px Arial;text-transform:none;letter-spacing:0}#save{background:#234d3e;color:white}select{font-size:12px}#error{color:#923b20}
+@media(max-width:620px){main{padding:16px 12px}header small{font-size:9px}nav button{font-size:12px}article{padding:68px 18px 22px}.controls{gap:22px}section{height:280px}.transport{gap:12px;padding:12px}#play{min-width:88px;padding:13px;font-size:14px}button,select{padding:11px 9px}.row{gap:6px}label{font-size:13px;gap:8px}output{font-size:10px}footer{gap:8px}}
+</style>
+<main><header><strong><svg width="37" height="32" stroke="#22523e" stroke-width="3" stroke-linecap="round"><path d="M3 14v4m5-9v14m5-20v26m5-18v10m5-14v18m5-14v10m5-7v4"/></svg>Fieldwork</strong><small>Procedural audio &nbsp; / &nbsp; Stereo</small></header>
+<nav><button>Woodland</button><button>Rain</button><button>Coast</button><button>Marsh</button></nav>
+<section><canvas width="1440" height="500"></canvas><article><small id="take"></small><h1></h1><p id="desc"></p></article></section>
+<div class="transport"><button id="play">▶　Play</button><span class="mono" id="time">00:00</span><div id="meters"><div>L<i></i></div><div>R<i></i></div></div></div>
+<div class="controls"></div>
+<footer><button id="fresh">↻　New take</button><div class="row"><select aria-label="Export length"><option value="15">15 sec</option><option value="30" selected>30 sec</option><option value="60">1 min</option><option value="180">3 min</option></select><button id="save">↓　Export WAV</button></div></footer><p id="error" role="alert"></p>
+</main><script>
+// Fixed-rate synthesis. The same renderer runs live and during offline export.
+function Field(scene,seed){
+ const S=44100,T=2*Math.PI,{sin,cos,exp,sqrt,floor,min,max}=Math
+ function rand(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296}
+ const noise=()=>2*rand()-1, between=(a,b)=>a+(b-a)*rand(),gap=mean=>-mean*Math.log(1-rand())
+ const mask=262143,L=new Float32Array(mask+1),R=new Float32Array(mask+1)
+ let pos=0,clock=0,wait=.6,small=.13,drop=0,phase=rand()*6,wind=.5,target=.6,change=0
+ // Place a source in the stereo field, with a quieter, darker far ear
+ // and scattered copies arriving from different bearings.
+ function place(a,pan,level,delay=0,space=.3){
+  for(let k=0;k<6;k++){
+   let p=k?noise():pan,d=pos+floor(S*(delay+(k?.021*k+rand()*.019:0))),g=level*(k?space*noise()/sqrt(k):1)
+   let l=d+Math.round(max(0,p)*27),r=d+Math.round(max(0,-p)*27),gl=g*sqrt(1-.84*p),gr=g*sqrt(1+.84*p),f=0
+   for(let j=0;j<a.length;j++){
+    f+=(a[j]-f)*(k?.22:.49)
+    L[(l+j)&mask]+=gl*(k||p>0?f:a[j])
+    R[(r+j)&mask]+=gr*(k||p<0?f:a[j])
+   }
+  }
+ }
+ // Individual crickets keep a fixed bearing, carrier and pulse rate.
+ const colony=Array.from({length:5},(_,i)=>({
+  p:-.84+i*.42+noise()*.08,h:between(3950,5080),beat:between(.024,.037),
+  next:.32+i*.49,remaining:0
+ }))
+ function crickets(dt){
+  for(let i=0;i<(scene===0?2:5);i++){
+   const b=colony[i]
+   if((b.next-=dt)>0)continue
+   if(!b.remaining)b.remaining=scene===0?2+floor(rand()*3):5+floor(rand()*12)
+   const level=(scene===0?.016:.024)*between(.68,1)/(1+.16*i)
+   const count=3+(rand()<.52?1:0),hz=b.h*between(.997,1.003)
+   for(let k=0;k<count;k++){
+    const a=new Float32Array(S*b.beat*between(.52,.72)),g=level*between(.68,1)
+    let ph=rand()*T
+    for(let j=0;j<a.length;j++){
+     let u=j/a.length
+     ph+=T*hz/S*(1+.009*noise()-.006*u)
+     a[j]=(sin(ph)+.1*sin(2*ph)+.055*noise())*min(1,u*7)*exp(-2.2*u)*(1-u*u)
+    }
+    place(a,b.p,g,k*b.beat,.22)
+   }
+   b.next=--b.remaining?b.beat*10+between(.025,.075):scene===0?3+gap(4):.48+gap(1.7)
+  }
+ }
+ function croak(){
+  let p=noise(),hz=between(125,190),a=new Float32Array(S*between(.31,.53)),ph=0
+  for(let j=0;j<a.length;j++){
+   let u=j/a.length
+   ph+=T*hz/S*(1-.12*u+.05*noise())
+   a[j]=sin(Math.PI*u)*(.58+.42*sin(j/S*151))*(sin(ph)+.7*sin(2*ph)+.34*sin(3*ph)+.17*noise())
+  }
+  place(a,p,between(.028,.052),0,.28)
+ }
+ function rustle(){
+  let p=noise(),n=between(6,23)
+  for(let i=0;i<n;i++){
+   let a=new Float32Array(S*between(.012,.095)),f=0
+   for(let j=0;j<a.length;j++){let v=noise();f+=.32*(v-f);a[j]=(v-f)*sin(Math.PI*j/a.length)**2}
+   place(a,p*.87+.12*noise(),between(.009,.058),rand()*.5,.17)
+  }
+ }
+ // Impact noise followed by a short rising water resonance.
+ function drip(big){
+  if(scene===2)big=false;let hz=big?between(480,1590):between(1300,6200),a=new Float32Array(S*(big?.12:.033)),ph=0,f=0
+  for(let j=0;j<a.length;j++){let t=j/S;ph+=T*hz*(1+5*t)/S;f+=.54*(noise()-f)
+   a[j]=min(1,j/6)*(f*exp(-t*260)+(scene===2?.025:big?.53:.15)*sin(ph)*exp(-t*(big?66:225)))}
+  place(a,noise(),big?between(.06,.24):.016+.14*rand()**4,0,.19)
+ }
+ // Cascaded low-pass bands share the lowest frequencies across microphones.
+ function ear(){
+  let a=0,b=0,c=0,d=0,e=0,f=0
+  return (v,w,foam)=>{
+   a+=.008*(v-a);b+=.032*(v-b);c+=.14*(v-c);d+=.52*(v-d);e+=.0023*(v-e);f+=.04*(b-f)
+   let breeze=(a-e)*(.42+.7*w)+(f-a)*.15+(c-b)*(.012+.048*w*w)+(d-c)*(.003+.016*w**3)
+   if(scene===1)return breeze*.49+(c-b)*.098+(d-c)*.07+(v-d)*.032
+   if(scene===2)return breeze*.61+(b-e)*(.09+foam*.43)+(c-b)*(.026+foam*.15)+(d-c)*(.008+foam*foam*.087)
+   if(scene===3)return breeze*.43+(d-c)*.005
+   return breeze*.8
+  }
+ }
+ let left=ear(),right=ear(),low=0,dc=0,period=8,settings=[.68,.7,.84,.72]
+ return function render(l,r,params){
+  for(let j=0;j<l.length;j++){
+   if(!(clock%128)){
+    for(let i=0;i<4;i++)settings[i]+=.036*(params[i]-settings[i])
+    let density=.04+settings[1]*1.45
+    if((change-=128/S)<=0){target=rand();change=between(.7,4.6)}
+    if(scene===0||scene===3)crickets(128/S*density)
+    if(scene!==0&&(wait-=128/S*density)<=0){
+     if(scene===3)croak();else if(scene===1)drip(true);else rustle()
+     wait=scene===3?2.3+gap(3.2):.6+gap(1.7)
+    }
+    if((small-=128/S*density)<=0){if(scene===0||scene===3)rustle();else if(scene===1)drip(true);else rustle();small=.35+gap(scene===1?.6:4)}
+    if(scene===1||scene===2){drop-=128/S*density*(scene===1?1:.05+2*(.5+.5*sin(phase))**3);while(drop<=0){drip(false);drop+=gap(scene===1?.007:.038)+.0001}}
+   }
+   wind+=(target-wind)*.000026
+   phase+=T/(period*S);if(phase>=T){phase-=T;period=between(5.2,10.6)}
+   let t=clock/S,w=settings[0]*(.26+wind*1.35),sw=sin(phase),foam=.12+.84*(.5+.5*sw)**2
+   let x=noise(),y=noise();low+=.005*((x+y)*.5-low);dc+=.00095*(low-dc)
+   let shared=(low-dc)*(.44+.6*w),a=left(x,w*(1+.18*sin(t*1.8)),foam*(1+.14*sin(t*2.7)))+shared,b=right(y,w*(1+.16*sin(t*1.32)),(.12+.84*(.5+.5*sin(phase-.37))**2)*(1+.13*sin(t*2.1)))+shared
+   let events=min(1,settings[1]*5)
+   a+=L[pos]*events;b+=R[pos]*events;L[pos]=R[pos]=0;pos=(pos+1)&mask
+   let mid=(a+b)*.5,side=(a-b)*.62*settings[2],gain=settings[3]*1.85*min(1,t*3)
+   l[j]=Math.tanh((mid+side)*gain);r[j]=Math.tanh((mid-side)*gain);clock++
+  }
+ }
+}
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
+let scene=0,seed=83172,params=[.68,.7,.84,.72],ctx,bus,worker,next,start,analysers
+const titles=['First light','Under the canopy','Atlantic swell','After dusk'],notes=['A few crickets linger in the rustling leaves.','Fine rain on foliage, with heavier drops falling close by.','Long breakers roll across the shore and recede through shingle.','Crickets pulse among the reeds over low, distant croaks.']
+function draw(){
+ let c=$('canvas').getContext('2d'),s=seed,r=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296),pal=[['#96b6ad','#ffe4af','#174137'],['#638886','#c6d6c6','#153135'],['#6799ae','#fae5c4','#104054'],['#515782','#ffac84','#202339']][scene]
+ let g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);c.fillStyle=g;c.fillRect(0,0,1440,500)
+ c.fillStyle='#ffefbd';c.beginPath();c.arc(1080,152,scene===3?39:65,0,7);c.fill()
+ function polygon(a){c.beginPath();for(let [x,y] of a)c.lineTo(x,y);c.fill()}
+ c.fillStyle=pal[2]
+ for(let k=0;k<6;k++){
+  c.globalAlpha=.16+k*.115
+  let a=[[0,500]],offset=r()*6
+  for(let x=0;x<=1440;x+=3){
+   let y=194+53*k+45*Math.sin(x/192+offset)+15*Math.sin(x/66+k)+5*r()
+   if(scene>1)y=246+12*k+17*Math.sin(x/220+offset)+2*r()
+   a.push([x,y])
+   if(scene<2||scene===3){
+    let h=(scene===3?9:30)*(1+k*.59)*r()**2
+    for(let i=0;i<5;i++){let b=y-h*(.6-i*.17);polygon([[x,b-h*.4],[x-h*(.06+i*.029),b],[x+h*(.07+i*.024),b]])}
+   }
+  }polygon([...a,[1440,500]])
+ }
+ if(scene>1){
+  c.globalAlpha=1;c.fillStyle=pal[0];c.fillRect(0,302,1440,198)
+  for(let j=0;j<3200;j++){let x=r()*1440,y=r()*198;c.globalAlpha=r()*.56;c.fillStyle=Math.abs(x-1080)<r()*150||r()<.21?pal[1]:pal[2];c.fillRect(x,302+y,r()*90,1+r()*2)}
+  if(scene===3){c.fillStyle=pal[2];c.globalAlpha=.95;for(let i=0;i<540;i++){let x=r()*1440,h=240*r()*(.4+Math.abs(x-720)/620);polygon([[x,500],[x+r()*80-40,500-h],[x+5,500]])}}
+ }
+ if(scene===1){c.strokeStyle='#e3f7ff';c.globalAlpha=.24;c.beginPath();for(let i=0;i<1300;i++){let x=r()*1440,y=r()*500;c.moveTo(x,y);c.lineTo(x-7,y+24*r())}c.stroke()}
+ c.globalAlpha=1;let im=c.getImageData(0,0,1440,500);for(let i=0;i<im.data.length;i+=4){let n=r()*19-9;for(let j=0;j<3;j++)im.data[i+j]+=n}c.putImageData(im,0,0)
+}
+function show(){
+ $('h1').textContent=titles[scene];$('#desc').textContent=notes[scene];$('#take').textContent='Take '+seed+'   /   44.1 kHz'
+ all('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===scene));draw()
+ if(worker){stop();run()}
+}
+all('nav button').forEach((b,i)=>b.onclick=()=>{scene=i;show()})
+$('#fresh').onclick=()=>{seed=10000+Math.floor(Math.random()*90000);show()}
+;['Wind','Activity','Stereo width','Output'].forEach((name,i)=>{
+ let el=document.createElement('label');el.innerHTML=name+'<output>'+Math.round(params[i]*100)+'%</output><input type="range" value="'+Math.round(params[i]*100)+'">'
+ el.querySelector('input').oninput=e=>{params[i]=e.target.value/100;el.querySelector('output').value=e.target.value+'%'}
+ $('.controls').append(el)
+})
+function thread(){
+ let render
+ onmessage=e=>{
+  let {scene,seed,params,duration}=e.data
+  if(!render)render=Field(scene,seed)
+  if(!duration){let l=new Float32Array(4096),r=l.slice();render(l,r,params);postMessage([l,r],[l.buffer,r.buffer]);return}
+  let n=44100*duration,buf=new ArrayBuffer(44+n*4),v=new DataView(buf)
+  function tag(i,s){for(let j=0;j<s.length;j++)v.setUint8(i+j,s.charCodeAt(j))}
+  tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data')
+  for(let [i,x] of [[4,n*4+36],[16,16],[24,44100],[28,176400],[40,n*4]])v.setUint32(i,x,true)
+  for(let [i,x] of [[20,1],[22,2],[32,4],[34,16]])v.setUint16(i,x,true)
+  let l=new Float32Array(44100),r=l.slice()
+  for(let k=0;k<duration;k++){
+   render(l,r,params)
+   for(let j=0;j<44100;j++){let i=k*44100+j,g=32767*Math.min(1,(n-i)/22050);v.setInt16(44+4*i,l[j]*g,true);v.setInt16(46+4*i,r[j]*g,true)}
+   postMessage((k+1)/duration)
+  }postMessage(buf,[buf])
+ }
+}
+const url=URL.createObjectURL(new Blob([Field.toString(),'\n(',thread.toString(),')()'],{type:'text/javascript'}))
+function stop(){
+ worker.terminate();worker=null;let old=bus;old.gain.linearRampToValueAtTime(0,ctx.currentTime+.065);setTimeout(()=>old.disconnect(),130);$('#play').textContent='▶　Play'
+}
+function run(){
+ let w=worker=new Worker(url);bus=ctx.createGain();bus.connect(ctx.destination)
+ let split=ctx.createChannelSplitter(2);bus.connect(split);analysers=[0,1].map(i=>{let a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);return a})
+ start=next=ctx.currentTime+.055
+ w.onmessage=e=>{
+  if(worker!==w)return
+  let b=ctx.createBuffer(2,4096,44100);e.data.forEach((v,i)=>b.copyToChannel(v,i))
+  let source=ctx.createBufferSource();source.buffer=b;source.connect(bus)
+  if(next<ctx.currentTime)next=ctx.currentTime+.015
+  source.start(next);next+=b.duration;source.onended=()=>{if(worker===w)w.postMessage({params})}
+ }
+ w.onerror=()=>{if(worker===w)stop();$('#error').textContent='Audio worker unavailable. Open the downloaded file in Chrome.'}
+ for(let i=0;i<4;i++)w.postMessage({scene,seed,params})
+ $('#play').textContent='■　Stop'
+}
+$('#play').onclick=async()=>{if(worker)return stop();try{ctx??=new AudioContext();await ctx.resume();if(!worker)run()}catch(e){$('#error').textContent=e.message}}
+let data=new Float32Array(1024),bars=all('i')
+setInterval(()=>{
+ let t=worker?Math.max(0,Math.floor(ctx.currentTime-start)):0
+ $('#time').textContent=[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')
+ bars.forEach((bar,i)=>{let peak=0;if(worker){analysers[i].getFloatTimeDomainData(data);for(let x of data)peak=Math.max(peak,Math.abs(x))}bar.style.setProperty('--m',Math.max(0,100+2*Math.log10(peak+1e-8)*20)+'%')})
+},60)
+$('#save').onclick=()=>{
+ let w=new Worker(url),btn=$('#save'),name='Fieldwork-'+titles[scene].replaceAll(' ','-')+'-'+seed+'.wav';btn.disabled=true;btn.textContent='Rendering…'
+ function done(){w.terminate();btn.disabled=false;btn.textContent='↓　Export WAV'}
+ w.onerror=()=>{done();$('#error').textContent='Could not render WAV.'}
+ w.onmessage=e=>{if(typeof e.data==='number'){btn.textContent=Math.floor(100*e.data)+'%';return}
+ let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([e.data],{type:'audio/wav'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);done()}
+ w.postMessage({scene,seed,params,duration:+$('select').value})
+}
+show()
+</script></html>

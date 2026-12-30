@@ -1,0 +1,9 @@
+Huiver is a port of Audrey II by Synthux Academy: https://github.com/Synthux-Academy/Audrey-II
+  Concept and firmware: Nick Donaldson. Visual and hardware design: Roey Tsemah.
+  MIT licence, see Audrey-II-MIT.txt. Huiver is not made or endorsed by Synthux Academy.
+It uses code from DaisySP (Electrosmith), MIT licence, see DaisySP-MIT.txt. The overdrive, soft clipper
+  and limiter in it come from Mutable Instruments code, Copyright 2014 Emilie Gillet, also MIT licence.
+The reverb (source/src/huiver_reverb.h) is by Sean Costello and Istvan Varga (Csound), ported by Paul
+  Batchelor and Electrosmith, and falls under the LGPL 2.1, see LGPL-2.1.txt. You may change that file
+  and rebuild Huiver with source/build.sh; the complete source is in this package. If you pass Huiver
+  on to others, pass on this folder and the source folder too.

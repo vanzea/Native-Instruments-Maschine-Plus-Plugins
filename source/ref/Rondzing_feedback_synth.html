@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rondzing feedback synth</title>
+<meta name="claude:search" content="Rondzing is a playable physical-modelling synthesizer. Strike, scrape, bow or burst a wooden bar or a steel spring by mouse, touch, computer keys or MIDI, then push it through a spring tank, saturation and a chamber. Petrol-green panel with a large drawn wooden bar or coil that vibrates. Also: feedback synth, modal resonator, noise box, drum and drone instrument.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f3f44;--deep:#0a2d31;--up:#18565c;--ink:#f1f5ec;--dim:#a9c6c3;--hot:#ff5a3c;--wood:#d79a58}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button,select{font:inherit;color:inherit;background:var(--up);border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{background:#216b72}
+button[aria-pressed=true]{background:var(--ink);color:#0a2d31;font-weight:650}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0}
+h1{font-size:32px;line-height:1.05;font-weight:780;font-stretch:115%;margin:0 auto 0 0;letter-spacing:-.01em}
+#kill{background:var(--hot);color:#2b0a03;font-weight:700}
+#kill:hover{background:#ff7a61}
+.pre{display:flex;gap:2px}.pre select{border-radius:0;max-width:200px}.pre button:first-child{border-radius:4px 0 0 4px}.pre button:last-child{border-radius:0 4px 4px 0}
+button:disabled{opacity:.4;cursor:default}
+</style>
+<main>
+<header><h1>Rondzing</h1>
+<div class="pre"><button id="prev" aria-label="Previous preset">&#8249;</button><select id="preset" aria-label="Preset"></select><button id="next" aria-label="Next preset">&#8250;</button></div>
+<button id="undo">Undo</button><button id="redo">Redo</button><button id="midi">Connect MIDI</button><button id="kill">Kill</button></header>
+<style>
+.stage{position:relative;background:var(--deep);margin-inline:calc(-1*max(16px,3vw));height:clamp(220px,33vh,380px)}
+@media(min-width:1240px){.stage{margin-inline:0;border-radius:6px;overflow:hidden}}
+#c{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.stage p{position:absolute;margin:0;left:max(16px,3vw);bottom:7px;right:130px;color:var(--ink);font-size:14px;pointer-events:none}
+#meter{position:absolute;right:max(16px,3vw);bottom:11px;width:90px;pointer-events:none}
+#meter i{display:block;height:5px;margin-top:3px;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+</style>
+<div class="stage"><canvas id="c" aria-label="Play surface: click to strike, drag to rub"></canvas><p id="msg" role="status">Click to strike, drag to rub.</p><div id="meter" aria-hidden="true"><i></i><i></i></div></div>
+<style>
+#panel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px 24px;padding:20px 0}
+section h2{font-size:17px;font-weight:700;margin:0;padding-bottom:8px;border-bottom:2px solid var(--up);display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:54px}
+section h2 span{margin-right:auto}
+.seg{display:flex;gap:2px}.seg button{padding:0 11px;font-size:14px;font-weight:500;border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}.seg button[aria-pressed=true]{font-weight:650}
+.ks{display:flex;flex-wrap:wrap;gap:4px 6px;padding-top:12px;justify-content:space-around}
+.k{flex:1 1 76px;max-width:120px;text-align:center;font-size:14px;cursor:ns-resize;touch-action:none;border-radius:6px;padding:4px 0}
+.k b{display:block;font-weight:600}.k output{color:var(--dim);font-variant-numeric:tabular-nums}
+.k i{display:block;width:56px;height:56px;margin:0 auto 4px;border-radius:50%;position:relative;background:radial-gradient(circle,var(--bg) 0 60%,transparent 61%),conic-gradient(from 225deg,var(--col,var(--hot)) calc(var(--a)*270deg),#0a2d31 0 270deg,transparent 0)}
+.k i::before{content:"";position:absolute;inset:11px;border-radius:50%;background:linear-gradient(160deg,#2f7d84,#174f55)}
+.k i::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:15px;margin-left:-1.5px;background:var(--ink);transform-origin:50% 0;transform:rotate(calc(var(--a)*270deg + 45deg)) translateY(1px)}
+.k.bi i{background:radial-gradient(circle,var(--bg) 0 60%,transparent 61%),conic-gradient(from 225deg,#0a2d31 0 calc(min(var(--a),var(--z))*270deg),var(--hot) 0 calc(max(var(--a),var(--z))*270deg),#0a2d31 0 270deg,transparent 0)}
+#s0,#s1{grid-column:span 6}#s2{grid-column:span 3}#s3{grid-column:span 5}#s4{grid-column:span 4}
+@media(max-width:860px){#s0,#s1,#s3{grid-column:1/-1}#s2{grid-column:span 6}#s4{grid-column:span 6}}
+@media(max-width:560px){#s2,#s4{grid-column:1/-1}.k{flex-basis:70px}h1{width:100%}}
+</style>
+<div id="panel"></div>
+<style>
+.keys{display:flex;gap:8px;align-items:stretch}
+.keys>button{font-size:20px;padding:0 12px}
+#kb{position:relative;flex:1;height:110px;display:flex;touch-action:none;cursor:pointer}
+#kb div{flex:1;background:#eef2e6;margin-right:2px;border-radius:0 0 4px 4px;color:#27555a;font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+#kb div.bk{position:absolute;top:0;height:62%;flex:none;margin:0;background:#07211f;color:#a9c6c3;border-radius:0 0 3px 3px;z-index:1}
+#kb div.dn{background:var(--hot);color:#2b0a03}
+footer{color:var(--dim);font-size:14px;padding-top:12px;max-width:100ch;user-select:text}
+footer a{color:var(--ink)}
+@media(max-width:560px){#kb div{font-size:0}}
+</style>
+<div class="keys"><button id="od" aria-label="Octave down">&minus;</button><div id="kb" aria-label="Keyboard"></div><button id="ou" aria-label="Octave up">+</button></div>
+<footer>Keys: Z&ndash;M and Q&ndash;I play notes, &minus; and + change octave (<span id="oct">C2</span>), space strikes, Esc kills. Double-click a knob to reset it, hold Shift for fine steps. An independent rebuild of the sound engine of <a href="https://lihuelsosa.com/acople/">ACOPLE Lite by Lihuel Sosa</a>; not affiliated with it.</footer>
+</main>
+<script id="eng">
+/* Physical-feedback engine: exciter -> 8 tuned partials -> spring tank -> contact/grit -> chamber -> master.
+   Plain JS so the same class runs in an AudioWorklet, on the main thread, or in Node tests. */
+const PI = Math.PI, TAU = 2 * PI;
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const tidy = x => (x > -1e-20 && x < 1e-20) || x !== x ? 0 : x;       // drop denormals and NaN
+const safe = x => x !== x ? 0 : tidy(clamp(x, -16, 16));
+const pole = (tau, sr) => Math.exp(-1 / (tau * sr));
+
+class Noise {                                                        // xorshift32
+  constructor(seed) { this.s = seed >>> 0; }
+  next() { let s = this.s; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; this.s = s >>> 0; return (this.s >>> 8) / 16777216; }
+  bi() { return this.next() * 2 - 1; }
+}
+
+class SVF {                                                          // trapezoidal state-variable filter
+  constructor(sr) { this.sr = sr; this.f = this.q = -1; this.clear(); }
+  clear() { this.s1 = this.s2 = 0; this.lp = this.bp = this.hp = 0; }
+  tune(f, q) {
+    if (f === this.f && q === this.q) return;
+    this.f = f; this.q = q;
+    const g = Math.tan(PI * clamp(f, 18, this.sr * 0.45) / this.sr);
+    this.k = 1 / clamp(q, 0.35, 18);
+    this.a = 1 / (1 + g * (g + this.k)); this.b = g * this.a; this.c = g * this.b;
+  }
+  run(x) {
+    const d = x - this.s2, bp = this.a * this.s1 + this.b * d, lp = this.s2 + this.b * this.s1 + this.c * d;
+    this.s1 = tidy(2 * bp - this.s1); this.s2 = tidy(2 * lp - this.s2);
+    this.bp = bp; this.lp = lp; this.hp = x - this.k * bp - lp;
+  }
+}
+
+class Glide {                                                        // one-pole parameter smoothing
+  constructor(tau, sr, v = 0) { this.c = 1 - pole(tau, sr); this.v = v; }
+  to(t) { return this.v = tidy(this.v + (t - this.v) * this.c); }
+}
+class DCBlock {
+  constructor(hz, sr) { this.r = Math.exp(-TAU * hz / sr); this.x = this.y = 0; }
+  run(x) { const y = tidy(this.y * this.r + x - this.x); this.x = x; return this.y = y; }
+}
+
+/* partial ratio, weight; last number = how much faster high partials die */
+const BODIES = [
+  { ratio: [1, 1.58, 2.13, 2.76, 3.41, 4.19, 5.12, 6.28], weight: [1, .72, .56, .42, .30, .22, .16, .11], damp: 1.15 },
+  { ratio: [1, 1.41, 2.03, 2.89, 3.67, 4.71, 5.93, 7.42], weight: [.78, .88, .76, .64, .52, .41, .31, .22], damp: .52 }
+];
+const STRIKE = 0, SCRAPE = 1, BOW = 2, BURST = 3;
+const DEFAULTS = { mode: 0, force: .8, decay: .05, tone: .45, node: .4, body: 0, pitch: 0, stiff: .2, ring: .8, drop: 4,
+  mix: .3, tension: .4, feedback: .3, organic: .2, contact: .45, grit: .3, chamber: .2, size: .5, filter: 0, output: 0, mono: 0, track: 1 };
+
+class Voice {
+  constructor(i, sr) {
+    this.sr = sr; this.rng = new Noise(0x13579bdf + i * 7919);
+    this.main = new SVF(sr); this.rub = new SVF(sr); this.snap = new SVF(sr);
+    this.speed = new Glide(.018, sr);
+    this.dropPole = pole(.026, sr);
+    this.re = new Float64Array(8); this.im = new Float64Array(8);
+    this.cr = new Float64Array(8); this.ci = new Float64Array(8); this.gain = new Float64Array(8);
+    this.age = 0; this.clear();
+  }
+  clear() {
+    this.on = this.gate = this.held = this.wait = this.touch = false;
+    this.env = this.click = this.bow = this.phase = this.tick = this.last = this.speedTo = 0; this.speed.v = 0;
+    this.burstLeft = 0; this.grip = .5; this.vel = 0; this.hz = 130.8; this.toneOff = this.nodeOff = 0; this.detune = 1; this.dropEnv = 1;
+    this.pan = 0; this.note = -1; this.nodeAt = -1;
+    this.main.clear(); this.rub.clear(); this.snap.clear(); this.re.fill(0); this.im.fill(0);
+  }
+  release() { this.gate = this.touch = this.held = this.wait = false; this.speedTo = 0; }
+
+  /* values that only need refreshing every few samples */
+  control(p, bend, wheel) {
+    const sr = this.sr;
+    const e = this.e = clamp(wheel * .25 + p.force, .05, 1.25), t = this.t = clamp(this.toneOff + p.tone, .02, .98);
+    const len = p.decay;
+    this.decayPole = Math.exp(-6.9 / Math.max(1, len * sr));
+    switch (p.mode) {
+      case STRIKE:
+        this.main.tune(115 * Math.pow(100, t), t * 1.45 + .78); this.snap.tune(t * 4200 + 1400, t * 1.2 + 1.1);
+        this.bodyPole = Math.exp(-6.9 / Math.max(1, sr * (len * .35 + .006)));
+        this.clickPole = Math.exp(-6.9 / Math.max(1, sr * (len * .06 + .012))); break;
+      case SCRAPE:
+        this.main.tune(450 * Math.pow(18, t), e * 2.5 + 1.8); this.attack = pole(.008, sr); break;
+      case BOW:
+        this.main.tune(500 * Math.pow(24, t), t * 1.2 + .85);
+        this.attack = pole((1 - .7 * e) * .25 + .015, sr); this.fall = pole(Math.max(.03, len * .85), sr); break;
+      default:
+        this.main.tune(220 * Math.pow(2, 5 * t), e * 2.2 + .85); this.rub.tune(clamp(this.hz * 2, 120, 3500), 1.4);
+    }
+    const B = BODIES[p.body], st = p.stiff, f0 = clamp(this.hz * this.detune * bend * Math.pow(2, (p.pitch + p.drop * this.dropEnv) / 12), 20, sr * .36);
+    const at = clamp((this.nodeAt < 0 ? p.node : this.nodeAt) + this.nodeOff, .04, .96);
+    const s1 = Math.sin(PI * at), damp = B.damp * (1 - .45 * st), bendy = st * st * .58, lo = sr * .35, hi = sr * .43;
+    for (let n = 0; n < 8; n++) {
+      const f = f0 * B.ratio[n] * Math.sqrt(1 + bendy * n * n);
+      if (f >= hi) { this.gain[n] = -1; continue; }
+      const fade = f > lo ? (hi - f) / (hi - lo) : 1, over = Math.max(1, f / Math.max(20, f0)) - 1;
+      const t60 = Math.max(.012, p.ring / (1 + damp * Math.pow(over, .72)));
+      const r = clamp(Math.exp(-6.90775 / (t60 * sr)), .5, .9999), w = TAU * f / sr;
+      this.cr[n] = r * Math.cos(w); this.ci[n] = r * Math.sin(w);
+      const reach = Math.abs(Math.sin((n + 1) * PI * at)) * .9 + .1;
+      const shape = n ? (n * .28 * (1 - s1) + 1) * (1 + .55 * st) : (s1 * .95 + .45) * (1 - .14 * st);
+      this.gain[n] = B.weight[n] * reach * shape * fade * (Math.sqrt(Math.max(0, 1 - r * r)) * .55 + .14);
+    }
+  }
+
+  /* stick-slip rub, only while the surface is being dragged */
+  friction(sp) {
+    const { rng, sr, t, grip } = this; let tooth = 0;
+    this.tick += ((t + .5) * Math.min(sp, 1.2) * 220 + 24) / sr;
+    if (this.tick >= 1) { this.tick -= 1; tooth = (rng.next() * .8 + .6) * (grip * .55 + .45); }
+    const push = Math.min(sp, 1), v = (grip * .55 + .25) * push - .65 * clamp(this.last, -2.5, 2.5);
+    const slip = v * Math.exp(-2.6 * v * v) * 1.9, hiss = rng.bi() * .22, m = clamp((sp - .18) * 1.4, 0, 1);
+    this.rub.tune(380 * Math.pow(18, Math.max(.05, t * .7 + grip * .3)), grip * 1.4 + 1.2);
+    this.rub.run((tooth * 2.1 + push * hiss) * (m * .85 + .35) + slip * (1 - .55 * m));
+    return this.e * this.rub.bp * 1.35;
+  }
+
+  excite(p, wheel) {
+    const { rng, sr, e, t, main } = this;
+    const sp = tidy(this.speed.to(this.speedTo));
+    const rub = this.touch && sp > .015 ? this.friction(sp) : 0;
+    switch (p.mode) {
+      case STRIKE: {
+        let hit = 0;
+        if (this.burstLeft > 0) { this.burstLeft--; hit = (rng.bi() * .4 + .6) * (e * .85 + .45); }
+        const n = rng.bi() * this.env, c = this.click;
+        main.run(hit * 1.45 + n * 1.25); this.snap.run(hit * 1.35 + n * .85);
+        this.phase += TAU * clamp((c * 1.5 + 1.25) * this.hz, 42, 340) / sr; if (this.phase > TAU) this.phase -= TAU;
+        this.env *= this.bodyPole; this.click *= this.clickPole;
+        return (main.lp + this.snap.hp * t * t * 1.15 + Math.sin(this.phase) * c * (1 - .88 * t) * 1.35) * e + rub;
+      }
+      case SCRAPE: {
+        let tooth = 0;
+        this.tick += (wheel * .6 + 1) * (this.vel * .7 + .65) * (t * 190 + 18) * (this.touch ? sp * 1.45 + .45 : 1) / sr;
+        if (this.tick >= 1) { this.tick -= 1; const a = rng.next(); tooth = (rng.bi() * .65 + .65) * (a * .9 + .55); }
+        main.run(tooth * 2.4 + rng.bi() * .32);
+        const goal = this.gate ? (this.touch ? Math.min(sp, 1) * .65 + .35 : .55) : 0;
+        this.env += (goal - this.env) * (1 - (this.gate ? this.attack : this.decayPole));
+        if (this.burstLeft > 0) { this.burstLeft--; this.env = Math.max(this.env, .9); }
+        return e * main.bp * (this.env + SCRAPE_FLOOR) * 1.35 + rub * .5;
+      }
+      case BOW: {
+        this.bow += ((this.gate ? 1 : 0) - this.bow) * (1 - (this.gate ? this.attack : this.fall)); this.env = this.bow;
+        const v = (e * .62 + .18) * this.vel * (this.touch ? this.grip * .75 + .55 : 1) - .72 * clamp(this.last, -2.5, 2.5);
+        const n = rng.bi() * (e * .14 + .08), slip = v * Math.exp(-2.8 * v * v) * 2.15;
+        this.phase += TAU * this.hz / sr; if (this.phase > TAU) this.phase -= TAU;
+        main.run(Math.sin(this.phase) * .14 + slip + n);
+        return rub * .45 + (e * .55 + .65) * this.bow * main.lp;
+      }
+      default: {
+        const n = rng.bi(), c = rng.bi(), x = n + (rng.next() > .94 - .08 * e ? c * 2.2 : 0);
+        main.run(x); this.rub.run(n); this.env *= this.decayPole;
+        return e * (this.rub.bp * .6 + (t * .75 + .55) * main.hp) * this.env * 1.45 + rub;
+      }
+    }
+  }
+
+  run(p, wheel) {
+    const x = safe((this.vel * .65 + .35) * this.excite(p, wheel)), { re, im, cr, ci, gain } = this;
+    this.env = tidy(this.env); this.click = tidy(this.click); this.bow = tidy(this.bow);
+    this.dropEnv = tidy(this.dropEnv * this.dropPole);
+    let sum = 0;
+    for (let n = 0; n < 8; n++) {
+      if (gain[n] < 0) { re[n] *= .92; im[n] *= .92; continue; }
+      const a = re[n], b = im[n], q = a * ci[n] + b * cr[n];
+      re[n] = tidy(a * cr[n] - b * ci[n] + x * gain[n]); im[n] = tidy(q); sum += n & 1 ? -.88 * q : q;
+    }
+    this.last = tidy(Math.tanh(sum * .74) * 1.15);
+    if (!this.gate && this.env <= 1e-4 && this.click <= 1e-4 && this.bow <= 1e-4 && this.speed.v <= 1e-3) {
+      let en = 0; for (let n = 0; n < 8; n++) en += re[n] * re[n] + im[n] * im[n];
+      if (en < 1e-9) this.on = false;
+    }
+    return this.last + x * (p.mode === STRIKE || p.mode === BURST ? .14 : .05);
+  }
+}
+const SCRAPE_FLOOR = .35;
+
+class SpringTank {                                                   // two dispersive delay loops with cross-talk
+  constructor(sr) {
+    this.sr = sr; this.L = new Float32Array(16384); this.R = new Float32Array(16384); this.w = 0;
+    this.mix = new Glide(.018, sr); this.ten = new Glide(.025, sr); this.fb = new Glide(.018, sr);
+    this.sL = new Float64Array(4); this.sR = new Float64Array(4); this.lpL = this.lpR = 0;
+    this.dcL = new DCBlock(22, sr); this.dcR = new DCBlock(22, sr); this.ph = 0; this.d = -1;
+  }
+  clear() { this.L.fill(0); this.R.fill(0); this.sL.fill(0); this.sR.fill(0); this.lpL = this.lpR = this.dcL.x = this.dcL.y = this.dcR.x = this.dcR.y = 0; }
+  control(K) {
+    const T = this.ten.v, sr = this.sr, m = this.mix.v; this.g = T * .24 + .48;
+    this.lc = clamp(1 - Math.exp(-TAU * (2200 + 5600 * T) / sr), .05, .92);
+    const d = 34 * Math.pow(3.8 / 34, T) * sr * .001;
+    if (this.d < 0) this.d = d; this.dd = (d - this.d) / K;
+    this.dry = Math.cos(m * PI * .42); this.wet = Math.sin(m * PI * .5) * 1.15;
+  }
+  tap(buf, d) { const p = this.w - clamp(d, 8, 16376), i = Math.floor(p), a = buf[i & 16383]; return a + (buf[(i + 1) & 16383] - a) * (p - i); }
+  disperse(x, s) { const g = this.g; for (let i = 0; i < 4; i++) { const y = s[i] - g * x; s[i] = tidy(x + g * y); x = y; } return x; }
+  run(io) {
+    const fb = this.fb.v; this.d += this.dd;
+    if (this.mix.v < 1e-4 && fb < 1e-4) return;
+    this.ph += TAU * .65 / this.sr; if (this.ph > TAU) this.ph -= TAU;
+    const wob = Math.sin(this.ph) * .00035 * this.sr;
+    const l = this.disperse(this.tap(this.L, this.d + wob), this.sL), r = this.disperse(this.tap(this.R, this.d * 1.073 - wob), this.sR);
+    this.lpL = tidy(this.lpL + (l - this.lpL) * this.lc); this.lpR = tidy(this.lpR + (r - this.lpR) * this.lc);
+    const push = 1 + .65 * fb, G = fb * .965;
+    const a = this.dcL.run(Math.tanh(clamp((this.lpL * .86 + this.lpR * .14) * push, -9, 9)));
+    const b = this.dcR.run(Math.tanh(clamp((this.lpR * .86 + this.lpL * .14) * push, -9, 9)));
+    this.L[this.w] = safe(io[0] * .72 + G * a); this.R[this.w] = safe(io[1] * .72 + G * b); this.w = (this.w + 1) & 16383;
+    io[0] = safe(io[0] * this.dry + a * this.wet); io[1] = safe(io[1] * this.dry + b * this.wet);
+  }
+}
+
+class Contact {                                                      // pickup colour, then 2x-oversampled saturation
+  constructor(sr) { this.hp = new SVF(sr); this.bp = new SVF(sr); this.aa = new SVF(sr * 2); this.aa.tune(sr * .42, .707); this.dc = new DCBlock(15, sr); this.prev = 0; }
+  clear() { this.hp.clear(); this.bp.clear(); this.aa.clear(); this.dc.x = this.dc.y = this.prev = 0; }
+  control(c, g) {
+    this.c = c; this.g = g; this.hp.tune(240 * c * c + 22, .707); this.bp.tune(950 * Math.pow(5.15, c), c * 3.2 + 1.6);
+    this.drive = 1 + 18 * g * g; this.bias = .16 * g; this.off = Math.tanh(this.bias * this.drive); this.fold = .3 * g * g; this.trim = 1 / (1 + .92 * g);
+  }
+  bend(x) {
+    const d = this.drive;
+    return (Math.tanh(clamp((x + this.bias) * d, -9, 9)) - this.off) * (1 - this.fold) + Math.sin(clamp(d * x * .85, -PI, PI)) * this.fold;
+  }
+  run(x) {
+    const c = this.c * .88;
+    if (this.c > .001) { this.hp.run(x); this.bp.run(this.hp.hp); x = x * (1 - c) + (this.hp.hp * .85 + this.bp.bp * (this.c * 1.65 + .75)) * c; }
+    const mid = (this.prev + x) * .5; this.prev = x;
+    if (this.g > .001) { this.aa.run(this.bend(mid)); this.aa.run(this.bend(x)); x = this.dc.run(this.aa.lp * this.trim); }
+    return safe(x);
+  }
+}
+
+class Chamber {                                                      // two diffusers into a 4-line feedback network
+  constructor(sr) {
+    this.sr = sr; this.amt = new Glide(.018, sr); this.size = new Glide(.035, sr);
+    this.lines = [0, 1, 2, 3].map(() => new Float32Array(32768)); this.w = 0; this.lp = new Float64Array(4);
+    this.ap = [0, 1, 2, 3].map(() => new Float32Array(4096)); this.aw = 0;
+    this.d1 = clamp(Math.trunc(sr * .0047), 4, 4092); this.d2 = clamp(Math.trunc(sr * .0113), 4, 4092);
+    this.dcL = new DCBlock(28, sr); this.dcR = new DCBlock(28, sr); this.ph = 0; this.sc = -1;
+  }
+  clear() { this.lines.forEach(b => b.fill(0)); this.ap.forEach(b => b.fill(0)); this.lp.fill(0); this.dcL.x = this.dcL.y = this.dcR.x = this.dcR.y = 0; }
+  control(K) {
+    const s = this.size.v, a = this.amt.v, sr = this.sr;
+    this.lc = clamp(1 - Math.exp(-TAU * (1800 + 5400 * (1 - .65 * s)) / sr), .04, .92);
+    this.loop = (Math.pow(s, .72) * .485 + .46) * .5; const sc = s * .8 + .45; if (this.sc < 0) this.sc = sc; this.ds = (sc - this.sc) / K;
+    this.dry = Math.cos(a * PI * .5 * .88); this.wet = Math.sin(a * PI * .5) * 1.28;
+  }
+  diffuse(x, buf, d) { const o = buf[(this.aw - d) & 4095], v = safe(x - .58 * o); buf[this.aw] = v; return (x - .58 * o) * .58 + o; }
+  read(i, d) {
+    const p = this.w - clamp(d, 16, 32752), k = Math.floor(p), b = this.lines[i], a = b[k & 32767];
+    return this.lp[i] = tidy(this.lp[i] + (a + (b[(k + 1) & 32767] - a) * (p - k) - this.lp[i]) * this.lc);
+  }
+  run(io) {
+    this.sc += this.ds; if (this.amt.v < 1e-4) return;
+    const ms = this.sc * this.sr * .001;
+    const l = this.diffuse(this.diffuse(io[0], this.ap[0], this.d1), this.ap[1], this.d2), r = this.diffuse(this.diffuse(io[1], this.ap[2], this.d1), this.ap[3], this.d2);
+    this.aw = (this.aw + 1) & 4095;
+    this.ph += TAU * .37 / this.sr; if (this.ph > TAU) this.ph -= TAU;
+    const m = (this.size.v * .00045 + .00065) * Math.sin(this.ph) * this.sr;
+    const a = this.read(0, 37.3 * ms + m), b = this.read(1, 53.9 * ms - m), c = this.read(2, 71.7 * ms + .72 * m), d = this.read(3, 97.1 * ms - .72 * m);
+    const g = this.loop, mid = (l + r) * .375, W = this.lines, w = this.w;
+    W[0][w] = safe((a + b + c + d) * g + l * .8); W[1][w] = safe((a - b + c - d) * g + r * .8);
+    W[2][w] = safe((a + b - c - d) * g + mid); W[3][w] = safe((a - b - c + d) * g - mid); this.w = (w + 1) & 32767;
+    const x = this.dcL.run((a + c - .55 * b + .35 * d) * .85), y = this.dcR.run((b + d + .55 * c - .35 * a) * .85);
+    io[0] = safe(io[0] * this.dry + x * this.wet); io[1] = safe(io[1] * this.dry + y * this.wet);
+  }
+}
+
+const soft = x => { const a = Math.abs(x); return a <= .78 ? x : Math.sign(x) * (.78 + .164 * Math.tanh((a - .78) / .164)); };
+
+class Engine {
+  constructor(sr, K = 8) {
+    this.sr = sr = Math.max(8000, sr); this.K = K; this.n = 0; this.p = { ...DEFAULTS };
+    this.rng = new Noise(0x9e3779b9);
+    this.v = []; for (let i = 0; i < 8; i++) this.v.push(new Voice(i, sr));
+    this.tank = new SpringTank(sr); this.cL = new Contact(sr); this.cR = new Contact(sr); this.room = new Chamber(sr);
+    this.color = new Glide(.015, sr); this.grit = new Glide(.015, sr); this.filt = new Glide(.014, sr); this.gain = new Glide(.012, sr, 1);
+    this.fL = new SVF(sr); this.fR = new SVF(sr); this.oL = new DCBlock(10, sr); this.oR = new DCBlock(10, sr);
+    this.bend = this.wheel = 0; this.pedal = false; this.count = 0; this.killing = 0; this.killLen = Math.max(32, Math.trunc(sr * .005));
+    this.touch = null; this.touchVoice = -1; this.io = [0, 0]; this.pkL = this.pkR = 0; this.lastNote = 48;
+  }
+  pick() {
+    if (this.p.mono) return 0;
+    const v = this.v; let best = v.findIndex(x => !x.on); if (best >= 0) return best;
+    const oldest = ok => v.reduce((b, x, i) => ok(x) && (b < 0 || x.age < v[b].age) ? i : b, -1);
+    best = oldest(x => !x.held); return best >= 0 ? best : oldest(() => true);
+  }
+  noteOn(note, vel, at = -1, touch = false) {
+    if (vel <= 0) return this.noteOff(note);
+    const p = this.p, sr = this.sr, i = this.pick(), v = this.v[i], R = this.rng, org = p.organic;
+    note = clamp(note, 0, 127); this.lastNote = note;
+    const hz = p.track ? 440 * Math.pow(2, (note - 69) / 12) : 130.813;
+    if (at < 0) { if (!p.track) R.next(); R.next(); }
+    const a = R.bi(), b = R.bi(), c = R.bi(), d = R.bi();
+    v.on = v.held = v.gate = true; v.wait = false; v.touch = touch; v.note = note; v.age = ++this.count; v.nodeAt = at;
+    v.vel = clamp(vel * (1 + .15 * org * d), .08, 1); v.hz = clamp(hz, 24, 3500);
+    v.toneOff = clamp(at >= 0 ? (at - .5) * .45 : (p.track ? 0 : clamp((note - 48) / 48, -.35, .35)) + org * .18 * c, -.35, .35);
+    v.detune = clamp(Math.pow(2, 45 * org * a / 1200), .96, 1.04); v.nodeOff = clamp(.22 * org * b, -.2, .2);
+    v.pan = p.mono ? 0 : ((i >> 1) * .06 + .08) * (i & 1 ? 1 : -1);
+    v.env = v.click = 1; v.phase = v.tick = 0; v.dropEnv = 1; v.burstLeft = Math.max(1, Math.trunc(sr * .0012));
+    if (touch) this.touchVoice = i;
+    if (p.mono) for (let k = 1; k < 8; k++) if (this.v[k].on) this.v[k].release();
+    v.control(p, this.bendRatio(), this.wheel);
+  }
+  noteOff(note) { for (const v of this.v) if (v.on && v.held && v.note === note) { if (this.pedal) { v.held = false; v.wait = true; } else v.release(); } }
+  setPedal(on) { this.pedal = on; if (!on) for (const v of this.v) if (v.wait) v.release(); }
+  bendRatio() { return Math.pow(2, this.bend / 12); }
+  /* play surface: x along the body, y 0 top .. 1 bottom */
+  touchOn(x, y) {
+    const note = this.p.track ? clamp(36 + Math.round(24 * x), 24, 84) : this.lastNote;
+    this.touch = { x, y, speed: 0 }; this.noteOn(note, clamp(.74 + (1 - y) * .24, .45, 1), x, true);
+  }
+  touchMove(x, y, speed) { if (this.touch) Object.assign(this.touch, { x, y, speed }); }
+  touchOff() { this.touch = null; const v = this.v[this.touchVoice]; if (v) { if (this.pedal) { v.held = false; v.wait = true; } else v.release(); } }
+  kill() { this.killing = this.killLen; }
+  wipe() { this.v.forEach(v => v.clear()); this.tank.clear(); this.cL.clear(); this.cR.clear(); this.room.clear(); this.fL.clear(); this.fR.clear();
+    for (const o of [this.oL, this.oR]) o.x = o.y = 0; this.touchVoice = -1; }
+
+  process(L, R, n) {
+    const { p, v, tank, cL, cR, room, io, K } = this, T = this.touch;
+    if (T) { const u = v[this.touchVoice]; if (u && u.on) { u.nodeAt = T.x; u.touch = true; u.speedTo = clamp(T.speed, 0, 1.5); u.grip = clamp(1 - T.y, 0, 1); } }
+    const ten = clamp(clamp(p.tension + (T ? (.5 - T.y) * .35 : 0), 0, 1) + this.wheel * .2, 0, 1), fb = clamp(p.feedback + this.wheel * .12, 0, .97);
+    const level = Math.pow(10, p.output / 20), bend = this.bendRatio();
+    for (let i = 0; i < n; i++) {
+      tank.mix.to(p.mix); tank.ten.to(ten); tank.fb.to(fb); const c = this.color.to(p.contact), g = this.grit.to(p.grit); room.amt.to(p.chamber); room.size.to(p.size);
+      const f = this.filt.to(p.filter), af = Math.abs(f);
+      if (this.n++ % K === 0) {
+        for (const u of v) if (u.on) u.control(p, bend, this.wheel);
+        tank.control(K); cL.control(c, g); cR.control(c, g); room.control(K);
+        if (af >= .004) { const hz = f < 0 ? 160 * Math.pow(112.5, 1 - af) : 28 * Math.pow(150, af), q = f < 0 ? af * .55 + .85 : af * .45 + .8; this.fL.tune(hz, q); this.fR.tune(hz, q); }
+      }
+      let l = 0, r = 0;
+      for (let k = 0; k < 8; k++) { const u = v[k]; if (u.on) { const s = u.run(p, this.wheel) * .7071; l += s * (1 - u.pan * .5); r += s * (1 + u.pan * .5); } }
+      io[0] = l; io[1] = r; tank.run(io); io[0] = cL.run(io[0]); io[1] = cR.run(io[1]); room.run(io); l = io[0]; r = io[1];
+      if (af >= .004) {
+        const a = clamp((af - .004) / .046, 0, 1); this.fL.run(l); this.fR.run(r);
+        l += ((f < 0 ? this.fL.lp : this.fL.hp) - l) * a; r += ((f < 0 ? this.fR.lp : this.fR.hp) - r) * a;
+      }
+      const G = this.gain.to(level); l = soft(this.oL.run(l * G)); r = soft(this.oR.run(r * G));
+      if (this.killing > 0) { const a = --this.killing / this.killLen; l *= a; r *= a; if (!this.killing) { this.wipe(); l = r = 0; } }
+      L[i] = l; R[i] = r; this.pkL = Math.max(this.pkL, Math.abs(l)); this.pkR = Math.max(this.pkR, Math.abs(r));
+    }
+  }
+  /* what the display needs: loudest partial amplitudes and output peaks since last call */
+  status() {
+    const m = new Array(8).fill(0); let on = 0, at = -1, age = 0;
+    for (const u of this.v) if (u.on) { on++; if (u.age > age) { age = u.age; at = u.nodeAt; } for (let n = 0; n < 8; n++) m[n] = Math.max(m[n], Math.hypot(u.re[n], u.im[n])); }
+    const o = { m, on, at, l: this.pkL, r: this.pkR, tank: Math.abs(this.tank.dcL.y) }; this.pkL = this.pkR = 0; return o;
+  }
+  handle(d) {
+    switch (d.t) {
+      case 'p': Object.assign(this.p, d.p); break;
+      case 'on': this.noteOn(d.n, d.v); break; case 'off': this.noteOff(d.n); break;
+      case 'td': this.touchOn(d.x, d.y); break; case 'tm': this.touchMove(d.x, d.y, d.s); break; case 'tu': this.touchOff(); break;
+      case 'bend': this.bend = d.v; break; case 'wheel': this.wheel = d.v; break; case 'pedal': this.setPedal(d.v); break; case 'kill': this.kill(); break;
+    }
+  }
+}
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pc = v => Math.round(v * 100) + '%', sg = (v, d) => (v > 0 ? '+' : '') + v.toFixed(d);
+const sec = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';
+// key: label, min, max, step, skew, format
+const P = {
+  force: ['Force', 0, 1, .001, 1, pc], decay: ['Decay', .004, 2, .0005, .35, sec], tone: ['Tone', 0, 1, .001, 1, pc], node: ['Node', .02, .98, .001, 1, pc],
+  pitch: ['Pitch', -24, 24, .1, 1, v => sg(v, 1) + ' st'], stiff: ['Stiffness', 0, 1, .001, 1, pc], ring: ['Ring', .04, 6, .001, .38, sec], drop: ['Pitch drop', 0, 24, .1, 1, v => v.toFixed(1) + ' st'],
+  mix: ['Mix', 0, 1, .001, 1, pc], tension: ['Tension', 0, 1, .001, 1, pc], feedback: ['Feedback', 0, .97, .001, 1, pc],
+  organic: ['Organic', 0, 1, .001, 1, pc], contact: ['Contact', 0, 1, .001, 1, pc], grit: ['Grit', 0, 1, .001, 1, pc], chamber: ['Chamber', 0, 1, .001, 1, pc], size: ['Size', 0, 1, .001, 1, pc],
+  filter: ['Filter', -1, 1, .001, 1, v => Math.abs(v) < .004 ? 'Off' : (v < 0 ? 'LP ' : 'HP ') + Math.round(Math.abs(v) * 100)], output: ['Output', -24, 12, .1, 1, v => sg(v, 1) + ' dB'] };
+const S = [
+  ['Exciter', [['mode', ['Strike', 'Scrape', 'Bow', 'Burst']]], ['force', 'decay', 'tone', 'node']],
+  ['Resonator', [['body', ['Wood', 'Spring']]], ['pitch', 'stiff', 'ring', 'drop']],
+  ['Spring tank', [], ['mix', 'tension', 'feedback']],
+  ['Drive and space', [], ['organic', 'contact', 'grit', 'chamber', 'size']],
+  ['Master', [['mono', ['Poly', 'Mono']], ['track', ['Fixed', 'Track']]], ['filter', 'output']]];
+const ORDER = ['mode', 'body', 'mono', 'track', ...Object.keys(P)];
+const PRESETS = [["Floor knock",{"mode":0,"force":0.9,"decay":0.04,"tone":0.24,"node":0.46,"body":0,"pitch":-9,"stiff":0.1,"ring":0.45,"drop":14,"mix":0.08,"tension":0.35,"feedback":0.12,"organic":0.12,"contact":0.28,"grit":0.42,"chamber":0.1,"size":0.35,"filter":0,"output":1,"mono":1}],
+["Hollow log",{"mode":0,"force":0.76,"decay":0.03,"tone":0.5,"node":0.3,"body":0,"pitch":5,"stiff":0.24,"ring":0.7,"drop":3,"mix":0.22,"tension":0.5,"feedback":0.25,"organic":0.35,"contact":0.52,"grit":0.18,"chamber":0.3,"size":0.4,"output":2}],
+["Stairwell drop",{"mode":0,"force":0.95,"decay":0.09,"tone":0.2,"node":0.5,"body":0,"pitch":-16,"stiff":0.06,"ring":2.4,"drop":19,"mix":0.25,"tension":0.18,"feedback":0.4,"organic":0.15,"contact":0.3,"grit":0.5,"chamber":0.6,"size":0.85,"output":0}],
+["Dropped slinky",{"mode":0,"force":0.8,"decay":0.03,"tone":0.72,"node":0.2,"body":1,"pitch":0,"stiff":0.7,"ring":1.6,"drop":6,"mix":0.85,"tension":0.28,"feedback":0.72,"organic":0.3,"contact":0.6,"grit":0.35,"chamber":0.2,"size":0.5,"output":0}],
+["Dry hinge",{"mode":1,"force":0.7,"decay":0.35,"tone":0.76,"node":0.14,"body":1,"pitch":7,"stiff":0.5,"ring":0.6,"drop":0,"mix":0.5,"tension":0.7,"feedback":0.4,"organic":0.5,"contact":0.75,"grit":0.3,"chamber":0.2,"size":0.35,"output":2}],
+["Night shift",{"mode":2,"force":0.7,"decay":1.2,"tone":0.42,"node":0.33,"body":1,"pitch":-7,"stiff":0.3,"ring":3.4,"drop":0,"mix":0.48,"tension":0.36,"feedback":0.58,"organic":0.25,"contact":0.5,"grit":0.3,"chamber":0.62,"size":0.75,"output":-1}],
+["Runaway tank",{"mode":3,"force":0.9,"decay":0.5,"tone":0.6,"node":0.26,"body":1,"pitch":-5,"stiff":0.6,"ring":1.8,"drop":3,"mix":0.82,"tension":0.6,"feedback":0.93,"organic":0.3,"contact":0.72,"grit":0.6,"chamber":0.35,"size":0.6,"output":-4,"mono":1}],
+["Fuse bass",{"mode":0,"force":0.86,"decay":0.03,"tone":0.55,"node":0.42,"body":0,"pitch":-12,"stiff":0.04,"ring":0.65,"drop":4,"mix":0.12,"tension":0.48,"feedback":0.2,"organic":0.08,"contact":0.66,"grit":0.72,"chamber":0.06,"size":0.3,"output":0,"mono":1}]]
+;
+$('panel').innerHTML = S.map(([t, segs, ks], i) => `<section id="s${i}"><h2><span>${t}</span>${segs.map(([k, o]) => `<div class="seg" role="group" aria-label="${k === 'track' ? 'Key tracking' : k === 'mono' ? 'Voices' : t}">${o.map((n, j) => `<button data-k="${k}" data-v="${j}">${n}</button>`).join('')}</div>`).join('')}</h2><div class="ks">${ks.map(k => `<div class="k${P[k][1] < 0 ? ' bi' : ''}" id="k-${k}" data-k="${k}" tabindex="0" role="slider" aria-label="${P[k][0]}" aria-valuemin="${P[k][1]}" aria-valuemax="${P[k][2]}"><i></i><b>${P[k][0]}</b><output></output></div>`).join('')}</div></section>`).join('');
+$('preset').innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('') + '<option value="-1" hidden>Edited</option>';
+
+const pos = (k, v) => { const [, a, b, , s] = P[k]; return Math.pow((v - a) / (b - a), s); };
+const val = (k, x) => { const [, a, b, st, s] = P[k]; x = Math.min(1, Math.max(0, x)); return Math.min(b, Math.max(a, a + Math.round((b - a) * Math.pow(x, 1 / s) / st) * st)); };
+let st = { ...DEFAULTS, ...PRESETS[0][1] }, base = { ...st }, cur = 0;
+try { const s = JSON.parse(localStorage.rondzing); for (const k of ORDER) if (Number.isFinite(s.st[k])) st[k] = P[k] ? Math.min(P[k][2], Math.max(P[k][1], s.st[k])) : k === 'mode' ? s.st[k] & 3 : s.st[k] & 1; cur = s.cur; if (PRESETS[cur]) base = { ...DEFAULTS, ...PRESETS[cur][1] }; } catch (e) {}
+const past = [], future = [];
+let ctx, send = () => {}, ready = null, queue = [], live = { m: new Array(8).fill(0), at: -1, l: 0, r: 0, tank: 0 };
+
+let hintMode = -1;
+const HINTS = ['Click to strike, drag to rub.', 'Scrape keeps going after release; Kill or Esc stops it.', 'Hold a note and the bow swells in.', 'Click for a burst, drag to rub.'];
+const say = t => { $('msg').textContent = t; };
+function paint() {
+  for (const k in P) { const e = $('k-' + k); e.style.setProperty('--a', pos(k, st[k])); if (P[k][1] < 0) e.style.setProperty('--z', pos(k, 0)); e.querySelector('output').textContent = P[k][5](st[k]); e.setAttribute('aria-valuenow', st[k]); e.setAttribute('aria-valuetext', P[k][5](st[k])); }
+  document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', st[b.dataset.k] == b.dataset.v));
+  if (st.mode !== hintMode) { hintMode = st.mode; say(HINTS[hintMode]); }
+  $('preset').value = cur; $('undo').disabled = !past.length; $('redo').disabled = !future.length;
+}
+let saveT; function push() { send({ t: 'p', p: st }); paint(); clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.rondzing = JSON.stringify({ st, cur }); } catch (e) {} }, 300); }
+const snap = () => ({ st: { ...st }, cur, base });
+const mark = s => { past.push(s); if (past.length > 100) past.shift(); future.length = 0; };
+const go = (a, b) => { if (a.length) { b.push(snap()); const s = a.pop(); st = { ...s.st }; cur = s.cur; base = s.base; push(); } };
+function load(i) { mark(snap()); cur = (i + PRESETS.length) % PRESETS.length; st = { ...DEFAULTS, ...PRESETS[cur][1] }; base = { ...st }; push(); }
+
+/* ---------- audio ---------- */
+const WORKLET = `;class RZ extends AudioWorkletProcessor{constructor(){super();this.e=new Engine(sampleRate);this.c=0;this.port.onmessage=m=>this.e.handle(m.data)}process(i,o){const l=o[0][0],r=o[0][1]||l;this.e.process(l,r,l.length);if(++this.c%12===0)this.port.postMessage(this.e.status());return true}}registerProcessor('rondzing',RZ)`;
+function start() {
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+  return ready = ready || (async () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); ctx.resume().catch(() => {});
+    const code = $('eng').textContent + WORKLET; let node;
+    for (const mk of [() => URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(code)]) {
+      if (!ctx.audioWorklet) break;
+      try { await ctx.audioWorklet.addModule(mk()); node = new AudioWorkletNode(ctx, 'rondzing', { numberOfInputs: 0, outputChannelCount: [2] }); break; } catch (e) {}
+    }
+    if (node) { send = d => node.port.postMessage(d); node.port.onmessage = e => got(e.data); }
+    else { // main-thread fallback: works everywhere, a little more latency
+      const en = new Engine(ctx.sampleRate); node = ctx.createScriptProcessor(1024, 0, 2); send = d => en.handle(d); window.rzNode = node;
+      node.onaudioprocess = e => { en.process(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), 1024); got(en.status()); };
+    }
+    node.connect(ctx.destination); send({ t: 'p', p: st }); queue.forEach(d => send(d)); queue = null;
+  })().catch(e => say('Audio could not start: ' + e.message));
+}
+const play = d => { start(); queue ? queue.push(d) : send(d); };
+const got = d => { for (let n = 0; n < 8; n++) live.m[n] = Math.max(d.m[n], live.m[n] * .5); live.at = d.on ? d.at : -1; live.l = Math.max(d.l, live.l * .8); live.r = Math.max(d.r, live.r * .8); live.tank = d.tank; };
+
+/* ---------- knobs ---------- */
+$('panel').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b && st[b.dataset.k] != b.dataset.v) { mark(snap()); st[b.dataset.k] = +b.dataset.v; cur = -1; push(); } });
+document.querySelectorAll('.k').forEach(el => {
+  const k = el.dataset.k; let drag = null, wheelT = 0;
+  const set = x => { const v = val(k, x); if (v !== st[k]) { st[k] = v; cur = -1; push(); } };
+  el.addEventListener('pointerdown', e => { if (e.button) return; el.setPointerCapture(e.pointerId); el.focus({ preventScroll: true }); drag = { y: e.clientY, x: e.clientX, p: pos(k, st[k]), s: snap(), v: st[k] }; });
+  el.addEventListener('pointermove', e => { if (!drag) return; drag.p = Math.min(1, Math.max(0, drag.p + (drag.y - e.clientY + (e.clientX - drag.x) * .5) / (e.shiftKey ? 1200 : 190))); drag.y = e.clientY; drag.x = e.clientX; set(drag.p); });
+  const end = () => { if (drag && drag.v !== st[k]) { mark(drag.s); paint(); } drag = null; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('dblclick', () => { mark(snap()); st[k] = base[k]; cur = -1; push(); });
+  const nudge = d => { const t = Date.now(); if (t - wheelT > 600) mark(snap()); wheelT = t; let p = pos(k, st[k]) + d, v = st[k]; set(p); if (st[k] === v) { v += Math.sign(d) * P[k][3]; if (v >= P[k][1] && v <= P[k][2]) { st[k] = v; cur = -1; push(); } } };
+  el.addEventListener('wheel', e => { e.preventDefault(); nudge(-Math.sign(e.deltaY || e.deltaX) * (e.shiftKey ? .002 : .02)); }, { passive: false });
+  el.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key]; if (d) { e.preventDefault(); nudge(d * (e.shiftKey ? .002 : .02)); } });
+});
+$('preset').onchange = e => { load(+e.target.value); e.target.blur(); };
+$('prev').onclick = () => load(cur < 0 ? PRESETS.length - 1 : cur - 1); $('next').onclick = () => load(cur + 1);
+$('undo').onclick = () => go(past, future); $('redo').onclick = () => go(future, past);
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail) b.blur(); });
+
+/* ---------- notes ---------- */
+let oct = 36, last = 48; const held = new Map();
+const on = (n, v) => { if (n < 0 || n > 127) return; last = n; play({ t: 'on', n, v }); key(n, 1); }, off = n => { play({ t: 'off', n }); key(n, 0); };
+const kill = () => { play({ t: 'kill' }); held.clear(); touch = null; document.querySelectorAll('#kb .dn').forEach(e => e.classList.remove('dn')); };
+$('kill').onclick = kill;
+const ROW = { KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6, KeyB: 7, KeyH: 8, KeyN: 9, KeyJ: 10, KeyM: 11, Comma: 12, KeyQ: 12, Digit2: 13, KeyW: 14, Digit3: 15, KeyE: 16, KeyR: 17, Digit5: 18, KeyT: 19, Digit6: 20, KeyY: 21, Digit7: 22, KeyU: 23, KeyI: 24 };
+const CAP = {}; for (const c in ROW) if (c !== 'Comma') CAP[ROW[c]] = c.replace(/Key|Digit/, '');
+function drawKeys() {
+  let w = 0, h = ''; for (let i = 0; i < 25; i++) { const b = [1, 3, 6, 8, 10].includes(i % 12); h += `<div data-n="${oct + i}"${b ? ` class="bk" style="left:${(w - .32) / 15 * 100}%;width:${.6 / 15 * 100}%"` : ''}>${CAP[i]}</div>`; if (!b) w++; }
+  $('kb').innerHTML = h; $('oct').textContent = 'C' + (oct / 12 - 1);
+}
+const key = (n, d) => { const e = $('kb').querySelector(`[data-n="${n}"]`); if (e) e.classList.toggle('dn', !!d); };
+const shift = d => { const o = Math.min(96, Math.max(0, oct + d)); if (o !== oct) { for (const n of held.values()) off(n); held.clear(); oct = o; drawKeys(); } };
+$('od').onclick = () => shift(-12); $('ou').onclick = () => shift(12);
+const at = e => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.dataset.n ? { n: +t.dataset.n, v: .5 + .5 * Math.min(1, e.offsetY / 90) } : null; };
+$('kb').addEventListener('pointerdown', e => { const h = at(e); if (h) { held.set('p' + e.pointerId, h.n); on(h.n, h.v); e.target.releasePointerCapture && e.target.hasPointerCapture(e.pointerId) && e.target.releasePointerCapture(e.pointerId); } });
+addEventListener('pointermove', e => { const id = 'p' + e.pointerId; if (held.has(id)) { const h = at(e), o = held.get(id); if (h && h.n !== o) { off(o); held.set(id, h.n); on(h.n, .8); } } });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { const id = 'p' + e.pointerId; if (held.has(id)) { off(held.get(id)); held.delete(id); } });
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey) { if (e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? go(future, past) : go(past, future); } return; }
+  if (e.altKey || e.target.tagName === 'SELECT') return;
+  if (e.key === 'Escape') return kill();
+  if (e.code === 'Space' && !(e.target.tagName === 'BUTTON')) { e.preventDefault(); if (!e.repeat && !held.has('Space')) { held.set('Space', last); on(last, .9); } return; }
+  if (e.repeat) return;
+  if (e.key === '-' || e.key === '_') return shift(-12); if (e.key === '+' || e.key === '=') return shift(12);
+  if (e.code in ROW && !held.has(e.code)) { const n = oct + ROW[e.code]; held.set(e.code, n); on(n, .8); }
+});
+addEventListener('keyup', e => { if (held.has(e.code)) { off(held.get(e.code)); held.delete(e.code); } });
+addEventListener('blur', () => { for (const n of held.values()) off(n); held.clear(); });
+$('midi').onclick = async () => {
+  start();
+  try {
+    const m = await navigator.requestMIDIAccess(), hook = () => { let n = 0; m.inputs.forEach(i => { n++; i.onmidimessage = midi; }); say(n ? `MIDI: listening to ${n} input${n > 1 ? 's' : ''}.` : 'MIDI is on, but no input is connected.'); };
+    m.onstatechange = hook; hook(); $('midi').setAttribute('aria-pressed', true);
+  } catch (e) { say('MIDI is not available here. Open the saved HTML file in Chrome or Edge to use it.'); }
+};
+function midi({ data: [s, a, b] }) {
+  s &= 0xf0;
+  if (s === 0x90 && b) on(a, b / 127); else if (s === 0x80 || s === 0x90) off(a);
+  else if (s === 0xe0) play({ t: 'bend', v: Math.max(-2, Math.min(2, ((b << 7 | a) - 8192) / 8192 * 2)) });
+  else if (s === 0xb0) { if (a === 1) play({ t: 'wheel', v: b / 127 }); else if (a === 64) play({ t: 'pedal', v: b > 63 }); else if (a === 120 || a === 123) kill(); }
+}
+
+/* ---------- play surface ---------- */
+const cv = $('c'), g = cv.getContext('2d'); let W = 0, H = 0, touch = null, t0 = performance.now(), ph = new Float64Array(8), tankPh = 0;
+const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
+const ro = new ResizeObserver(size); ro.observe(cv); size();
+const spot = e => { const r = cv.getBoundingClientRect(), c = v => Math.min(.98, Math.max(.02, v)); return { x: c((e.clientX - r.left - W * .06) / (W * .88)), y: c((e.clientY - r.top - H * .1) / (H * .8)) }; };
+cv.addEventListener('pointerdown', e => { if (e.button || touch) return; cv.setPointerCapture(e.pointerId); const p = spot(e); touch = { ...p, id: e.pointerId, cx: e.clientX, cy: e.clientY, s: 0 }; play({ t: 'td', ...p }); });
+cv.addEventListener('pointermove', e => { if (!touch || e.pointerId !== touch.id) return; const p = spot(e), d = Math.hypot(e.clientX - touch.cx, e.clientY - touch.cy); Object.assign(touch, p, { cx: e.clientX, cy: e.clientY, s: Math.min(1.4, Math.max(.04, d / 14)), t: performance.now() }); play({ t: 'tm', ...p, s: touch.s }); });
+const lift = e => { if (touch && e.pointerId === touch.id) { touch = null; play({ t: 'tu' }); } };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+
+const bow = x => { let y = 0; for (let n = 0; n < 8; n++) y += Math.min(1.2, live.m[n]) * Math.sin((n + 1) * Math.PI * x) * Math.sin(ph[n]) / (1 + n * .45); return y * H * .1; };
+function bar(y0, h) {
+  const x0 = W * .06, w = W * .88, N = 72, top = i => y0 - h / 2 + bow(i / N);
+  const shape = (a, b) => { g.beginPath(); for (let i = 0; i <= N; i++) g.lineTo(x0 + w * i / N, top(i) + a); for (let i = N; i >= 0; i--) g.lineTo(x0 + w * i / N, top(i) + b); g.closePath(); };
+  g.fillStyle = '#06201f'; shape(h * .55, h * 1.28); g.fill();
+  const G = g.createLinearGradient(0, y0 - h / 2, 0, y0 + h / 2); G.addColorStop(0, '#e6b274'); G.addColorStop(1, '#c5803f'); g.fillStyle = G; shape(0, h); g.fill();
+  g.fillStyle = '#8d5426'; shape(h * .84, h); g.fill();
+  g.save(); shape(0, h * .84); g.clip(); g.lineWidth = 1.4;
+  for (let l = 0; l < 13; l++) { g.strokeStyle = l % 3 ? 'rgba(122,69,28,.30)' : 'rgba(122,69,28,.5)'; g.beginPath(); for (let i = 0; i <= N; i++) { const u = i / N, k = Math.exp(-(((u - .67) * 9) ** 2)), v = l / 12 - .5; g.lineTo(x0 + w * u, top(i) + h * (.42 + v * .84 + Math.sin(u * 7 + l * .7) * .022 + Math.sign(v || 1) * k * .13 * (1 - Math.abs(v)))); } g.stroke(); }
+  g.fillStyle = '#7a451c'; g.beginPath(); g.ellipse(x0 + w * .67, top(48) + h * .42, w * .013, h * .07, 0, 0, 7); g.fill(); g.restore();
+  g.strokeStyle = '#f6d3a2'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= N; i++) g.lineTo(x0 + w * i / N, top(i) + 1); g.stroke();
+}
+function coil(y0, h) {
+  const x0 = W * .06, w = W * .88, turns = Math.max(12, Math.round(W / 34)), N = turns * 28, q = i => { const u = i / N, a = u * turns * 2 * Math.PI; return [x0 + w * u + Math.sin(a) * w / turns * .55 + bow(u) * .5, y0 - Math.cos(a) * h * .5 + bow(u), Math.sin(a)]; };
+  g.lineCap = 'round';
+  for (const back of [true, false]) for (const [c, lw, dx] of back ? [['#335a5e', .15, 0]] : [['#6f8f92', .19, 0], ['#dbe7e4', .07, -.03]]) {
+    g.strokeStyle = c; g.lineWidth = h * lw; g.beginPath(); let pen = false;
+    for (let i = 0; i <= N; i++) { const [x, y, z] = q(i); if ((z < .02) === back) { pen ? g.lineTo(x + dx * h, y) : g.moveTo(x + dx * h, y); pen = true; } else pen = false; } g.stroke();
+  }
+}
+function clampPost(x, y0, h) { g.fillStyle = '#1f3a3d'; g.fillRect(x - 15, y0 - h * .8, 30, H - 36 - y0 + h * .8); g.fillStyle = '#54787b'; g.fillRect(x - 15, y0 - h * .8, 9, H - 36 - y0 + h * .8); g.fillStyle = '#9fb8b7'; g.beginPath(); g.arc(x, y0 - h * .55, 6, 0, 7); g.fill(); g.strokeStyle = '#1f3a3d'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 4, y0 - h * .55 - 3); g.lineTo(x + 4, y0 - h * .55 + 3); g.stroke(); }
+function frame(t) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (!W) return;
+  if (!still) for (let n = 0; n < 8; n++) ph[n] = (ph[n] + dt * (17 + n * 9.7)) % (2 * Math.PI);
+  if (touch && touch.t && t - touch.t > 50) { touch.s *= .6; if (touch.s < .01) touch.s = 0; touch.t = touch.s ? t : 0; play({ t: 'tm', x: touch.x, y: touch.y, s: touch.s }); }
+  g.clearRect(0, 0, W, H); const y0 = H * .47, h = Math.min(H * .34, 120);
+  const G = g.createLinearGradient(0, 0, 0, H); G.addColorStop(0, '#114a4f'); G.addColorStop(1, '#0a2d31'); g.fillStyle = G; g.fillRect(0, 0, W, H);
+  st.body ? coil(y0, h) : bar(y0, h); clampPost(W * .06, y0, h); clampPost(W * .94, y0, h);
+  g.fillStyle = '#1f3a3d'; g.fillRect(0, H - 36, W, 36); g.fillStyle = '#54787b'; g.fillRect(0, H - 36, W, 3);
+  // contact point
+  const u = touch ? touch.x : live.at >= 0 ? live.at : st.node, x = W * .06 + W * .88 * u, y = touch ? H * .1 + H * .8 * touch.y : y0 - h * .62 + bow(u);
+  g.fillStyle = '#ff5a3c'; if (touch) { g.beginPath(); g.arc(x, y, 9 + 9 * touch.s, 0, 7); g.fill(); } else { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 10, y - 18); g.lineTo(x + 10, y - 18); g.closePath(); g.fill(); g.font = '600 14px Archivo,Arial'; g.textAlign = 'center'; g.fillText('Node', x, y - 25); }
+  const M = $('meter').children; M[0].style.transform = `scaleX(${Math.min(1, live.l)})`; M[1].style.transform = `scaleX(${Math.min(1, live.r)})`;
+}
+drawKeys(); paint(); requestAnimationFrame(frame);
+}
+</script></body></html>

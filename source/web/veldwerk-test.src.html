@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veldwerk test bench</title>
+<meta name="claude:search" content="A browser test bench for the Veldwerk field-recording plug-in, running the plug-in's own engine compiled to WebAssembly. Pick a scene such as forest, rain, pond, beach, polder or city, press record and turn the same sixteen knobs as on the hardware, fire single events from eight pads, and watch sources light up on a top-down map. Notes can be stamped with the moment and copied as a report. Also called a procedural soundscape or ambience generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0ea,#101512);--panel:light-dark(#ffffff,#18201b);--ink:light-dark(#18201b,#e4eae4);--dim:light-dark(#5a665e,#93a198);--line:light-dark(#d3d9d1,#2a352e);--body:#23282b;--screen:#0c1612;--life:#86c46d;--water:#55a9e3;--human:#dcc38c;--rec:#e5322b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+p{margin:0;max-width:70ch}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.top p{color:var(--dim);font-size:15px}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.rec{background:var(--body);color:#e8ece8;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.screen{background:var(--screen);border-radius:9px;position:relative;overflow:hidden}
+#map{display:block;width:100%;aspect-ratio:2/1.15}
+.hud{position:absolute;left:12px;top:10px;right:12px;display:flex;justify-content:space-between;font-size:13px;color:#9fb3a6;pointer-events:none}
+.deck{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:12px}
+#go{display:flex;align-items:center;gap:10px;background:#31373b;border:1px solid #474f54;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;font-weight:600;color:#fff}
+#go i{width:14px;height:14px;border-radius:50%;background:var(--rec)}
+#go.on i{border-radius:3px;background:#fff}
+#tp{background:#31373b;border:1px solid #474f54;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;color:#fff;display:none}
+#tp.show{display:inline-block}#tp.on{background:#3d6b46}
+.clock{font-size:24px;letter-spacing:.02em}
+.meters{flex:1 1 200px;display:grid;grid-template-columns:auto minmax(0,1fr) 4.5em;gap:5px 8px;align-items:center;font-size:13px;color:#b9c4bd}
+.meter{height:8px;background:#141a17;border-radius:4px;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:linear-gradient(90deg,#6fbf73 70%,#e0c24f 88%,var(--rec))}
+#msg{font-size:13px;color:#c9a9a6;width:100%}
+</style>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <h1>Veldwerk test bench</h1>
+    <p>Veldwerk 2.0&rsquo;s own engine, compiled to WebAssembly: same code, same knobs. New in 2.0: every sound is rebuilt from how the real thing is made.</p>
+  </div>
+  <div class="main">
+    <div class="rec">
+      <div class="screen">
+        <canvas id="map" aria-label="Top-down map of the sound sources around the microphone pair"></canvas>
+        <div class="hud num"><span id="hudScene">Forest</span><span id="hudInfo">not started</span></div>
+      </div>
+      <div class="deck">
+        <button id="go" type="button"><i></i><span id="goLabel">Start</span></button>
+        <button id="tp" type="button" aria-pressed="false">Transport: stopped</button>
+        <span class="clock num" id="clock">00:00</span>
+        <div class="meters num">
+          <span>L</span><div class="meter"><b id="mL"></b></div><span id="dL">-inf</span>
+          <span>R</span><div class="meter"><b id="mR"></b></div><span id="dR">-inf</span>
+          <span>L/R</span><div class="meter"><b id="mC"></b></div><span id="dC">0.00</span>
+        </div>
+        <p id="msg" role="status"></p>
+      </div>
+    </div>
+
+<style>
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.scenes label{display:block;cursor:pointer;position:relative}
+.scenes input,.runs input{position:absolute;opacity:0;width:1px;height:1px}
+.scenes span,.runs span{display:block;text-align:center;border:1px solid var(--line);border-radius:8px;padding:10px 4px;min-height:44px;font-weight:500}
+.scenes input:checked+span,.runs input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scenes input:focus-visible+span,.runs input:focus-visible+span{outline:2px solid var(--water);outline-offset:2px}
+.knob{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.6em;gap:10px;align-items:center;padding:4px 0}
+.knob label{font-weight:500;font-size:15px}
+.knob output{font-size:14px;text-align:right;color:var(--dim)}
+.knob input{width:100%;accent-color:var(--ink);min-height:30px}
+.note{font-size:13px;color:var(--dim);margin-top:8px}
+</style>
+    <div class="panel">
+      <h2>Page 1 &middot; what is in the air</h2>
+      <div class="scenes" id="scenes"></div>
+      <div id="page1"></div>
+      <p class="note">Busy sets how often events happen. Wind to Reverb are relative to the scene: 50&nbsp;% is the scene&rsquo;s own amount.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.runs label{cursor:pointer;position:relative}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pads button{background:var(--body);color:#eef2ee;border:0;border-radius:10px;padding:12px 6px;min-height:64px;cursor:pointer;text-align:left;font-size:14px;line-height:1.25}
+.pads button b{display:block;font:500 12px "IBM Plex Mono",monospace;color:#9fb3a6;margin-bottom:4px}
+.pads button.hit{background:#3d6b46}
+.state{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.2em;gap:6px 10px;align-items:center;font-size:14px;margin-top:4px}
+.bar{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.bar.knobmark{position:relative}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>Page 2 &middot; place and recorder</h2>
+    <div id="page2"></div>
+    <h2 style="margin-top:18px">Page 3</h2>
+    <div class="knob"><label>Run</label><div class="runs" style="grid-column:span 2">
+      <label><input type="radio" name="run" id="run0" value="0" checked><span>Always</span></label>
+      <label><input type="radio" name="run" id="run1" value="1"><span>Transport</span></label>
+    </div></div>
+  </div>
+  <div class="panel">
+    <h2>Pads (keys 1 to 8)</h2>
+    <div class="pads" id="pads"></div>
+    <h2 style="margin-top:20px">What the engine hears now</h2>
+    <div class="state num" id="state"></div>
+    <p class="note">The knob value after the scene and Drift have had their say. Gust and activity are the slow random walks; wind, crickets and rustling follow them. Stirring is how lively the animals are right now.</p>
+  </div>
+</div></section>
+
+<style>
+#log{list-style:none;margin:0;padding:0;font-size:14px}
+#log li{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+#log li span:last-child{color:var(--dim)}
+textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;font-size:16px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.row button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#copied{font-size:14px;color:var(--dim);align-self:center}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>Events</h2>
+    <ul id="log"><li><span class="num">--:--</span><span>Press Start. Headphones show the stereo image best.</span><span></span></li></ul>
+  </div>
+  <div class="panel">
+    <h2>Your notes</h2>
+    <textarea id="notes" placeholder="What sounds off, what is missing, what you would change. Mark moment adds the time, scene and seed."></textarea>
+    <div class="row">
+      <button type="button" id="mark">Mark moment</button>
+      <button type="button" id="copy" class="main">Copy report</button>
+      <span id="copied" role="status"></span>
+    </div>
+    <p class="note">The report holds every knob, the engine&rsquo;s state, the recent events and your notes: paste it into the chat.</p>
+  </div>
+</div></section>
+
+<script>
+{
+"use strict";
+/* ---------------- the engine (src/veldwerk_engine.h, compiled to WebAssembly, base64) ---------------- */
+const WASM_B64 = "__WASM_B64__";
+
+/* ---------------- knobs: the plug-in's 16 parameters, same ids, ranges and defaults ---------------- */
+const SCENES = ["Forest", "Rain", "Pond", "Beach", "Polder", "City"];
+const WATER_TYPE = [0, 1, 0, 2, 0, 1];            // 0 stream, 1 drips, 2 surf (per scene)
+const ROAD_M = [212, 26, 283, 283, 354, 12];   // how far the road is in each scene (middle of the range the engine draws from)
+const KNOBS = [
+  // id, label, page, min, max, default, format
+  [16, "Busy", 1, 0, 100, 50, "busy"],
+  [1, "Wind", 1, 0, 100, 50, "rel"], [2, "Rain", 1, 0, 100, 50, "rel"], [3, "Water", 1, 0, 100, 50, "rel"],
+  [4, "Wildlife", 1, 0, 100, 50, "rel"], [5, "Human", 1, 0, 100, 50, "rel"], [6, "Reverb", 1, 0, 100, 50, "rel"],
+  [7, "Width", 2, 0, 100, 50, "width"],
+  [8, "Mic", 2, 0, 1000, 465, "mic"], [9, "Distance", 2, 0, 1000, 500, "dist"], [10, "Drift", 2, 0, 100, 30, "pct"],
+  [11, "Hiss", 2, 0, 100, 35, "pct"], [12, "Tone", 2, 0, 100, 50, "tone"], [13, "Gain", 2, 0, 100, 55, "pct"],
+  [14, "Seed", 2, 1, 128, 1, "int"]
+];
+const norm = (k, v) => (v - k[3]) / (k[4] - k[3]);        // slider value -> the plug-in's 0..1
+const micCm = v => 2 * Math.pow(100, v / 1000);            // Mic: 2 cm .. 2 m on a log scale, as in the plug-in
+const fmt = (k, v) => {
+  v = +v;
+  switch (k[6]) {
+    case "rel": return v === 50 ? "scene" : v + " %";
+    case "busy": return v === 50 ? "as designed" : v + " %";
+    case "width": return v === 50 ? "natural" : v + " %";
+    case "dist": { const f = Math.pow(10, (v / 1000 - 0.5) * 2); return v === 500 ? "as placed" : (f < 1 ? f.toFixed(2) : f.toFixed(1)) + "\u00d7"; }
+    case "mic": { const cm = micCm(v); return (cm < 10 ? cm.toFixed(1) : cm.toFixed(0)) + " cm"; }
+    case "tone": return v === 50 ? "neutral" : v + " %";
+    case "cm": return v + " cm";
+    case "int": return String(v);
+    default: return v + " %";
+  }
+};
+const $ = id => document.getElementById(id);
+$("scenes").innerHTML = SCENES.map((s, i) => '<label><input type="radio" name="scene" id="sc' + i + '" value="' + i + '"' + (i ? "" : " checked") + '><span>' + s + '</span></label>').join("");
+const knobHtml = k => '<div class="knob"><label for="k' + k[0] + '">' + k[1] + '</label><input type="range" id="k' + k[0] + '" min="' + k[3] + '" max="' + k[4] + '" step="1" value="' + k[5] + '"><output id="o' + k[0] + '" class="num"></output></div>';
+$("page1").innerHTML = KNOBS.filter(k => k[2] === 1).map(knobHtml).join("");
+$("page2").innerHTML = KNOBS.filter(k => k[2] === 2).map(knobHtml).join("");
+const PADS = ["Thunder", "Vehicle", "Aircraft", "Drip close", "Gust", "Wave", "Rustle close", "Handling"];
+$("pads").innerHTML = PADS.map((p, i) => '<button type="button" id="pad' + i + '"><b>' + (36 + i) + ' &middot; key ' + (i + 1) + '</b>' + p + '</button>').join("");
+const STATE_ROWS = [["Wind", 0], ["Rain", 1], ["Water", 2], ["Wildlife", 3], ["Human", 4], ["Reverb", 5], ["Gust", 6], ["Activity", 7], ["Stirring", 8]];
+$("state").innerHTML = STATE_ROWS.map(r => '<span>' + r[0] + '</span><div class="bar"><b id="sb' + r[1] + '"></b></div><span id="sv' + r[1] + '">-</span>').join("");
+
+/* current values, the plug-in's normalized 0..1 per parameter id */
+const vals = new Array(17).fill(0);
+const readAll = () => {
+  vals[0] = sceneIndex() / 5;
+  KNOBS.forEach(k => { const v = +$("k" + k[0]).value; vals[k[0]] = norm(k, v); $("o" + k[0]).textContent = fmt(k, v); });
+  vals[15] = $("run1").checked ? 1 : 0;
+  $("tp").classList.toggle("show", vals[15] > 0.5);
+  $("hudScene").textContent = SCENES[sceneIndex()] + " \u00b7 seed " + $("k14").value;
+};
+const sceneIndex = () => { for (let i = 0; i < 6; i++) if ($("sc" + i).checked) return i; return 0; };
+
+/* ---------------- audio: AudioWorklet, or a ScriptProcessor fallback ---------------- */
+let ctx = null, node = null, eng = null, running = false, playing = false, snap = null, lastLogCount = 0, splitter, anL, anR, timer = null;
+const imports = {wasi_snapshot_preview1: {fd_close: () => 0, fd_seek: () => 0, fd_write: () => 0}};
+function takeSnap (x) {   // shared by the worklet (as source text) and the fallback
+  const m = x.memory.buffer, st = Array.from(new Float32Array(m, x.vw_state(), 16)), ns = x.vw_sources();
+  const src = Array.from(new Float32Array(m, x.vw_source_buf(), ns * 4)), c = x.vw_log_count(), log = [];
+  for (let i = Math.max(0, c - 12); i < c; i++) log.push([x.vw_log_entry(i, 0), x.vw_log_entry(i, 1), x.vw_log_entry(i, 2), x.vw_log_entry(i, 3)]);
+  return {st: st, src: src, log: log, c: c};
+}
+const WORKLET = takeSnap.toString() + `
+class VW extends AudioWorkletProcessor {
+  constructor (o) {
+    super (); this.x = null; this.q = []; this.playing = 0; this.t = 0;
+    this.port.onmessage = e => { if (this.x) this.cmd (e.data); else this.q.push (e.data); };
+    WebAssembly.instantiate (o.processorOptions.module, {wasi_snapshot_preview1: {fd_close: () => 0, fd_seek: () => 0, fd_write: () => 0}}).then (inst => {
+      const x = inst.exports; x._initialize (); x.vw_init (sampleRate); this.x = x;
+      this.q.forEach (m => this.cmd (m)); this.q = []; this.port.postMessage ({ready: 1});
+    }, err => this.port.postMessage ({error: String (err)}));
+  }
+  cmd (m) { if (m.set) this.x.vw_set (m.set[0], m.set[1]); if (m.note) this.x.vw_note (m.note[0], m.note[1], 0); if ("playing" in m) this.playing = m.playing ? 1 : 0; }
+  process (inp, outp) {
+    const out = outp[0]; if (!this.x || !out || !out[0]) return true;
+    const n = out[0].length, x = this.x; x.vw_process (n, this.playing);
+    const m = x.memory.buffer; out[0].set (new Float32Array (m, x.vw_left (), n)); if (out[1]) out[1].set (new Float32Array (m, x.vw_right (), n));
+    if ((this.t += n) >= sampleRate / 10) { this.t = 0; this.port.postMessage (takeSnap (x)); }
+    return true;
+  }
+}
+registerProcessor ("veldwerk", VW);`;
+const send = m => { if (node && node.port) node.port.postMessage(m); else if (eng) { if (m.set) eng.vw_set(m.set[0], m.set[1]); if (m.note) eng.vw_note(m.note[0], m.note[1], 0); } };
+const sendAll = () => { for (let i = 0; i < 17; i++) send({set: [i, vals[i]]}); send({playing: playing}); };
+
+async function start () {
+  const bytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+  let module;
+  try { module = await WebAssembly.compile(bytes); }
+  catch (e) { $("msg").textContent = "This browser would not run the WebAssembly engine: " + e.message; return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: "playback"});
+  await ctx.resume();
+  splitter = ctx.createChannelSplitter(2); anL = ctx.createAnalyser(); anR = ctx.createAnalyser(); anL.fftSize = anR.fftSize = 2048;
+  splitter.connect(anL, 0); splitter.connect(anR, 1);
+  try {
+    const url = URL.createObjectURL(new Blob([WORKLET], {type: "text/javascript"}));
+    await ctx.audioWorklet.addModule(url);
+    node = new AudioWorkletNode(ctx, "veldwerk", {numberOfInputs: 0, outputChannelCount: [2], processorOptions: {module: module}});
+    node.port.onmessage = e => { if (e.data.error) $("msg").textContent = e.data.error; else if (!e.data.ready) snap = e.data; };
+    node.connect(ctx.destination); node.connect(splitter);
+    $("msg").textContent = "";
+  } catch (e) {   // older browsers, or a page that may not load blob: modules: run on the main thread
+    node = null; console.info("AudioWorklet unavailable, using the main thread: " + e.message);
+    const inst = await WebAssembly.instantiate(module, imports); eng = inst.exports; eng._initialize(); eng.vw_init(ctx.sampleRate);
+    const sp = ctx.createScriptProcessor(1024, 0, 2);
+    sp.onaudioprocess = ev => {
+      const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1), n = L.length;
+      eng.vw_process(n, playing ? 1 : 0);
+      L.set(new Float32Array(eng.memory.buffer, eng.vw_left(), n)); R.set(new Float32Array(eng.memory.buffer, eng.vw_right(), n));
+    };
+    sp.connect(ctx.destination); sp.connect(splitter); node = null; window.__sp = sp;
+    timer = setInterval(() => { snap = takeSnap(eng); }, 100);
+    $("msg").textContent = "Running on the main thread (no AudioWorklet here); it may crackle when the page is busy.";
+  }
+  sendAll();
+  running = true; $("go").classList.add("on"); $("goLabel").textContent = "Pause";
+  requestAnimationFrame(frame);
+}
+$("go").addEventListener("click", async () => {
+  try {
+    if (!ctx) { await start(); return; }
+    if (running) { await ctx.suspend(); running = false; $("go").classList.remove("on"); $("goLabel").textContent = "Resume"; }
+    else { await ctx.resume(); running = true; $("go").classList.add("on"); $("goLabel").textContent = "Pause"; requestAnimationFrame(frame); }
+  } catch (e) { $("msg").textContent = "Audio could not start: " + e.message; }
+});
+$("tp").addEventListener("click", () => {
+  playing = !playing; send({playing: playing});
+  $("tp").classList.toggle("on", playing); $("tp").setAttribute("aria-pressed", playing); $("tp").textContent = "Transport: " + (playing ? "playing" : "stopped");
+});
+
+/* knobs and pads */
+const onInput = () => { const before = vals.slice(); readAll(); for (let i = 0; i < 17; i++) if (vals[i] !== before[i]) send({set: [i, vals[i]]}); save(); };
+document.querySelectorAll('input[type=range], input[type=radio]').forEach(el => el.addEventListener("input", onInput));
+document.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener("change", onInput));
+const pad = i => { send({note: [36 + i, 0.9]}); const b = $("pad" + i); b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 180); };
+PADS.forEach((p, i) => $("pad" + i).addEventListener("click", () => pad(i)));
+addEventListener("keydown", e => { if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "radio") return; const n = +e.key; if (n >= 1 && n <= 8 && !e.repeat) pad(n - 1); });
+
+/* ---------------- map ---------------- */
+const EVENTS = ["", "", "rustling", "thunder", "vehicle passing", "aircraft overhead", "wave breaking", "handling noise", "drip close by", "gust"];   // 0 and 1 were dog and bell in 1.0
+const cv = $("map"), g = cv.getContext("2d");
+const flashes = [];
+function sizeMap () { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+const mapRO = new ResizeObserver(() => { sizeMap(); draw(); }); mapRO.observe(cv);
+function draw () {
+  const W = cv.width, H = cv.height, d = window.devicePixelRatio || 1, cx = W / 2, cy = H - 34 * d, R = Math.min(cx - 26 * d, cy - 30 * d);
+  const rad = m => R * Math.min(1, Math.max(0.02, Math.log(m / 2) / Math.log(1000)));
+  const pos = (az, m) => { const a = az * Math.PI / 180, r = rad(Math.max(2, m)); return [cx + Math.sin(a) * r, cy - Math.cos(a) * r]; };
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = "rgba(160,190,170,.22)"; g.fillStyle = "rgba(160,190,170,.55)"; g.lineWidth = d; g.font = (11 * d) + "px IBM Plex Mono, monospace"; g.textAlign = "center";
+  [10, 30, 100, 300, 1000].forEach(m => { g.beginPath(); g.arc(cx, cy, rad(m), Math.PI, 2 * Math.PI); g.stroke(); g.fillText(m + " m", cx + rad(m) * 0.71 + 14 * d, cy - rad(m) * 0.71); });
+  [-90, -45, 0, 45, 90].forEach(a => { const p = pos(a, 600); g.beginPath(); g.moveTo(cx, cy); g.lineTo(p[0], p[1]); g.stroke(); });
+  g.fillText("L", cx - R - 12 * d, cy + 4 * d); g.fillText("R", cx + R + 12 * d, cy + 4 * d);
+  const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
+  const st = snap ? snap.st : null;
+  // the microphone pair, spaced as set
+  const mw = (3 + Math.min(60, micCm(+$("k8").value) * 0.32)) * d; g.fillStyle = "#e8ece8"; g.beginPath(); g.arc(cx - mw, cy, 4 * d, 0, 7); g.arc(cx + mw, cy, 4 * d, 0, 7); g.fill();
+  g.fillStyle = "#9fb3a6"; g.fillText("mic pair", cx, cy + 22 * d);
+  if (st) {
+    const dm = st[15];
+    if (st[2] > 0.01 && WATER_TYPE[st[12]] === 0) { const p = pos(st[13], 12 * dm); g.fillStyle = col("--water"); g.globalAlpha = 0.25 + 0.6 * st[2]; g.beginPath(); g.ellipse(p[0], p[1], 16 * d, 7 * d, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (WATER_TYPE[st[12]] === 2 && st[2] > 0.01) { g.strokeStyle = col("--water"); g.globalAlpha = 0.3 + 0.5 * st[2]; g.lineWidth = 2 * d; g.beginPath(); g.arc(cx, cy, rad(14 * dm), Math.PI * 1.05, Math.PI * 1.95); g.stroke(); g.globalAlpha = 1; g.lineWidth = d; }
+    if (st[4] > 0.01) { const p = pos(st[14], ROAD_M[st[12]] * dm); g.fillStyle = col("--human"); g.globalAlpha = 0.2 + 0.5 * st[4]; g.fillRect(p[0] - 20 * d, p[1] - 3 * d, 40 * d, 6 * d); g.globalAlpha = 1; }
+    const s = snap.src;
+    for (let i = 0; i + 3 < s.length; i += 4) {
+      const kind = s[i], p = pos(s[i + 1], s[i + 2]), on = s[i + 3];
+      g.fillStyle = kind === 1 || kind === 2 ? col("--human") : col("--life");
+      g.globalAlpha = 0.45 + 0.55 * Math.min(1, on); g.beginPath(); g.arc(p[0], p[1], (kind === 3 ? 3.5 : 5) * d + (on > 0.9 ? 3 * d : 0), 0, 7); g.fill(); g.globalAlpha = 1;
+    }
+  }
+  const now = performance.now();
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const f = flashes[i], age = (now - f.t) / 1000; if (age > 2.5) { flashes.splice(i, 1); continue; }
+    if (f.kind === 9) continue;
+    const p = f.kind === 7 ? [cx, cy] : pos(f.az, Math.max(3, f.dist));
+    g.strokeStyle = f.kind === 2 ? col("--life") : f.kind === 6 ? col("--water") : f.kind === 3 ? "#e8ece8" : col("--human");
+    g.globalAlpha = Math.max(0, 1 - age / 2.5); g.lineWidth = 2 * d; g.beginPath(); g.arc(p[0], p[1], (8 + age * 26) * d, 0, 7); g.stroke(); g.globalAlpha = 1; g.lineWidth = d;
+  }
+}
+
+/* ---------------- readouts ---------------- */
+const mmss = t => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+const side = az => Math.abs(az) < 4 ? "centre" : Math.round(Math.abs(az)) + "\u00b0 " + (az < 0 ? "left" : "right");
+const logRows = []; let lastT = 0;
+const bufL = new Float32Array(2048), bufR = new Float32Array(2048);
+function frame () {
+  if (!running) return;
+  anL.getFloatTimeDomainData(bufL); anR.getFloatTimeDomainData(bufR);
+  let ll = 0, rr = 0, lr = 0; for (let i = 0; i < 2048; i++) { ll += bufL[i] * bufL[i]; rr += bufR[i] * bufR[i]; lr += bufL[i] * bufR[i]; }
+  const dl = 10 * Math.log10(ll / 2048 + 1e-10), dr = 10 * Math.log10(rr / 2048 + 1e-10), co = lr / Math.sqrt(ll * rr + 1e-12);
+  $("mL").style.width = Math.max(0, Math.min(100, (dl + 60) / 60 * 100)) + "%"; $("mR").style.width = Math.max(0, Math.min(100, (dr + 60) / 60 * 100)) + "%";
+  $("mC").style.width = Math.max(0, Math.min(100, (co + 1) * 50)) + "%";
+  $("dL").textContent = dl.toFixed(0) + " dB"; $("dR").textContent = dr.toFixed(0) + " dB"; $("dC").textContent = (co >= 0 ? "+" : "") + co.toFixed(2);
+  if (snap) {
+    const st = snap.st;
+    $("clock").textContent = mmss(st[9]);
+    $("hudInfo").textContent = st[10] + " events, " + st[11] + " grains";
+    STATE_ROWS.forEach(r => { const v = st[r[1]]; $("sb" + r[1]).style.width = Math.max(0, Math.min(100, v * 100)) + "%"; $("sv" + r[1]).textContent = v.toFixed(2); });
+    if (st[9] < lastT - 0.5) { logRows.length = 0; flashes.length = 0; $("log").innerHTML = '<li><span class="num">--:--</span><span>New scene or seed.</span><span></span></li>'; }
+    lastT = st[9];
+    if (snap.c !== lastLogCount) {
+      const fresh = Math.min(snap.c - lastLogCount, snap.log.length);
+      for (let i = snap.log.length - fresh; i < snap.log.length; i++) {
+        const e = snap.log[i]; if (!e || e[1] < 0) continue;
+        logRows.unshift(e); flashes.push({t: performance.now(), kind: e[1], az: e[2], dist: e[3]});
+      }
+      logRows.length = Math.min(logRows.length, 10); lastLogCount = snap.c;
+      $("log").innerHTML = logRows.map(e => '<li><span class="num">' + mmss(e[0]) + '</span><span>' + EVENTS[e[1]] + '</span><span>' + (e[1] === 7 ? "on the recorder" : e[1] === 9 ? "wind" : e[1] === 8 ? "close by" : e[1] === 4 || e[1] === 5 ? Math.round(e[3]) + " m, passing" : Math.round(e[3]) + " m, " + side(e[2])) + '</span></li>').join("") || '<li><span class="num">--:--</span><span>No events yet in this scene.</span><span></span></li>';
+    }
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- notes and report ---------------- */
+$("mark").addEventListener("click", () => {
+  const t = snap ? mmss(snap.st[9]) : "--:--", ta = $("notes");
+  ta.value += (ta.value && !ta.value.endsWith("\n") ? "\n" : "") + "[" + t + " " + SCENES[sceneIndex()] + ", seed " + $("k14").value + "] ";
+  ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; save();
+});
+$("notes").addEventListener("input", save);
+$("copy").addEventListener("click", async () => {
+  const lines = ["Veldwerk test report (browser test bench, engine of Veldwerk 2.0.0)",
+    "Scene " + SCENES[sceneIndex()] + ", Run " + ($("run1").checked ? "Transport" : "Always") + (snap ? ", at " + mmss(snap.st[9]) : ""),
+    "Knobs: " + KNOBS.map(k => k[1] + " " + fmt(k, $("k" + k[0]).value)).join(", ")];
+  if (snap) lines.push("Engine now: " + STATE_ROWS.map(r => r[0].toLowerCase() + " " + snap.st[r[1]].toFixed(2)).join(", "));
+  if (logRows.length) lines.push("Recent events: " + logRows.slice(0, 8).map(e => mmss(e[0]) + " " + EVENTS[e[1]]).join("; "));
+  lines.push("", "Notes:", $("notes").value.trim() || "(none)");
+  try { await navigator.clipboard.writeText(lines.join("\n")); $("copied").textContent = "Copied. Paste it into the chat."; }
+  catch (e) { $("copied").textContent = "Copy was blocked; select the notes and copy them by hand."; }
+});
+
+/* ---------------- remember settings in this browser ---------------- */
+const KEY = "veldwerk-testbench-v3";   // v3: new Mic and Distance scales   // v2: Busy added, so the stored knob list changed
+function save () { try { localStorage.setItem(KEY, JSON.stringify({k: KNOBS.map(k => +$("k" + k[0]).value), s: sceneIndex(), r: $("run1").checked ? 1 : 0, n: $("notes").value})); } catch (e) {} }
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (d) { KNOBS.forEach((k, i) => { if (d.k && d.k[i] != null) $("k" + k[0]).value = d.k[i]; }); if (d.s != null && $("sc" + d.s)) $("sc" + d.s).checked = true; if (d.r) $("run1").checked = true; if (d.n) $("notes").value = d.n; }
+} catch (e) {}
+readAll();
+document.fonts && document.fonts.ready.then(draw);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

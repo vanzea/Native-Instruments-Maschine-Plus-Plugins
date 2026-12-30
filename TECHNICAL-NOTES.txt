@@ -1,0 +1,332 @@
+SLAGWERK 2.2.1, LOOD 2.1.1, STORING 1.0.1 - evolving drum generators
+VETTIGHEID 1.2.1 - half-time broken-beat groove generator
+VELDWERK 2.0.0 - synthetic stereo field recordings
+HUIVER 1.0.0 - feedback drone synthesizer, a port of Audrey II
+DREUN 1.0.0 - kick drum synthesizer
+DIEP 1.0.0 - bass synthesizer after the TR-808 bass drum
+RONDZING 1.0.0 - struck, scraped and bowed wood and springs with feedback
+ZWAAR 1.3.0 - overdriven bass synthesizer
+KROES 1.2.0 - synthesizer with 825 factory presets                       (vendor: MrJeroen)
+VST3 instruments, Linux x86-64, no editor window. The generators assume the kick drum comes from
+another instrument; Dreun can be that instrument.
+
+INSTALL ON MASCHINE+
+  1. Copy the folders "Slagwerk.vst3", "Lood.vst3", "Storing.vst3", "Vettigheid.vst3", "Veldwerk.vst3",
+     "Huiver.vst3", "Dreun.vst3", "Diep.vst3", "Rondzing.vst3", "Zwaar.vst3" and
+     "KROES.vst3" to the SD card:
+     Native Instruments/VST/
+     (replace older copies if they are there)
+  2. Settings > ADVANCED: Custom VSTs on, then RESCAN.
+  3. Load in the FIRST slot of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen.
+  4. Press Play. The generators follow Maschine's tempo and transport and need no notes.
+     Dreun, Diep, Rondzing, Zwaar and KROES are played with notes. Huiver drones by itself and can follow notes.
+
+SHARED MACROS (page 1 of both)
+  Density   how many hits
+  Complex   syncopation, ghost notes, extra voices; in Lood also how far the bass leaves the root
+  Evolve    how fast the pattern rewrites itself. 0 = frozen, 100 = restless
+  Chaos     randomness per hit that is not remembered
+  Fill      fills at the end of every 4 bars, bigger every 8
+  Swing     delays the odd 16ths
+  Balance   Slagwerk: low drums <-> top percussion.  Lood: drums <-> bass
+  Style     Slagwerk: Four / Broken / Half / Minimal.  Lood: Half / Broken / Lurch / Sparse.
+            Storing: Grid / Broken / Sparse / Swarm
+
+SLAGWERK - classic synthesized drum machine voices
+  Page 2: Accent, Tone, Decay, Drive, Volume, Seed, Clock
+  Page 3: levels of Kick, Hat, OpenHat, Clap, Click, Shaker
+  There is no snare (removed in 2.1.0) and no pitched perc (removed in 2.2.0). The clap carries the
+  backbeat; fills are clicks building into a clap roll.
+  The Kick level starts at 0. Turn it up if you do want Slagwerk's own kick.
+
+LOOD - low, heavy, distorted, built around sub bass; best at 65-95 BPM. It has no kick.
+  Voices: Sine (a clean sine sub-tone that holds exactly one beat; its pitch is set with SineHz and
+  it never restarts inside its beat), Snare (gritty, with sample-and-hold crunch), Sub (sine bass that
+  plays a groove in the key of Root), Growl (detuned saws through a filter and a hard waveshaper),
+  Hat (dark, sparse), Clank (metallic FM hit), Boom (pitched-down impact at phrase starts),
+  Swell (noise that rises into the backbeat).
+  While the Sine tone sounds it pushes Sub and Growl down, so the two basses do not fight.
+  The Sine tone bypasses all distortion; everything else goes through Drive.
+  Page 2: Drive, Tone (dark <-> bright), Decay, Space (dark reverb), Glide (bass portamento),
+          Root (key of the Sub groove, C..B), SineHz (25-110 Hz, default 41.2 = low E), Clock
+  Page 3: levels of Sine, Snare, Sub, Growl, Hat, Clank, Boom, Swell
+  Page 4: Volume, Accent, Seed, Bass
+  Bass (new in 2.1.0): 100 % is the full weight. Turning it down thins out everything below about
+  110 Hz, sine tone included, without changing the pattern. Turn Volume up to compensate.
+
+BOTH
+  Clock     Host = follow the transport, Free = run on its own at the host tempo
+  Seed      1-64, a different starting pattern each
+  MIDI notes from C1 (36) upward trigger the voices by hand, in the order of the levels page
+  (Slagwerk 36-41, Lood and Storing 36-43).
+
+STORING - glitch percussion: no kick, no snare, nothing tuned. Balance: small clicks <-> big events.
+  Voices: Tick (a pulse of one to a few samples), Crackle (a short burst of random pops), Hiss (a
+  hard-edged block of static), Bits (a random bit stream at a low, drifting clock rate), Skip (a
+  skipping CD: repeats a fragment of 1/150 to 1/25 s taken from what Storing itself just played, and
+  sometimes jumps within it), Plug (a cable going in: contact pops, 50 Hz mains hum that makes and
+  breaks, steady hum, then a cut), Data (noise whose band jumps every few milliseconds, with gaps),
+  Zip (a train of clicks that speeds up or slows down).
+  Every hit picks one of four variants of its sound; Chaos swaps variants more often.
+  Page 2: Accent, Tone, Decay (length of every event), Crush (sample-rate and bit reduction on the
+          whole output, 0 = off), Width (random stereo position per hit), Volume, Seed, Clock
+  Page 3: levels of Tick, Crackle, Hiss, Bits, Skip, Plug, Data, Zip
+  Fills are ticks building into bursts of Bits; a new 4-bar phrase starts with a Plug (Fill above 15).
+
+VETTIGHEID - a port of the browser page "Vettigheid generator" (included in source/ref/): half-time
+  broken-beat grooves from seven rules derived from an analysed loop. Clap on beat 3 and a long sub
+  note on the one never move; the sub pushes into the next bar on steps 11-16; the tom shadows the
+  sub; ticks and rims fill steps 5-8, where the low end rests; a 2-bar call and answer, and a tom
+  roll right after the downbeat of every 4th bar. It follows the host tempo (the loop was at 122 BPM).
+  The pattern code is the page's, ported line by line: a seed gives the same groove here as on the
+  page. The seven drums are rebuilt from the page's synthesis settings. Output is mono, as on the page.
+  Page 1: Density, Sync (tilts the sub from even to odd 16ths), Interlock (how strictly tops avoid the
+          low drums' steps), Vary (how far the answer bar drifts from the call), Fill,
+          Evolve (new: how much changes at each 4-bar phrase. 0 = the loop never changes, as on the
+          page; 35 = the call/answer changes about every other phrase; 60 and up = every phrase),
+          Return (new: Off, or every 8/16/32/64 bars the groove snaps back to the seed's original,
+          so it wanders off and comes home), Root (the note the sub drum is tuned to, by name: 25
+          notes from C1 = 33 Hz to C3 = 131 Hz, default C2 = 65 Hz as in the analysed loop. Each entry
+          shows its frequency too, because Maschine numbers octaves one lower: it calls 65 Hz "C1".
+          The answer bar's soft low note stays four semitones below the root)
+  Page 2: Volume, Seed (1..128 = the page's seeds 2015..2142), Build (On: open hat and shaker enter
+          after 8 bars), Clock (Host / Free), and two unused slots at the end of the page,
+          SubLen (length of the sub notes. 50 % = as on the page: the note on the one is held for
+          about 4 steps. 0 % = no hold, a short thump; 100 % = held for up to 8 steps. Above 50 % the
+          other sub hits are held too, up to one step. A new sub hit always cuts the previous one),
+          SubRel (release of the sub's envelope, for all sub notes: 0 % = a quarter of the page's
+          fall time, 50 % = as on the page (about 0.2 s), 100 % = four times as long)
+  Page 3: levels of Sub, Tom, Clap, Tick, Rim, OpenHat, Shaker
+  How it evolves: at each new phrase a few small operations re-apply one of the page's own rules: a
+  sub hit moves to another step drawn from the same weight table (answer, tom and tops follow), a
+  tick moves, the answer bar is derived afresh from the call, the tom shadows the sub afresh, or the
+  open hats are redrawn. The fill and the tom's notes are redrawn now and then. The anchors never
+  move. Turning Density, Sync, Interlock, Vary, Fill or Seed rebuilds the groove from the seed at
+  the next bar line, as moving a slider does on the page.
+  MIDI notes 36-42 play the seven drums by hand, in the order of the levels page.
+
+VELDWERK - stereo ambience that sounds like a field recording, all synthesized, no samples. It runs on
+  its own (no notes, no transport needed): sources placed around a virtual spaced microphone pair, slow
+  random weather and behaviour, and the recorder's own flaws. It started from two browser pages,
+  "Synthetic field recorder" and "Fieldwork" (both in source/ref/).
+  Scenes: Forest, Rain, Pond, Beach, Polder, City.
+
+  NEW IN 2.0: EVERY SOUND REBUILT. Up to 1.3 most sounds were coloured noise with a moving level. Now
+  each one is built from how the real thing is made, and tuned against recordings of the real thing.
+  Knobs, pads and saved projects are unchanged; the same settings now sound different.
+    Rain      single drops. Each sounds like what it lands on (leaf, soil, stone, water), and that mix
+              differs per scene. Near drops are heard one by one, farther ones merge, far rain is a
+              soft wash. It comes in sheets. Things in the scene get hit, gutters drip and trickle.
+    Stream    the steady rush of water over stones, with the colour measured on a real river, plus a
+              few hundred small bubbles a second from four little cascades and a low glug now and then.
+    Surf      a wave swells, breaks (a soft thump, a roar that brightens), runs up as fizzing foam and
+              drags the shingle back; it breaks along the shore from one side to the other. Sets of
+              bigger waves come and go.
+    Wind      gusts cross the field from one side to the other. Five patches of vegetation each get
+              louder and brighter as the gust reaches them; leaves flutter and tick, reeds clatter
+              (Pond, Polder); a low rush underneath. Wind on the microphones follows Hiss: at Hiss 0
+              there is none.
+    Crickets  field crickets (chirps of three or four pulses, each louder) and wood crickets (purring
+              trills), close by and as a far chorus. No frog-like low trills.
+    Rustling  an animal in the leaf litter: a scurry or a few hops, each a swish of leaves with
+              crackles in it; crisp where the litter is dry, dull where it is damp.
+    Thunder   claps and peals from different directions that get duller and softer, 12 to 22 seconds
+              long, close, middling or far.
+    Vehicles  the road noise of the tyres with a few singing tones of the tread, the low tone of the
+              engine with Doppler shift, spray when it rains; cars, lorries, scooters. In the City the
+              street is 6 to 25 m away, in the Rain scene 15 to 45 m.
+    Town hum  no longer a noise bed: the same vehicles on a road far off, one after the other, over a
+              faint steady roar.
+    Aircraft  jets (a roar with the low drone of the engines) and small propeller planes.
+  Processor load is about half that of 1.3 (measured on a desktop core: 1.1 to 1.7 % per scene against
+  1.9 to 3.2 %; with everything at 100 %: 2.4 to 3.2 % against 4.4 to 7.2 %).
+
+  Page 1: Scene, Busy, Wind, Rain, Water, Wildlife, Human, Reverb.
+          Busy: how often events happen (rustles, drips, cars, aircraft, thunder, waves, the pauses
+          between cricket songs). 50 % = as designed; in a test over all scenes, 0 % gave about a third
+          as many events and 100 % about two and a half times as many.
+          Wind .. Reverb are RELATIVE TO THE SCENE: 50 % = the scene's own amount, 0 = none, 100 = full.
+  Page 2: Width (50 % = the natural image of the microphone pair, 0 = mono, 100 = twice as wide),
+          Mic (spacing 2 cm - 2 m on a log scale, default 17 cm: wider = more spacious, less focused),
+          Distance (as placed in the middle; 1/10 to 10 times as far, on a log scale; it also moves the
+          stream, the surf, the road and the aircraft), Drift (how far wind, rain, water and activity
+          wander around the knob settings over minutes; 0 = they stay put), Hiss (recorder noise:
+          preamp hiss and wind buffeting on the capsules), Tone (dark <-> bright tilt, 50 % = neutral),
+          Gain, Seed (1-128: a different placement of every source).
+  Page 3: Run (Always, or Transport: only while Maschine plays, with a fade).
+  Changing Scene or Seed fades out, builds the new scene and fades back in.
+  MIDI pads trigger single events: 36 thunder, 37 vehicle passing, 38 aircraft, 39 drip close by,
+  40 gust of wind, 41 wave, 42 rustling close by, 43 handling noise.
+  Still out, as asked earlier: dog, church bells, frogs, random handling thumps (pad 43 plays one).
+
+  HOW 2.0 WAS TUNED, AND WHAT THAT DOES AND DOES NOT PROVE
+  Nobody listened: the sounds were judged by measurement. Two sets of real recordings served as the
+  reference (ESC-50, and the ambience recordings of the open-source Moodist project), and a pretrained
+  sound recognition model (CED, trained on AudioSet, 527 labels) as the judge: does it hear "rain",
+  "stream", "ocean", or just "pink noise"? Spectra and level behaviour were matched as well. The table
+  gives the probability the model assigns to the right label (0 to 1), same settings for both versions,
+  four seeds of 40 s each; the last column is the same model on the real recordings.
+                                            1.3     2.0     real recordings
+    Rain 50 %        "Rain on surface"      0.06    0.73    0.54 - 0.78
+    Rain 50 %        "Rain"                 0.07    0.66    0.55 - 0.70
+    Stream           "Stream"               0.04    0.52    0.65
+    Surf             "Waves, surf"          0.25    0.73    0.32 - 0.59
+    Surf             "Ocean"                0.31    0.76    0.37 - 0.63
+    Crickets *       "Cricket"              0.29    0.50    0.39 - 0.85
+    Thunder in rain  "Thunder"              0.15    0.47    0.58 - 0.62
+    Cars, City       "Vehicle"              0.14    0.38    0.52 - 0.65
+    Town hum         "Vehicle"              0.08    0.33    0.65 (a motorway)
+    Aircraft         "Vehicle"              0.07    0.34    0.66 - 0.68
+    Aircraft         "Aircraft"             0.05    0.09    0.52 - 0.62
+    Wind, Forest     "Wind"                 0.13    0.09    0.08 - 0.12
+    * mean of Pond, Polder and Forest; in the Pond alone 1.3 scored higher (0.73 against 0.58).
+  Read it like this. Rain, stream, surf and thunder now land where real recordings land. Cars and the
+  town hum improved but are not there yet; aircraft are still weak. Wind shows no gain on this measure
+  (real wind recordings score just as low); it was rebuilt to match the spectrum of real wind in trees
+  and so that gusts travel. Rustling could not be measured this way: the events are too short.
+  The model is a stand-in for ears, not a replacement: a high score means "has the features this model
+  learned for that label", not "sounds right to you". The test bench page is there for that.
+  The reference recordings and the model were used only to measure. Nothing of them is in the plug-in.
+  Veldwerk-2.0-compared.png shows spectrograms of five sounds: a real recording, 1.3 and 2.0.
+  The measuring tools and what the probes showed: source/tools/MEASURING.txt.
+  Other checks: Steinberg validator 47 of 47 tests; 105 minutes of audio with knobs turned at random,
+  scenes switched, pads hit and block sizes varied at 22 to 192 kHz: no bad sample, never more than 61
+  of the 256 grains in use. Not yet run on the Maschine+ itself.
+
+HUIVER - a feedback drone synthesizer: a port of Audrey II, the open-source instrument by Synthux Academy
+  (https://github.com/Synthux-Academy/Audrey-II, concept and firmware by Nick Donaldson).
+  A string gets inaudible noise; its sound goes through overdrive, low-pass, high-pass and reverb and
+  back into the string. With enough Feedback the loop starts to sing by itself.
+  It drones as soon as it is loaded. To stop it: Feedback down, Notes = Gate, or Run = Transport.
+  Page 1: Pitch, Feedback, Body, LowPass, HighPass, RevMix, RevDecay, Volume
+  Page 2: EchoSend, EchoTime, EchoFdbk, EchoHalf, Notes (Off / Pitch / Gate), Glide, Strike, Release
+  Page 3: Drift, DriftSpd, Run (Always / Transport)
+  Added to the original: notes, Glide, Strike, Release, Drift, Run. Left out: the audio input.
+  The drone settles on a whole multiple of the note's pitch, often a high one; LowPass down brings it
+  closer to the note. Five starting points are in the manual.
+  Checked against the original source code compiled on the same computer, with Drift 0: 40 random
+  settings of 12 seconds, all knobs turned halfway, identical in every bit at 48 kHz. The original only
+  runs at 48 kHz; at other rates Huiver is scaled to match but not identical.
+  Other checks: Steinberg validator 47 of 47 tests; 20 minutes of random settings at 22 to 192 kHz
+  without a bad sample. Not yet run on the Maschine+ itself.
+  Licences: MIT, except the reverb, which is LGPL 2.1. See licences/HUIVER-CREDITS.txt. If you pass
+  Huiver on, pass on the folders "licences" and "source" too.
+
+DREUN - a kick drum synthesizer, ported from the browser page "Open Kick Groove" (in source/ref/). Any
+  note plays the kick; a new hit fades out the previous one. Groove = "4 on floor" plays one on every
+  beat while Maschine runs (off by default). Knobs are heard from the next hit on, as on the page.
+  Same settings, same kick: 307 kicks (the 7 presets and 300 random settings) were rendered by the
+  page's own code and by this engine at 44.1, 48 and 96 kHz; the largest difference was 144 dB below
+  the kick. Knobs have the page's ranges, so numbers can be copied from the page.
+  Not in it: Match, Evolve, Contour mode and Residual, which need a sample to be loaded.
+  Page 1: Preset, Pitch, Decay, Sweep, Sweep Time, Click, Drive, Volume
+  Page 2: Vel>Level, Vel>Noise, Vel>Decay, Vel>Sweep, Vel Var, Choke, Groove, Limiter
+  Pages 3-13: body, pitch, oscillator 2, texture, knock, click, tail, shell (2), EQ, filter and drive.
+  Every knob is described in the manual.
+  The page describes itself as rebuilt from a teardown of a plug-in called Open Kick. Check that
+  plug-in's licence before you distribute Dreun to others.
+  Checks: Steinberg validator 47 of 47 tests; 25 minutes of random settings at 22 to 192 kHz without a
+  bad sample. Not yet run on the Maschine+ itself.
+
+DIEP - a monophonic bass synthesizer on the principle of the TR-808 bass drum: one resonator, hit by a
+  short pulse. Held, it is a pure sine bass; with Punch and Click it is a kick. The distortion adds
+  overtones but leaves the bass tone alone (Lock = On).
+  Page 1: Preset, Gate, Glide, Attack, Decay, Sustain, Release, Volume
+  Page 2: Punch, DiveTime, Sigh, Click, ClickTone, Retrig, Vel>Level, Vel>Punch
+  Page 3: Drive, Type, Dirt, Squash, Bias, Edge, Bite, Lock
+  Page 4: Tune
+  The browser page (source/web/diep.src.html) runs the same engine file. All ten presets were compared,
+  page against plug-in, at 48 kHz: the difference is at least 118 dB below the sound.
+  Measured: plain sine with all overtones 103 dB down; with Lock on the bass tone moves at most 0.03 dB
+  for every type at 20 to 100 % drive; 8 minutes of random settings at 22 to 96 kHz without a bad sample.
+  Steinberg validator 47 of 47 tests. Not yet run on the Maschine+ itself.
+  It models how the 808 circuit behaves, not each component (after Werner, Abel and Smith, DAFx-14).
+  Not affiliated with Roland.
+
+RONDZING - a physical-modelling synthesizer, ported from the browser page "Rondzing feedback synth" (in
+  source/ref/): a wooden bar or a steel spring is struck, scraped, bowed or blasted with noise, then
+  goes through a spring tank with feedback, contact microphone and saturation, and a chamber.
+  Page 1: Preset, Exciter, Force, Decay, Tone, Node, Body, Output
+  Page 2: Pitch, Stiffness, Ring, Pitch Drop, Organic, Filter, Voices, Key Track
+  Page 3: Tank Mix, Tension, Feedback, Contact, Grit, Chamber, Size, Kill
+  Page 4: Rub, Grip, Wheel, Bend, Sustain, Linger
+  A scrape goes on after its note, as on the page: Kill, Maschine's Stop or Linger = Off end it.
+  Not in it: the play surface; Rub and Grip do what dragging over it does.
+  Compared with the page's own code: 208 settings (8 presets, 200 random) at 44.1 and 48 kHz, equal in
+  every bit when both use the same math library. With the plug-in's own library the last digits can
+  differ, and bow and high feedback can then run differently in detail, as they do between browsers.
+  Two things on the page were not copied: a gap of a few samples when Filter first leaves "Off", and
+  silent bow and burst voices that keep computing.
+  Checks: Steinberg validator 47 of 47 tests; 7.5 minutes of random settings at 22 to 192 kHz without a
+  bad sample. Not yet run on the Maschine+ itself.
+  The page calls itself an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa, not
+  affiliated with it. Check that product's terms before you distribute Rondzing to others.
+
+ZWAAR - a bass synthesizer with one sound: fat, heavy and overdriven. It is NOT a generator: play it
+  with notes (pads, keyboard mode or a pattern), like any other instrument. Best around C0..C2.
+  Monophonic: the last key pressed sounds; overlapping notes glide into each other, and letting go
+  of a key returns to the one still held.
+  How the sound is made: three detuned saws and a sine one octave up (tuned 18 cents sharp, so it
+  beats slowly against the rest) go through a resonant low-pass, an asymmetric overdrive, a wave
+  folder and a third, gentle saturation; that distorted part is high-passed at 70 Hz, and underneath
+  it sits a steady, nearly clean sine at the note's pitch. So the edges are rough while the bottom
+  stays solid. Two things keep it alive: the pitch of the whole sound (sub included) drifts a few
+  cents, and the level going into the distortion drifts and follows velocity, so the harmonics move.
+  Play hard for more grit, soft for a rounder note.
+  Page 1: Weight (level of the clean sub), Dirt (overdrive and folding), Growl (filter cutoff in front
+          of the distortion), Bite (how far each new note opens that filter), Detune (spread of the
+          saws), Motion (drift of pitch, saturation, detune and filter; 0 = static), Glide, Volume
+  Page 2: Attack, Release, Decay (how fast the filter closes after a note starts), Reso, Tone (low-pass
+          after the distortion: dull <-> fizzy), Width (stereo spread of the distorted part; the sub
+          stays mono), Crush (sample-rate reduction of the distorted part, 0 = off), Octave (-2..+1)
+  Page 3: Upper (level of the sharp octave sine), Noise (noise ground into the distorted part),
+          Space (a small dark room on the distorted part; the sub stays dry),
+          LowPass (final 24 dB/oct low-pass on the whole sound: 100 % = open, 60 % = 1.7 kHz,
+          40 % = 485 Hz, 25 % = 190 Hz; removes the upper frequencies),
+          SubOct (a second clean sine one octave BELOW the note, 0 = off. It fades out when it would
+          fall below about 20-28 Hz, where a tone is no longer heard: it works for notes from
+          roughly 55 Hz upward and is silent for notes below about 40 Hz)
+  More sub bass, in order of effect: Weight to 100; SubOct up (for notes of 55 Hz and higher); play an
+  octave lower or set Octave to -1; LowPass down to remove what sits on top.
+  Not built in: ducking against the kick. If you want the bass to dip on each kick and swell back,
+  use a side-chained compressor in Maschine after Zwaar, or a slower Attack.
+
+HOW THE PATTERNS ARE MADE (version 2)
+  The macros still set, for every voice and step, the chance of a hit. On top of that:
+   1. Repeat, then vary. One bar is the motif (A); a second bar (B) is A with a few changes in its
+      second half. A phrase plays A A' A B, where A' borrows B's last beat. Nothing else changes
+      inside a phrase.
+   2. Change at the seams. Evolution happens every 4 bars (more every 16), one small operation at
+      a time. At Evolve 35 about every other phrase changes; at 0 nothing ever does; above 75 it
+      also moves mid-phrase.
+   3. Even spacing. Hats, click, shaker (Lood: hat, clank; Storing: tick, crackle, hiss) are Euclidean rhythms: their hits
+      are spread as evenly as the count allows. Density sets the count directly; evolution rotates
+      the pattern or changes the count by one. Below Complex 30 only regular counts (1, 2, 4, 8, 16)
+      are used.
+   4. Medium syncopation. Changes to the main voices are kept only if they move the bar's
+      syncopation toward a target that rises with Complex.
+   5. Polymeter. At higher Complex some top voices loop over 3, 5, 6, 7, 10 or 12 steps against
+      the 16-step bar and never reset, so the whole only repeats after many bars.
+   6. Interlock. Each top voice is placed where the style wants it and away from the other top voices.
+   7. Accent cycles. A voice can carry a loud-soft cycle of 3, 4 or 6 steps over its hits.
+   8. Displacement. A voice can sit a 16th early or late for a phrase, then return.
+   9. Ratchets. With Chaos and Complex up, a hit sometimes splits into a burst of faster notes.
+  10. Limited surprise. Chaos deviations are capped per bar, so most bars play as written.
+  Fills, the slow per-voice tides and the never-resetting bar count work as before.
+  The rules and their sources are described at the top of source/src/groove_core.h.
+
+BUILD FROM SOURCE
+  source/build.sh Slagwerk src/plugin.cpp      source/build.sh Lood src/lood_plugin.cpp
+  Needs the VST3 SDK (MIT licence) in ./vst3sdk and zig (pip install ziglang), which targets
+  glibc 2.17 so the binaries load on older embedded systems.
+  With plain gcc instead: CXX=g++ EXTRA_SRC= ./build.sh ...
+
+KROES - the KROES synth as a Linux VST3 instrument, with all 825 factory presets in 12 categories. Play
+  it with notes. Built and tested separately; its own README, test results and source are in
+  source/kroes/.
+  Page 1: Category, Preset, Macro 1-4 (the preset's own macros, shown by name), Wheel, Volume
+  Page 2: Tune, Attack, Decay, Release, Cutoff, Resonance, Drive, Glide
+  Page 3: Echo, Echo time, Feedback, Space, Spring, Character, Width, Velocity
+  Page 4: Pitch bend, Sustain, Pressure (driven by MIDI, not automatable)
+  Pages 2 and 3 are relative: in the middle a knob shows "preset" and leaves the preset as made.
+  Changing the preset keeps every knob where it is.
