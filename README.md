@@ -1,6 +1,6 @@
 # MrJeroen plug-ins for the Native Instruments Maschine+
 
-Twelve VST3 instruments and one effect that run on the Maschine+ itself: generators that keep rewriting their own drum patterns, a dub techno drum machine, synthesizers, a kick drum, a drone machine, synthetic field recordings and a compressor. They have no window. Everything is done with the knobs under the displays, eight per page.
+Fourteen VST3 instruments and one effect that run on the Maschine+ itself: generators that keep rewriting their own drum patterns, a dub techno drum machine, dub chords, synthesizers, kick drums, a drone machine, synthetic field recordings and a compressor. They have no window. Everything is done with the knobs under the displays, eight per page.
 
 By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutphen.nl)
 
@@ -12,12 +12,14 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 | **Lood** | 2.1.1 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
 | **Storing** | 1.0.1 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
 | **Vettigheid** | 1.2.1 | Half-time broken-beat groove generator | No |
-| **Kelder** | 1.0.0 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
+| **Kelder** | 1.1.0 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
 | **Veldwerk** | 2.0.0 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
 | **Huiver** | 1.0.0 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
 | **Dreun** | 1.0.0 | Kick drum synthesizer | Yes, or use its Groove knob |
+| **Gerommel** | 1.0.0 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
 | **Diep** | 1.0.0 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
 | **Rondzing** | 1.0.0 | Struck, scraped and bowed wood and springs with feedback | Yes |
+| **Gloed** | 1.0.0 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
 | **Zwaar** | 1.3.0 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
 | **KROES** | 1.2.0 | Synthesizer with 825 factory presets in 12 categories | Yes |
 | **Knijp** | 1.0.0 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |
@@ -32,13 +34,13 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself. Kelder and Knijp are new and have not been run on it yet. They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself. Kelder, Gerommel, Gloed and Knijp are new and have not been run on it yet. They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 
 | Path | Contents |
 |---|---|
-| `plugins/` | The thirteen plug-ins, ready to copy |
+| `plugins/` | The fifteen plug-ins, ready to copy |
 | `MrJeroen-plugins-manual.pdf` | The manual |
 | `TECHNICAL-NOTES.txt` | How each plug-in works, what was measured, known limits |
 | `source/` | Commented source code, tests, and the browser pages some plug-ins are based on |
@@ -76,6 +78,8 @@ This covers the author's own work. Third-party parts keep their own licence (tex
 
 - **Huiver** is a port of [Audrey II](https://github.com/Synthux-Academy/Audrey-II) by Synthux Academy (concept and firmware: Nick Donaldson; MIT). It uses DaisySP by Electrosmith (MIT, with a reverb under LGPL 2.1). See `licences/HUIVER-CREDITS.txt`.
 - **Knijp** is [FCompressor](https://github.com/Snipet/FCompressor) by Sean Funk (GPL-3.0), adapted for the Maschine+. `source/knijp/fcompressor/CHANGES-FOR-KNIJP.txt` lists the changed files. It is not made or endorsed by him.
+- **Gerommel** takes its idea from [xRumbleVersio](https://github.com/nikoleterrible/xRumbleVersio) by Nicolas Boureau, a firmware for the Noise Engineering Versio. The engine is newly written and contains none of its code.
+- **Gloed** does the same job as the plug-ins Radiance and Enforcement by Vartio. It is newly written, contains none of their code, and is not affiliated with them.
 - **Rondzing** is based on a browser page that describes itself as an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa. **Dreun** is based on a browser page that describes itself as rebuilt from a teardown of the plug-in Open Kick. Neither is affiliated with those products.
 - Built with the Steinberg VST3 SDK (MIT). VST is a trademark of Steinberg Media Technologies GmbH.
 - Maschine is a trademark of Native Instruments. This project is not made or endorsed by Native Instruments.

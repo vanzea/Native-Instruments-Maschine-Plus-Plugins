@@ -30,10 +30,10 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace kelder;
 
-#define KELDER_VERSION "1.0.0"
+#define KELDER_VERSION "1.1.0"
 static const FUID kKelderUID (0x4B9E21D7, 0xC0534F6A, 0x87A1D3E4, 0x2F6B5C90);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
-// projects refer to it; raise kStateVersion if the list changes.
+// projects refer to it: new ones go at the end of the list. kOrder decides how the host shows them.
 static const uint32 kStateVersion = 1;
 
 static double defaultOf (int id) { static const struct T { double v[kNumParams]; T () { grooveValues (0, v); for (int i = 0; i < kNumParams; i++) v[i] = toNorm (i, v[i]); } } t; return t.v[id]; }
@@ -45,9 +45,11 @@ static std::string textOf (int id, double n)
     if (id == pGroove) return kGrooves[(int)v].name;
     if (d.curve == LIST) { size_t at = 0; for (int i = 0; i < (int)v; i++) at = u.find ('|', at) + 1; return u.substr (at, u.find ('|', at) - at); }
     if (id == pFilter) { if (std::fabs (v) <= 1.5) return "Off"; snprintf (s, sizeof (s), "%s %.0f", v < 0 ? "LP" : "HP", std::fabs (v)); return s; }
-    if (id == pVolume && v <= -39.9) return "Off";
+    if (id >= pPan && id < pPan + NV) { if (std::fabs (v) < .5) return "Middle"; snprintf (s, sizeof (s), "%s %.0f", v < 0 ? "L" : "R", std::fabs (v)); return s; }
+    if ((id == pVolume && v <= -39.9) || (id == pTops && v <= -23.9)) return "Off";
     if (d.curve == INT) snprintf (s, sizeof (s), "%.0f", v);
     else if (u == "s") { if (v < 1) snprintf (s, sizeof (s), "%.0f ms", v * 1000); else snprintf (s, sizeof (s), "%.2f s", v); }
+    else if (u.empty ()) snprintf (s, sizeof (s), "%+.0f", std::fabs (v) < .5 ? 0.0 : v);
     else if (u == "st" || u == "dB") snprintf (s, sizeof (s), "%+.1f %s", v, d.unit);
     else snprintf (s, sizeof (s), "%.0f %s", v, d.unit);
     return s;
@@ -86,7 +88,7 @@ public:
         if (r != kResultOk) return r;
         addAudioOutput (STR16 ("Stereo Out"), SpeakerArr::kStereo);
         addEventInput (STR16 ("Event In"), 1);
-        for (int i = 0; i < kNumParams; i++) parameters.addParameter (new Knob (i));
+        for (int id : kOrder) parameters.addParameter (new Knob (id));
         return kResultOk;
     }
     // Only "no input, one stereo output" is supported; 32-bit float audio only.
@@ -158,8 +160,11 @@ public:
         if (!state) return kResultFalse;
         IBStreamer s (state, kLittleEndian); uint32 version = 0, count = 0;
         if (!s.readInt32u (version) || !s.readInt32u (count)) return kResultFalse;
-        if (version != kStateVersion || count != (uint32)kNumParams) return kResultOk;      // another layout: keep defaults
-        double v[kNumParams]; for (double& x : v) { if (!s.readDouble (x)) return kResultFalse; x = x >= 0 && x <= 1 ? x : 0; }
+        // Version 1.0 saved fewer values. The new knobs then get their neutral defaults, which sound as 1.0 did.
+        if (version != kStateVersion || (count != (uint32)kNumParams && count != (uint32)kNumParams10)) return kResultOk;      // another layout: keep defaults
+        double v[kNumParams]; for (int i = 0; i < kNumParams; i++) v[i] = toNorm (i, kDefs[i].def);
+        for (uint32 i = 0; i < count; i++) { double x; if (!s.readDouble (x)) return kResultFalse; v[i] = x >= 0 && x <= 1 ? x : 0; }
+        if (count == (uint32)kNumParams10) v[pGroove] = toNorm (pGroove, std::floor (v[pGroove] * 13 + .5));      // there were 14 grooves
         loaded = audioGroove = controlGroove = grooveIndex (v[pGroove]);                     // restoring is not choosing a groove
         for (int i = 0; i < kNumParams; i++) setParamNormalized ((ParamID)i, v[i]);
         return kResultOk;

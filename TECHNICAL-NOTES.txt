@@ -1,31 +1,35 @@
 SLAGWERK 2.2.1, LOOD 2.1.1, STORING 1.0.1 - evolving drum generators
 VETTIGHEID 1.2.1 - half-time broken-beat groove generator
-KELDER 1.0.0 - drum machine for minimal, dub-flavoured tech house
+KELDER 1.1.0 - drum machine for minimal, dub-flavoured tech house
 VELDWERK 2.0.0 - synthetic stereo field recordings
 HUIVER 1.0.0 - feedback drone synthesizer, a port of Audrey II
 DREUN 1.0.0 - kick drum synthesizer
+GEROMMEL 1.0.0 - techno rumble kick
 DIEP 1.0.0 - bass synthesizer after the TR-808 bass drum
 RONDZING 1.0.0 - struck, scraped and bowed wood and springs with feedback
+GLOED 1.0.0 - dub chords with their own pattern, tape echo, plate and wash
 ZWAAR 1.3.0 - overdriven bass synthesizer
 KROES 1.2.0 - synthesizer with 825 factory presets
 KNIJP 1.0.0 - effect: compressor and limiter with fourteen types         (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
-Eleven instruments are verified on the Maschine+ itself; Kelder and Knijp have not been run on it yet.
+Eleven instruments are verified on the Maschine+ itself; Kelder, Gerommel, Gloed and Knijp have not
+been run on it yet.
 VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
-another instrument; Dreun can be that instrument.
+another instrument, such as Dreun or Gerommel.
 
 INSTALL ON MASCHINE+
   1. Copy the folders "Slagwerk.vst3", "Lood.vst3", "Storing.vst3", "Vettigheid.vst3", "Kelder.vst3",
-     "Veldwerk.vst3", "Huiver.vst3", "Dreun.vst3", "Diep.vst3", "Rondzing.vst3", "Zwaar.vst3",
-     "KROES.vst3" and "Knijp.vst3" to the SD card:
+     "Veldwerk.vst3", "Huiver.vst3", "Dreun.vst3", "Gerommel.vst3", "Diep.vst3", "Rondzing.vst3",
+     "Gloed.vst3", "Zwaar.vst3", "KROES.vst3" and "Knijp.vst3" to the SD card:
      Native Instruments/VST/
      (replace older copies if they are there)
   2. Settings > ADVANCED: Custom VSTs on, then RESCAN.
   3. Load in the FIRST slot of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen.
      Knijp is an effect: load it in a slot AFTER the instrument (TYPE Effect).
   4. Press Play. The generators follow Maschine's tempo and transport and need no notes.
-     Dreun, Diep, Rondzing, Zwaar and KROES are played with notes. Huiver drones by itself and can follow notes.
+     Dreun, Gerommel, Diep, Rondzing, Zwaar and KROES are played with notes. Gloed has its own pattern.
+     Huiver drones by itself and can follow notes.
 
 SHARED MACROS (page 1 of both)
   Density   how many hits
@@ -338,18 +342,49 @@ KROES - the KROES synth as a Linux VST3 instrument, with all 825 factory presets
   Changing the preset keeps every knob where it is.
 
 KELDER - a drum machine for minimal, dub-flavoured tech house. Eight sounds in the style of the TR-808, each
-  with a Euclidean sequencer (Hits, Steps, Rotate), into a tape echo and a dark chamber. 14 grooves.
+  with a Euclidean sequencer (Hits, Steps, Rotate), into a tape echo and a dark chamber. 16 grooves.
   Page 1: Groove, KickMode (On, Mute, Ghost), Density, Vary, Fill, Swing, Accent, Volume
-  Pages 2-8: Level, Hits, Steps, Rotate, Tune, Decay, Echo send. A column is always the same sound: kick,
-  closed hat, open hat, shaker, rim, clap, conga, tik (also MIDI notes 36 to 43)
-  Page 9: Punch, Dive, Click, KickDrive, Duck, DuckTime, Drift, Dust
-  Page 10: EchoTime, Feedback, EchoTone, EchoLevel, Wobble, Chamber, Size, Width
-  Page 11: Filter, Reso, Crunch, Glue, Choke, Reset, Seed, Clock
+  Page 2: Punch, Dive, Sigh, Attack, Click, ClickTone, Knock, KickVel
+  Page 3: KickDrive, DriveType, DriveTone, Squash, Bias, Rumble, RumbTime, RumbTone
+  Pages 4-13: Level, Hits, Steps, Rotate, Tune, Decay, Tone, Shape, Pan, Echo send. A column is always the
+  same sound: kick, closed hat, open hat, shaker, rim, clap, conga, tik (also MIDI notes 36 to 43)
+  Page 14: Duck, DuckTime, Drift, ToneDrift, VelDecay, ClapLate, Tops, Dust
+  Page 15: EchoTime, Feedback, EchoTone, EchoLevel, Wobble, Chamber, Size, Width
+  Page 16: Filter, Reso, Crunch, Glue, Choke, Reset, Seed, Clock
+  1.1.0: pages 2 and 3, Tone, Shape, Pan, ToneDrift, VelDecay, ClapLate, Tops and two grooves are new.
+  Projects saved with 1.0.0 open and sound the same (tested; only the hats start at another phase).
   KickMode = Mute silences the kick; Ghost too, but the rest still ducks as if it played.
   Sources of the patterns and sounds are listed at the top of source/src/kelder_engine.h.
   Checks: Steinberg validator 47 of 47 tests; all Euclidean patterns up to 16 steps; 25 minutes of random
-  use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.7 % of one core. Not yet run
+  use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.8 % of one core. Not yet run
   on the Maschine+ itself. Build: ./build.sh Kelder src/kelder_plugin.cpp
+
+GEROMMEL - a techno kick and the rumble it leaves between the beats. The engine is that of the Gerommel browser
+  page, unchanged; gerommel_player.h adds notes, tempo and Kick Seq. Needs notes, or Kick Seq = 4 on floor.
+  Page 1: Preset, Kick, Rumble, Cutoff, Space, Drive, Freeze, Volume
+  Page 2: 16th 2, Offbeat, 16th 4, Downbeat, Timing, Duck, Duck Time, Duck By
+  Page 3: Resonance, Type, Decay, Damping, Soften, Low Cut, Width, Mono Below
+  Page 4: Pitch, Sweep, Sweep Time, Kick Decay, Punch, Kick Drive, Kick Seq, Key Track
+  Idea: xRumbleVersio by Nicolas Boureau (https://github.com/nikoleterrible/xRumbleVersio), which has no
+  licence; the engine is newly written and contains none of its code.
+  Checks: validator 47 of 47 tests; all 8 presets differ less than -170 dB from the page's own compiled engine
+  (tools/gerommel_reference.js); 15 minutes of random use at 22 to 192 kHz without a bad sample. Load on a
+  test computer: about 2 % of one core. Not yet run on the Maschine+ itself.
+  Build: ./build.sh Gerommel src/gerommel_plugin.cpp    The page: source/web/build_gerommel.sh
+
+GLOED - dub chords: one key plays a chord, through drive, filter, tape echo, plate, wash, pump and dirt.
+  Page 1: Patch, Pattern, Root, Cutoff, Resonance, Decay, Feedback, Volume
+  Page 2: Rhythm, Length, Hits, Syncopate, Variation, Evolve, Gate, Seed
+  Page 3: Chord, Inversion, Blend, Detune, Sub, Attack, Sustain, Release
+  Page 4: FilterType, Drive, EnvAmount, EnvDecay, LFO Rate, LFO Depth, LFO Shape, Swing
+  Page 5: EchoTime, FreeTime, Send, EchoTone, EchoLow, EchoDrive, Wow, Cross
+  Page 6: Plate, Size, Damp, Wash, WashDecay, WetLow, Pump, PumpShape
+  Page 7: Hiss, Crackle, Level, Dry, Width, Learn, Clear, Clock
+  Does the job of the plug-ins Radiance and Enforcement by Vartio, which may not be copied (all rights
+  reserved). None of their code is used, and the browser page that ports them is not in this package.
+  Checks: validator 47 of 47 tests; 5760 generated patterns equal to the page's; 17 minutes of random use at
+  22 to 192 kHz without a bad sample. Load on a test computer: 2 to 6 % of one core. Not yet run on the
+  Maschine+ itself. Build: ./build.sh Gloed src/gloed_plugin.cpp
 
 KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an effect for the Maschine+:
   fourteen kinds of compressor and limiter with 76 presets. Own manual: Knijp-manual.pdf. Source, tests

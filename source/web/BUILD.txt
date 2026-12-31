@@ -15,3 +15,5 @@ plug-in's maths library) the random details differ, because sin/exp/log differ i
 the noise stream follows them, but level, stereo and spectrum stay the same.
 
 Diep: sh build_diep.sh compiles diep_wasm.cpp (with src/diep_engine.h) and writes diep.html.
+
+Gerommel: sh build_gerommel.sh compiles gerommel_wasm.cpp (with src/gerommel_engine.h) and writes gerommel.html.

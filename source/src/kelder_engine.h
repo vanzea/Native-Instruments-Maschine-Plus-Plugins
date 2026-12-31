@@ -20,7 +20,7 @@
 //
 // HOW IT IS BUILT
 //   Seq      which voice plays when, and how loud
-//   Voices   the eight sounds
+//   Voices   the sounds but the kick; KickExtra adds to the kick
 //   Space    echo and chamber
 //   Engine   clock, mixer, ducking, filter
 #pragma once
@@ -35,7 +35,8 @@ static const double kPi = 3.14159265358979323846;
 enum Voice { KICK, CHAT, OHAT, SHAKER, RIM, CLAP, CONGA, TIK, NV };       // MIDI notes 36..43
 
 // ================================================================== parameters
-// Eight per page. On pages 2 to 8 a column is always the same voice.
+// The ids 0-87 are those of version 1.0; later ones were added behind them, so that saved projects keep their
+// meaning. kOrder, below, decides the order in which the host shows them.
 enum Id {
     pGroove, pKick, pDensity, pVary, pFill, pSwing, pAccent, pVolume,                    // 1: groove
     pLevel, pHits = pLevel + NV, pSteps = pHits + NV, pRotate = pSteps + NV,             // 2-5
@@ -43,11 +44,16 @@ enum Id {
     pPunch = pSend + NV, pDive, pClick, pKickDrive, pDuck, pDuckTime, pDrift, pDust,     // 9: kick and feel
     pEchoTime, pFeedback, pEchoTone, pEchoLevel, pWobble, pChamber, pSize, pWidth,       // 10: dub
     pFilter, pReso, pCrunch, pGlue, pChoke, pReset, pSeed, pClock,                       // 11: bus and clock
+    // ---- added in 1.1
+    pSigh, pAttack, pClickTone, pKnock, pKickVel, pKickType, pKickEdge, pSquash, pBias, pRumble, pRumbTime, pRumbTone,
+    pTone, pShape = pTone + NV, pPan = pShape + NV,
+    pToneDrift = pPan + NV, pVelDecay, pClapLate, pTops,
     kNumParams };
+static const int kNumParams10 = pSigh;      // how many there were in 1.0
 enum Curve { LIN, LOG, INT, LIST };
 struct Def { const char* name; double lo, hi, def; const char* unit; Curve curve; };
 static const Def kDefs[kNumParams] = {
-    {"Groove", 0, 13, 0, "", LIST}, {"KickMode", 0, 2, 0, "On|Mute|Ghost", LIST}, {"Density", 0, 100, 50, "%", LIN}, {"Vary", 0, 100, 25, "%", LIN},
+    {"Groove", 0, 15, 0, "", LIST}, {"KickMode", 0, 2, 0, "On|Mute|Ghost", LIST}, {"Density", 0, 100, 50, "%", LIN}, {"Vary", 0, 100, 25, "%", LIN},
     {"Fill", 0, 100, 35, "%", LIN}, {"Swing", 50, 75, 56, "%", LIN}, {"Accent", 0, 100, 60, "%", LIN}, {"Volume", -40, 6, -4, "dB", LIN},
     // page 2: level
     {"Kick", 0, 100, 70, "%", LIN}, {"ClosedHat", 0, 100, 70, "%", LIN}, {"OpenHat", 0, 100, 60, "%", LIN}, {"Shaker", 0, 100, 55, "%", LIN},
@@ -79,7 +85,33 @@ static const Def kDefs[kNumParams] = {
     // page 11
     {"Filter", -100, 100, 0, "", LIN}, {"Reso", 0, 100, 15, "%", LIN}, {"Crunch", 0, 100, 0, "%", LIN}, {"Glue", 0, 100, 30, "%", LIN},
     {"Choke", 0, 1, 1, "Off|On", LIST}, {"Reset", 0, 4, 0, "Never|1 bar|2 bars|4 bars|8 bars", LIST}, {"Seed", 1, 64, 1, "", INT}, {"Clock", 0, 1, 0, "Host|Free", LIST},
+    // ---- 1.1: more about the kick
+    {"Sigh", 0, 7, .4, "st", LIN}, {"Attack", 0, 40, 0, "ms", LIN}, {"ClickTone", 200, 8000, 1800, "Hz", LOG}, {"Knock", 0, 100, 0, "%", LIN}, {"KickVel", 0, 100, 70, "%", LIN},
+    {"DriveType", 0, 4, 0, "Warm|Hard|Fold|Octave|Crush", LIST}, {"DriveTone", 150, 9000, 1800, "Hz", LOG}, {"Squash", 0, 100, 70, "%", LIN}, {"Bias", -100, 100, 25, "%", LIN},
+    {"Rumble", 0, 100, 0, "%", LIN}, {"RumbTime", .1, 3, .7, "s", LOG}, {"RumbTone", 50, 400, 110, "Hz", LOG},
+    // tone: dark to bright. 0 = as in 1.0
+    {"Kick Tone", -100, 100, 0, "", LIN}, {"CH Tone", -100, 100, 0, "", LIN}, {"OH Tone", -100, 100, 0, "", LIN}, {"Shk Tone", -100, 100, 0, "", LIN},
+    {"Rim Tone", -100, 100, 0, "", LIN}, {"Clap Tone", -100, 100, 0, "", LIN}, {"Cga Tone", -100, 100, 0, "", LIN}, {"Tik Tone", -100, 100, 0, "", LIN},
+    // shape: a different thing for each voice
+    {"KickShape", -100, 100, 0, "", LIN}, {"CH Metal", -100, 100, 0, "", LIN}, {"OH Metal", -100, 100, 0, "", LIN}, {"Shk Swell", -100, 100, 0, "", LIN},
+    {"Rim Bite", -100, 100, 0, "", LIN}, {"ClapSpread", -100, 100, 0, "", LIN}, {"Cga Bend", -100, 100, 0, "", LIN}, {"Tik Grain", -100, 100, 0, "", LIN},
+    // pan, before Width
+    {"Kick Pan", -100, 100, 0, "", LIN}, {"CH Pan", -100, 100, 35, "", LIN}, {"OH Pan", -100, 100, -30, "", LIN}, {"Shk Pan", -100, 100, 55, "", LIN},
+    {"Rim Pan", -100, 100, -25, "", LIN}, {"Clap Pan", -100, 100, 0, "", LIN}, {"Cga Pan", -100, 100, 40, "", LIN}, {"Tik Pan", -100, 100, -60, "", LIN},
+    {"ToneDrift", 0, 100, 0, "%", LIN}, {"VelDecay", 0, 100, 0, "%", LIN}, {"ClapLate", 0, 40, 4, "ms", LIN}, {"Tops", -24, 6, 0, "dB", LIN},
 };
+// The order in the host, eight per page.
+static const int kOrder[kNumParams] = {
+    pGroove, pKick, pDensity, pVary, pFill, pSwing, pAccent, pVolume,                          // 1 groove
+    pPunch, pDive, pSigh, pAttack, pClick, pClickTone, pKnock, pKickVel,                       // 2 kick: body
+    pKickDrive, pKickType, pKickEdge, pSquash, pBias, pRumble, pRumbTime, pRumbTone,           // 3 kick: dirt and rumble
+#define ROW(p) p, p + 1, p + 2, p + 3, p + 4, p + 5, p + 6, p + 7
+    ROW (pLevel), ROW (pHits), ROW (pSteps), ROW (pRotate),                                    // 4-7
+    ROW (pTune), ROW (pDecay), ROW (pTone), ROW (pShape), ROW (pPan), ROW (pSend),             // 8-13
+#undef ROW
+    pDuck, pDuckTime, pDrift, pToneDrift, pVelDecay, pClapLate, pTops, pDust,                  // 14 feel
+    pEchoTime, pFeedback, pEchoTone, pEchoLevel, pWobble, pChamber, pSize, pWidth,             // 15 dub
+    pFilter, pReso, pCrunch, pGlue, pChoke, pReset, pSeed, pClock };                           // 16 bus and clock
 inline double toPlain (int id, double n) {
     const Def& d = kDefs[id]; n = std::min (1.0, std::max (0.0, n));
     if (d.curve == LIST || d.curve == INT) return d.lo + std::floor (n * (d.hi - d.lo) + .5);
@@ -90,10 +122,10 @@ inline double toNorm (int id, double v) { const Def& d = kDefs[id]; return d.cur
 // ================================================================== grooves
 // A groove is the defaults above plus these changes. It leaves the Kick switch, Volume and Clock alone.
 struct Change { int id; double v; };
-struct Groove { const char* name; Change c[44]; };      // a list ends at {-1, 0}
+struct Groove { const char* name; Change c[48]; };      // a list ends at {-1, 0}
 #define LANE(v, level, hits, steps, rot) {pLevel + v, level}, {pHits + v, hits}, {pSteps + v, steps}, {pRotate + v, rot}
 #define OFF(v) {pLevel + v, 0}
-static const int kNumGrooves = 14;
+static const int kNumGrooves = 16;
 static const Groove kGrooves[kNumGrooves] = {
     // the dub techno pattern of the sources: rim on 2 and 4, hats between the beats, one open hat at the end
     {"Dub house", {{-1, 0}}},
@@ -115,6 +147,11 @@ static const Groove kGrooves[kNumGrooves] = {
     {"Minimal tik", {LANE (TIK, 70, 7, 16, 1), LANE (RIM, 50, 2, 16, 7), LANE (SHAKER, 30, 16, 16, 0), LANE (CHAT, 60, 4, 16, 2), OFF (OHAT), {pSwing, 55}, {pDecay + KICK, .4}, {pDecay + CHAT, .04}, {pChamber, 12}, {pEchoLevel, 30}, {pCrunch, 20}, {-1, 0}}},
     // the one groove without four on the floor
     {"Broken", {LANE (KICK, 70, 5, 16, 0), LANE (CLAP, 60, 2, 16, 4), OFF (RIM), LANE (CHAT, 65, 9, 16, 2), LANE (CONGA, 50, 3, 16, 7), {pSwing, 58}, {-1, 0}}},
+    // ---- 1.1: two grooves around the kick
+    // the kick's own echo of low rumble fills the space between the beats
+    {"Rumble", {OFF (SHAKER), LANE (CHAT, 60, 4, 16, 2), OFF (OHAT), LANE (RIM, 45, 3, 16, 3), LANE (TIK, 45, 5, 16, 1), {pRumble, 65}, {pRumbTime, .8}, {pRumbTone, 95}, {pDecay + KICK, .45}, {pClick, 28}, {pClickTone, 2600}, {pKnock, 25}, {pSwing, 52}, {pDuck, 50}, {pChamber, 40}, {pSize, 70}, {-1, 0}}},
+    // a dirty, short kick and dry, noisy tops
+    {"Raw cellar", {{pLevel + KICK, 50}, LANE (CLAP, 55, 2, 16, 4), OFF (RIM), LANE (CHAT, 55, 8, 16, 1), LANE (OHAT, 55, 4, 16, 2), OFF (SHAKER), LANE (TIK, 50, 3, 8, 1), {pChoke, 0}, {pKickDrive, 55}, {pKickType, 1}, {pKickEdge, 2600}, {pShape + KICK, 15}, {pDecay + KICK, .42}, {pKnock, 40}, {pClick, 35}, {pShape + CHAT, -45}, {pShape + OHAT, -30}, {pShape + CLAP, -35}, {pTone + CLAP, 25}, {pSwing, 54}, {pCrunch, 25}, {pGlue, 40}, {pChamber, 15}, {pEchoLevel, 30}, {pDust, 25}, {-1, 0}}},
 };
 #undef LANE
 #undef OFF
@@ -228,7 +265,7 @@ public:
             // ---- timing: swing on every second 16th, the clap a little late, and drift
             double delay = 0; if (inBar & 1) delay = (p[pSwing] / 50 - 1) * stepLen;
             const double drift = p[pDrift] / 100;
-            if (v == CLAP) delay += .004 * sr;
+            if (v == CLAP) delay += p[pClapLate] / 1000 * sr;
             if (v != KICK) { delay += drift * .007 * sr * rng.uni (); vel *= 1 - drift * .22 * rng.uni (); }
             if (n < cap) out[n++] = {v, std::min (1.0, std::max (.05, vel)), (int)delay, (int)(hash (v + 200, i, seed) * 3), send};
         }
@@ -263,74 +300,135 @@ private:
 // ================================================================== the sounds (all but the kick)
 class Voices {
 public:
-    void setSampleRate (double s) { sr = s; clear (); lastTune[1] = 99; }
+    void setSampleRate (double s) { sr = s; clear (); for (double& x : seen) x = 1e9; }
     void clear () {
-        for (V& v : vs) v = V (); for (Svf* f : {&hatBp, &hatHp, &hatHp2, &shHp, &shLp, &clBp, &clHp, &tkBp, &rimHp}) f->clear (); for (int i = 0; i < 6; i++) ph[i] = .13 * i;
+        for (V& v : vs) v = V (); for (Hat& h : hat) h.clear (); for (Svf* f : {&shHp, &shLp, &clBp, &clHp, &tkBp, &rimHp}) f->clear ();
     }
-    // tune in semitones and decay in seconds, per voice
+    // Tune in semitones, decay in seconds, Tone and Shape from -1 to 1, per voice. Filters are only worked
+    // out again when one of their knobs moved.
     void setup (const double* p) {
-        for (int v = 1; v < NV; v++) { if (p[pTune + v] != lastTune[v]) { lastTune[v] = p[pTune + v]; ratio[v] = std::exp2 (lastTune[v] / 12); retune (v); } fall[v] = std::exp (-6.908 / (p[pDecay + v] * sr)); }
-        choke = p[pChoke] > .5;
+        for (int v = 1; v < NV; v++) {
+            const double key = p[pTune + v] + 1000 * p[pTone + v]; tone[v] = p[pTone + v] / 100; shape[v] = p[pShape + v] / 100;
+            if (key != seen[v]) { seen[v] = key; ratio[v] = std::exp2 (p[pTune + v] / 12); retune (v); }
+            decay[v] = p[pDecay + v]; if (!vs[v].on) fall[v] = std::exp (-6.908 / (decay[v] * sr)); else fall[v] = std::exp (-6.908 / (decay[v] * vs[v].longer * sr));
+        }
+        cutFall = std::exp (-6.908 / (.02 * sr)); choke = p[pChoke] > .5; toneDrift = p[pToneDrift] / 100; velDecay = p[pVelDecay] / 100;
     }
     void trigger (int v, double vel, int variant) {
         V& x = vs[v]; x.vel = vel; x.t = 0; x.on = true; x.variant = variant; x.env = 1;
+        x.off = toneDrift > 0 ? std::exp2 (toneDrift * .17 * drift.bi ()) : 1;                       // up to two semitones either way
+        x.longer = velDecay > 0 ? std::exp2 (velDecay * 2.4 * (vel - .75)) : 1; fall[v] = std::exp (-6.908 / (decay[v] * x.longer * sr));      // loud notes ring longer
         if (v == CHAT && choke && vs[OHAT].on) vs[OHAT].cut = true;
         if (v == OHAT) x.cut = false;
-        if (v == CONGA) { static const double hz[3] = {190, 280, 410}; x.w = 2 * kPi * hz[variant] * ratio[v] / sr; x.p1 = 0; }      // low, mid and high conga
+        if (v == CONGA) { static const double hz[3] = {190, 280, 410}; x.w = 2 * kPi * hz[variant] * ratio[v] * x.off / sr; x.p1 = 0; }      // low, mid and high conga
         if (v == RIM) { x.p1 = x.p2 = 0; }
-        if (v == TIK) { static const double hz[3] = {1500, 2700, 4300}; tkBp.set (hz[variant] * ratio[v], 6, sr); x.p1 = 0; x.w = 2 * kPi * hz[variant] * .5 * ratio[v] / sr; }
+        if (v == TIK) { static const double hz[3] = {1500, 2700, 4300}; tkBp.set (hz[variant] * ratio[v] * x.off * std::exp2 (tone[v] * 1.6), 6, sr); x.p1 = 0; x.w = 2 * kPi * hz[variant] * .5 * ratio[v] * x.off / sr; }
     }
     // One sample of every voice, into out[1..7].
     void tick (double* out) {
         for (int v = 1; v < NV; v++) out[v] = 0;
         const double noise = rng.bi ();
-        // ---- hats: six square waves, band-pass, high-pass; closed and open share the metal, as on the 808
-        V &c = vs[CHAT], &o = vs[OHAT];
-        if (c.on || o.on) {
-            double m = 0; static const double f[6] = {205.3, 304.4, 369.6, 522.7, 540, 800};
-            const double r = o.on && !c.on ? ratio[OHAT] : ratio[CHAT];
-            for (int i = 0; i < 6; i++) { const double d = f[i] * r * 1.0 / sr; ph[i] += d; ph[i] -= ph[i] >= 1; m += square (ph[i], d); }
-            hatBp.run (m / 6 + noise * .06); hatHp.run (hatBp.bp * 1.6 + hatBp.hp * .35); hatHp2.run (hatHp.hp);
-            const double metal = hatHp2.hp * 3.2;
-            if (c.on) { c.env *= fall[CHAT]; out[CHAT] = metal * attack (c, .0004) * c.env * c.vel; end (c); }
-            if (o.on) { o.env *= o.cut ? cutFall : fall[OHAT]; out[OHAT] = metal * attack (o, .0006) * o.env * o.vel; end (o); }
+        // ---- hats: six square waves, band-pass, high-pass. Metal: left more hiss, right more of the ringing
+        for (int k = 0; k < 2; k++) {
+            const int v = k ? OHAT : CHAT; V& h = vs[v]; if (!h.on) continue;
+            const double metal = hat[k].tick (noise, ratio[v] * h.off, shape[v], sr);
+            h.env *= h.cut ? cutFall : fall[v]; out[v] = metal * attack (h, k ? .0006 : .0004) * h.env * h.vel; end (h);
         }
-        // ---- shaker: high noise that swells and falls; every second stroke is softer and rounder
+        // ---- shaker: high noise that swells and falls; every third stroke is rounder. Swell: how slowly it rises
         V& s = vs[SHAKER];
-        if (s.on) { shHp.run (noise); shLp.run (shHp.hp); const double rise = s.variant == 1 ? .014 : .006; s.t += 1 / sr; const double a = s.t < rise ? s.t / rise : 1; if (s.t >= rise) s.env *= fall[SHAKER]; out[SHAKER] = shLp.lp * a * a * s.env * s.vel * 1.3; end (s); }
-        // ---- rim: two short resonances (about 1670 and 455 Hz) pushed into clipping, then a high-pass
+        if (s.on) { shHp.run (noise); shLp.run (shHp.hp); const double rise = (s.variant == 1 ? .014 : .006) * std::exp2 (shape[SHAKER] * 2.3) * s.off; s.t += 1 / sr; const double a = s.t < rise ? s.t / rise : 1; if (s.t >= rise) s.env *= fall[SHAKER]; out[SHAKER] = shLp.lp * a * a * s.env * s.vel * 1.3; end (s); }
+        // ---- rim: two short resonances (about 1670 and 455 Hz) pushed into clipping, then a high-pass.
+        //      Tone: more of the low or of the high one. Bite: how hard it is pushed
         V& r = vs[RIM];
-        if (r.on) { r.env *= fall[RIM]; r.p1 += 2 * kPi * 1667 * ratio[RIM] / sr; r.p2 += 2 * kPi * 455 * ratio[RIM] / sr; r.t += 1 / sr; const double y = (std::sin (r.p1) * .8 + std::sin (r.p2) * .9) * r.env + noise * .25 * std::exp (-r.t * 2500); rimHp.run (std::tanh (y * 2.6) * r.vel); out[RIM] = rimHp.hp * .9 * std::min (1.0, r.env * 40); end (r); }
-        // ---- clap: noise around 1 kHz, three quick bursts and a tail
+        if (r.on) { const double q = ratio[RIM] * r.off, hi = std::min (1.6, 1 + tone[RIM]), lo = std::min (1.6, 1 - tone[RIM]), push = 2.6 * std::exp2 (shape[RIM] * 2);
+            r.env *= fall[RIM]; r.p1 += 2 * kPi * 1667 * q / sr; r.p2 += 2 * kPi * 455 * q / sr; r.t += 1 / sr; const double y = (std::sin (r.p1) * .8 * hi + std::sin (r.p2) * .9 * lo) * r.env + noise * .25 * std::exp (-r.t * 2500); rimHp.run (std::tanh (y * push) * r.vel * biteFix); out[RIM] = rimHp.hp * .9 * std::min (1.0, r.env * 40); end (r); }
+        // ---- clap: noise around 1 kHz, three quick bursts and a tail. Spread: the time between the bursts
         V& k = vs[CLAP];
         if (k.on) {
-            k.t += 1 / sr; const double t = k.t; double e; if (t < .0105) e = std::exp (-t * 260); else if (t < .021) e = std::exp (-(t - .0105) * 260); else if (t < .0315) e = std::exp (-(t - .021) * 260) ; else { k.env *= fall[CLAP]; e = k.env * .75; }
-            if (t < .0315) k.env = 1;
-            clBp.run (noise); clHp.run (clBp.bp * 1.5 + noise * .1); out[CLAP] = clHp.hp * e * k.vel * 1.5; end (k); }
-        // ---- conga: a sine that starts slightly sharp, a touch of skin noise
+            const double gap = .0105 * std::exp2 (shape[CLAP] * 1.4), sharp = 260 * .0105 / gap;
+            k.t += 1 / sr; const double t = k.t; double e; if (t < gap) e = std::exp (-t * sharp); else if (t < 2 * gap) e = std::exp (-(t - gap) * sharp); else if (t < 3 * gap) e = std::exp (-(t - 2 * gap) * sharp); else { k.env *= fall[CLAP]; e = k.env * .75; }
+            if (t < 3 * gap) k.env = 1;
+            clBp.run (noise); clHp.run (clBp.bp * 1.5 + noise * (.1 + .12 * std::max (0.0, tone[CLAP]))); out[CLAP] = clHp.hp * e * k.vel * 1.5; end (k); }
+        // ---- conga: a sine that starts sharp, a touch of skin noise. Tone: rounder or harder. Bend: how sharp
         V& g = vs[CONGA];
-        if (g.on) { g.env *= fall[CONGA]; g.t += 1 / sr; g.p1 += g.w * (1 + .16 * std::exp (-g.t * 90) * (.5 + .5 * g.vel)); out[CONGA] = (std::tanh (std::sin (g.p1) * 1.35) * .85 * attack (g, 0) + noise * .12 * std::exp (-g.t * 700)) * g.env * g.vel; end (g); }
-        // ---- tik: a grain of filtered noise with a tiny tone in it; three colours, spread over the steps
+        if (g.on) { const double b = shape[CONGA], up = b < 0 ? .16 * (1 + b) : .16 + 1.1 * b * b, slow = 90 / (1 + 3 * std::max (0.0, b)), hard = 1.35 * std::exp2 (tone[CONGA] * 1.8);
+            g.env *= fall[CONGA]; g.t += 1 / sr; g.p1 += g.w * (1 + up * std::exp (-g.t * slow) * (.5 + .5 * g.vel)); out[CONGA] = (std::tanh (std::sin (g.p1) * hard) * congaFix * .85 + noise * .12 * std::exp2 (tone[CONGA] * 1.5) * std::exp (-g.t * 700)) * g.env * g.vel; end (g); }
+        // ---- tik: a grain of filtered noise with a tiny tone in it; three colours, spread over the steps.
+        //      Grain: left a clean blip, right only noise
         V& i = vs[TIK];
-        if (i.on) { i.env *= fall[TIK]; i.p1 += i.w; tkBp.run (noise * .8 + (i.t == 0 ? 4 : 0) + std::sin (i.p1 + 2 * std::sin (i.p1 * 1.41) * i.env) * .35); i.t += 1 / sr; out[TIK] = std::tanh (tkBp.bp * 1.4) * i.env * i.vel; end (i); }
+        if (i.on) { const double n = shape[TIK], hiss = n < 0 ? .8 * (1 + n) : .8 + .8 * n, blip = n < 0 ? .35 * (1 - 2.2 * n) : .35 * (1 - n);
+            i.env *= fall[TIK]; i.p1 += i.w; tkBp.run (noise * hiss + (i.t == 0 ? 4 : 0) + std::sin (i.p1 + 2 * std::sin (i.p1 * 1.41) * i.env) * blip); i.t += 1 / sr; out[TIK] = std::tanh (tkBp.bp * 1.4) * i.env * i.vel; end (i); }
     }
 private:
-    struct V { bool on = false, cut = false; double vel = 0, env = 0, t = 0, p1 = 0, p2 = 0, w = 0; int variant = 0; };
+    struct V { bool on = false, cut = false; double vel = 0, env = 0, t = 0, p1 = 0, p2 = 0, w = 0, off = 1, longer = 1; int variant = 0; };
+    // The metal of a hat. Both hats have their own, so that each can have its own tune and tone.
+    struct Hat {
+        double ph[6], gain = 1; Svf bp, low, hp, hp2;      // gain keeps the loudness about equal when Tone moves
+        Hat () { clear (); }
+        void clear () { for (int i = 0; i < 6; i++) ph[i] = .13 * i; for (Svf* f : {&bp, &low, &hp, &hp2}) f->clear (); }
+        void set (double q, double bright, double sr) { bp.set (7100 * q * bright, 1.1, sr); low.set (3440 * q, 2, sr); hp.set (6800 * q * bright, .8, sr); hp2.set (9000 * q * bright, 1.5, sr); gain = bright < 1 ? std::pow (bright, .65) : std::pow (bright, 1.0); }
+        double tick (double noise, double r, double metal, double sr) {
+            static const double f[6] = {205.3, 304.4, 369.6, 522.7, 540, 800}; double m = 0;
+            for (int i = 0; i < 6; i++) { const double d = f[i] * r / sr; ph[i] += d; if (ph[i] >= 1) { ph[i] -= 1; } m += square (ph[i], d); }
+            const double hiss = metal < 0 ? .06 - .1 * metal : .06 * (1 - metal), ring = metal < 0 ? 1 + metal : 1; m = m / 6 * ring;
+            bp.run (m + noise * hiss); hp.run (bp.bp * 1.6 + bp.hp * .35); hp2.run (hp.hp); double y = hp2.hp * 3.2 * gain;
+            if (metal > 0) { low.run (m); y += low.bp * metal * .9; }      // the 808 cymbal's lower band
+            return y;
+        }
+    };
     static void end (V& v) { if (v.env < 1e-4) v.on = false; }
-    double attack (V& v, double len) { v.t += len > 0 ? 1 / sr : 0; return len > 0 && v.t < len ? v.t / len : 1; }
+    double attack (V& v, double len) { v.t += 1 / sr; return v.t < len ? v.t / len : 1; }
     // square wave (48 % duty) with its corners rounded, so that it doesn't alias
     static double blep (double t, double d) { if (t < d) { t /= d; return t + t - t * t - 1; } if (t > 1 - d) { t = (t - 1) / d; return t * t + t + t + 1; } return 0; }
     static double square (double p, double d) { const double q = p + .52 >= 1 ? p + .52 - 1 : p + .52; return (p < .48 ? 1 : -1) + blep (p, d) - blep (q, d); }
     void retune (int v) {
-        const double r = ratio[v];
-        if (v == CHAT || v == OHAT) { const double q = std::sqrt (ratio[CHAT]); hatBp.set (7100 * q, 1.1, sr); hatHp.set (6800 * q, .8, sr); hatHp2.set (9000 * q, 1.5, sr); }
-        if (v == SHAKER) { shHp.set (5200 * r, .9, sr); shLp.set (11500 * r, .7, sr); }
-        if (v == RIM) rimHp.set (380 * r, .7, sr);
-        if (v == CLAP) { clBp.set (1050 * r, 1.6, sr); clHp.set (520 * r, .7, sr); }
-        cutFall = std::exp (-6.908 / (.02 * sr));
+        const double r = ratio[v], t = tone[v];
+        if (v == CHAT || v == OHAT) hat[v == OHAT].set (std::sqrt (r), std::exp2 (t * (t < 0 ? 1.3 : .55)), sr);
+        if (v == SHAKER) { shHp.set (5200 * r * std::exp2 (t * 1.2), .9, sr); shLp.set (11500 * r * std::exp2 (t), .7, sr); }
+        if (v == RIM) rimHp.set (380 * r * std::exp2 (t * .8), .7, sr);
+        if (v == CLAP) { clBp.set (1050 * r * std::exp2 (t * 1.1), 1.6, sr); clHp.set (520 * r * std::exp2 (t * .8), .7, sr); }
     }
-    V vs[NV]; double sr = 48000, ph[6] = {}, ratio[NV] = {1, 1, 1, 1, 1, 1, 1, 1}, fall[NV] = {}, lastTune[NV] = {99, 99, 99, 99, 99, 99, 99, 99}, cutFall = .99; bool choke = true;
-    Svf hatBp, hatHp, hatHp2, shHp, shLp, clBp, clHp, tkBp, rimHp; Rng rng;
+public:
+    // keeps the loudness about equal when Bite and the conga's Tone change
+    void level () { biteFix = std::tanh (2.6) / std::tanh (2.6 * std::exp2 (shape[RIM] * 2)); congaFix = std::tanh (1.35) / std::tanh (1.35 * std::exp2 (tone[CONGA] * 1.8)); if (shape[RIM] > 0) biteFix *= 1 - .25 * shape[RIM]; }
+private:
+    V vs[NV]; double sr = 48000, ratio[NV] = {1, 1, 1, 1, 1, 1, 1, 1}, fall[NV] = {}, decay[NV] = {1, 1, 1, 1, 1, 1, 1, 1}, tone[NV] = {}, shape[NV] = {}, seen[NV] = {1e9, 1e9, 1e9, 1e9, 1e9, 1e9, 1e9, 1e9}, cutFall = .99, toneDrift = 0, velDecay = 0, biteFix = 1, congaFix = 1; bool choke = true;
+    Hat hat[2]; Svf shHp, shLp, clBp, clHp, tkBp, rimHp; Rng rng, drift;
+};
+
+// ================================================================== what is added to the kick
+// Diep's model makes the kick. This adds a knock, a different shape of the fall, tone and rumble.
+class KickExtra {
+public:
+    void setSampleRate (double s) { sr = s; clear (); }
+    void clear () { std::memset (ln, 0, sizeof ln); w = 0; t = 1e9; lp = lp2 = z = zz = hpz = 0; for (double& d : damp) d = 0; vel = 0; gate = 1; }
+    void hit (double v) { t = 0; vel = v; kp = 0; }
+    void setup (const double* p) {
+        shape = p[pShape + KICK] / 100; fall = 6.908 / p[pDecay + KICK]; knock = p[pKnock] / 100; hz = 49 * std::exp2 (p[pTune + KICK] / 12) * 3.3;
+        const double tn = p[pTone + KICK] / 100; dark = tn < 0 ? 1 - std::exp (-2 * kPi * 9000 * std::pow (.013, -tn) / sr) : 1; air = tn > 0 ? 2.2 * tn : 0; airC = 1 - std::exp (-2 * kPi * 700 / sr);
+        rumble = p[pRumble] / 100; rumbC = 1 - std::exp (-2 * kPi * p[pRumbTone] / sr); lowC = 1 - std::exp (-2 * kPi * 32 / sr); for (int i = 0; i < 3; i++) keep[i] = std::pow (10, -3 * kLen[i] / p[pRumbTime]);
+    }
+    // x = the kick; returns the kick, and the rumble separately. room = how far the kick is over (0..1).
+    double tick (double x, double room, double& rum) {
+        const double at = t / sr; t += 1;
+        // Shape: right of the middle the kick first stays at full strength and falls later; left it falls faster
+        if (shape > 0) gate = std::exp (fall * std::min (at, .16 * shape)); else if (shape < 0) gate = std::exp (fall * 1.8 * shape * at); else gate = 1;
+        if (at < 8) x *= gate;
+        if (knock > 0 && at < .25) { kp += 2 * kPi * hz * (1 + .5 * std::exp (-at * 120)) / sr; x += std::sin (kp) * knock * .55 * vel * std::exp (-at * 48) * std::min (1.0, at * 1500); }
+        if (dark < 1) { lp += (x - lp) * dark; lp2 += (lp - lp2) * dark; x = lp2; } else if (air > 0) { lp += (x - lp) * airC; x += (x - lp) * air; }
+        // Rumble: the kick in three long lines that feed each other, then only the lows of that, squeezed a little
+        rum = 0;
+        if (rumble > 0) {
+            double o[3], sum = 0; for (int i = 0; i < 3; i++) { double r = w - kLen[i] * sr; if (r < 0) r += kN; const int k = (int)r; o[i] = ln[i][k & (kN - 1)]; damp[i] += (o[i] - damp[i]) * .35; o[i] = damp[i]; sum += o[i]; }
+            for (int i = 0; i < 3; i++) ln[i][w] = (float)((o[i] - sum * 2 / 3) * keep[i] + x * .6);
+            w = (w + 1) & (kN - 1); const double y = (o[0] + o[1] - o[2]) * .8;
+            z += (y - z) * rumbC; zz += (z - zz) * rumbC; hpz += (zz - hpz) * lowC; rum = std::tanh ((zz - hpz) * 2.2) * rumble * rumble * .75 * room;
+        }
+        return x;
+    }
+private:
+    static const int kN = 1 << 15; static constexpr double kLen[3] = {.0613, .0887, .1171};
+    float ln[3][kN]; int w = 0; double sr = 48000, t = 1e9, shape = 0, fall = 10, knock = 0, hz = 160, dark = 1, air = 0, airC = .1, rumble = 0, rumbC = .01, lowC = .004, keep[3] = {}, damp[3] = {}, lp = 0, lp2 = 0, z = 0, zz = 0, hpz = 0, vel = 0, kp = 0, gate = 1;
 };
 
 // ================================================================== echo and chamber
@@ -373,9 +471,9 @@ public:
     double p[kNumParams];
     Seq seq;
     Engine () { for (int i = 0; i < kNumParams; i++) p[i] = kDefs[i].def; setSampleRate (48000); }
-    void setSampleRate (double s) { sr = s > 1000 ? s : 48000; kick.setSampleRate (sr); voices.setSampleRate (sr); space.setSampleRate (sr); reset (); }
+    void setSampleRate (double s) { sr = s > 1000 ? s : 48000; kick.setSampleRate (sr); extra.setSampleRate (sr); voices.setSampleRate (sr); space.setSampleRate (sr); reset (); }
     void reset () {
-        nq = 0; lastStep = -1; freePpq = 0; expected = -1e9; wasPlaying = false; duckEnv = 0; lim = 0; crL = crR = 0; crPh = 0; fL.clear (); fR.clear (); for (double& x : sendNow) x = -1; space.clear (); voices.clear (); kick.reset (); smooth = false;
+        nq = 0; lastStep = -1; freePpq = 0; expected = -1e9; wasPlaying = false; duckEnv = kickEnv = 0; tops = 1; lim = 0; crL = crR = 0; crPh = 0; fL.clear (); fR.clear (); for (double& x : sendNow) x = -1; space.clear (); voices.clear (); kick.reset (); extra.clear (); smooth = false;
         dustLp = dustHp = crackle = 0;
     }
     // A pad or key plays a voice by hand. The Kick switch only silences the pattern, not your own playing.
@@ -404,24 +502,25 @@ public:
         } else expected = -1e9;
 
         // ---- read the knobs
-        voices.setup (p);
-        kick.p[diep::pGate] = 1; kick.p[diep::pTune] = p[pTune + KICK]; kick.p[diep::pGlide] = 0; kick.p[diep::pDecay] = p[pDecay + KICK]; kick.p[diep::pVolume] = 0; kick.p[diep::pVelLevel] = 70;
-        kick.p[diep::pPunch] = p[pPunch]; kick.p[diep::pPunchTime] = p[pDive]; kick.p[diep::pSigh] = .4; kick.p[diep::pClick] = p[pClick]; kick.p[diep::pClickTone] = 1800;
-        kick.p[diep::pDrive] = p[pKickDrive]; kick.p[diep::pDirt] = 55; kick.p[diep::pSquash] = p[pKickDrive] * .7; kick.p[diep::pEdge] = 1800; kick.p[diep::pBias] = 25;
+        voices.setup (p); voices.level (); extra.setup (p);
+        kick.p[diep::pGate] = 1; kick.p[diep::pTune] = p[pTune + KICK]; kick.p[diep::pGlide] = 0; kick.p[diep::pDecay] = p[pDecay + KICK]; kick.p[diep::pVolume] = 0; kick.p[diep::pVelLevel] = p[pKickVel]; kick.p[diep::pAttack] = p[pAttack];
+        kick.p[diep::pPunch] = p[pPunch]; kick.p[diep::pPunchTime] = p[pDive]; kick.p[diep::pSigh] = p[pSigh]; kick.p[diep::pClick] = p[pClick]; kick.p[diep::pClickTone] = p[pClickTone];
+        kick.p[diep::pDrive] = p[pKickDrive]; kick.p[diep::pDirt] = 55; kick.p[diep::pSquash] = p[pKickDrive] * p[pSquash] / 100; kick.p[diep::pEdge] = p[pKickEdge]; kick.p[diep::pBias] = p[pBias]; kick.p[diep::pType] = p[pKickType];
         static const double times[8] = {1, 2, 3, 4, 5, 6, 8, 4 / 3.0}; space.target = std::min (2.6 * std::min (sr, 192000.0), times[(int)p[pEchoTime]] * stepLen);
         space.feedback = p[pFeedback] / 100; space.wobble = p[pWobble] / 100; space.size = p[pSize] / 100; space.prepare (p[pEchoTone]);
         static const double full[NV] = {.95, .44, .38, .38, .48, .70, .60, .52};       // balance of the voices at Level 70 %
         double tl[NV], ts[NV]; for (int v = 0; v < NV; v++) { tl[v] = full[v] * sq (p[pLevel + v] / 70); ts[v] = sq (p[pSend + v] / 100) * 1.4; }
         const double tVol = p[pVolume] <= -39.9 ? 0 : std::pow (10, p[pVolume] / 20), tEcho = sq (p[pEchoLevel] / 100) * 2.6, tCh = sq (p[pChamber] / 100) * 2.2, tDust = p[pDust] / 100, glue = p[pGlue] / 100, width = p[pWidth] / 100;
         const double sm = smooth ? 1 - std::exp (-1 / (.008 * sr)) : 1; smooth = true;
+        kickFall = std::exp (-1 / (.05 * sr));
         const double duckFall = std::exp (-1 / (p[pDuckTime] / 1000 * .45 * sr)), duckAmt = p[pDuck] / 100;
         const double drive = 1 + 2.2 * glue * glue, back = 1 / (1 + .55 * (drive - 1)), limRel = std::exp (-1 / (.1 * sr));
         // Filter: left of the middle a low-pass, right of it a high-pass, for everything but the kick
         const double f = p[pFilter]; const int mode = f < -1.5 ? -1 : f > 1.5 ? 1 : 0; const double hz = mode < 0 ? 18000 * std::pow (.008, -f / 100) : 25 * std::pow (260, f / 100), q = .7 + 6 * sq (p[pReso] / 100);
         fL.set (hz, q, sr); fR.set (hz, q, sr);
         const double crunch = p[pCrunch] / 100, crStep = std::min (1.0, (48000 * std::pow (.12, crunch)) / sr), crBits = std::exp2 (15 - 9.5 * crunch);
-        static const double pan[NV] = {0, .35, -.3, .55, -.25, 0, .4, -.6};
-        for (int k = 0; k < NV; k++) { panL[k] = 1 - std::max (0.0, pan[k] * width); panR[k] = 1 + std::min (0.0, pan[k] * width); }
+        const double tTops = p[pTops] <= -23.9 ? 0 : std::pow (10, p[pTops] / 20);
+        for (int k = 0; k < NV; k++) { const double at = p[pPan + k] / 100 * width; panL[k] = 1 - std::max (0.0, at); panR[k] = 1 + std::min (0.0, at); }
 
         for (int done = 0; done < n;) {
             // the kick works in runs of samples; cut a run where the next trigger falls
@@ -430,7 +529,7 @@ public:
             for (int k = 0; k < nq; k++) q_[k].delay -= run;
             kick.process (kb, run);
             for (int i = 0; i < run; i++) {
-                double o[NV]; voices.tick (o); o[KICK] = kb[i]; double l = 0, r = 0, send = 0;
+                double o[NV], rum; voices.tick (o); o[KICK] = extra.tick (kb[i], 1 - std::min (1.0, kickEnv * 1.2), rum); kickEnv *= kickFall; double l = 0, r = 0, send = 0;
                 for (int v = 0; v < NV; v++) {
                     lev[v] += (tl[v] - lev[v]) * sm; snd[v] += (ts[v] - snd[v]) * sm; o[v] *= lev[v];
                     send += o[v] * (sendNow[v] >= 0 ? std::max (snd[v], sendNow[v]) : snd[v]);
@@ -444,8 +543,8 @@ public:
                 // ---- crunch: fewer samples and fewer bits, as an early sampler
                 if (crunch > 0) { crPh += crStep; if (crPh >= 1) { crPh -= 1; crL = std::round (l * crBits) / crBits; crR = std::round (r * crBits) / crBits; } l = crL; r = crR; }
                 // ---- the kick pushes the rest aside
-                duckEnv *= duckFall; const double g = 1 - duckAmt * std::min (1.0, duckEnv); duckNow += (g - duckNow) * duckSm; l *= duckNow; r *= duckNow;
-                l += o[KICK]; r += o[KICK];
+                duckEnv *= duckFall; const double g = 1 - duckAmt * std::min (1.0, duckEnv); duckNow += (g - duckNow) * duckSm; tops += (tTops - tops) * sm; l *= duckNow * tops; r *= duckNow * tops;
+                rum *= lev[KICK]; l += o[KICK] * panL[KICK] + rum; r += o[KICK] * panR[KICK] + rum;
                 if (glue > 0) { l = std::tanh (l * drive) * back; r = std::tanh (r * drive) * back; }
                 vol += (tVol - vol) * sm; l *= vol; r *= vol;
                 lim = std::max (std::max (std::fabs (l), std::fabs (r)), lim * limRel); if (lim > .944) { const double k = .944 / lim; l *= k; r *= k; }
@@ -462,15 +561,15 @@ private:
         if (t.voice == KICK) {
             const int sw = (int)p[pKick]; const bool heard = t.hand || sw == 0;
             if (heard || sw == 2) duckEnv = .4 + .6 * t.vel;         // Ghost: silent, but the rest still ducks
-            if (heard) { kick.noteOff (31, 0); kick.noteOn (31, t.vel, 0); }
+            if (heard) { kick.noteOff (31, 0); kick.noteOn (31, t.vel, 0); extra.hit (t.vel); kickEnv = 1; }
             return;
         }
         sendNow[t.voice] = t.send; voices.trigger (t.voice, t.vel, t.variant);
         duckSm = 1 - std::exp (-1 / (.0015 * sr));
     }
     static const int kQ = 128, kRun = 64;
-    diep::Engine kick; Voices voices; Space space; Rng rng; Svf fL, fR; Q q_[kQ]; int nq = 0; float kb[kRun];
+    diep::Engine kick; KickExtra extra; Voices voices; Space space; Rng rng; Svf fL, fR; Q q_[kQ]; int nq = 0; float kb[kRun];
     double sr = 48000, freePpq = 0, expected = -1e9; long long lastStep = -1; bool wasPlaying = false, smooth = false;
-    double lev[NV] = {}, snd[NV] = {}, sendNow[NV], panL[NV], panR[NV], ec = 0, ch = 0, vol = 0, duckEnv = 0, duckNow = 1, duckSm = .015, lim = 0, crL = 0, crR = 0, crPh = 0, dustLp = 0, dustHp = 0, crackle = 0;
+    double lev[NV] = {}, snd[NV] = {}, sendNow[NV], panL[NV], panR[NV], ec = 0, ch = 0, vol = 0, duckEnv = 0, kickEnv = 0, kickFall = .999, tops = 1, duckNow = 1, duckSm = .015, lim = 0, crL = 0, crR = 0, crPh = 0, dustLp = 0, dustHp = 0, crackle = 0;
 };
 } // namespace kelder

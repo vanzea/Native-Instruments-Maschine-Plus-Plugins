@@ -60,33 +60,35 @@ def plugin(name, version, kind, tagline):
 story = []
 # ------------------------------------------------------------------ front page
 story += [Spacer(1, 6 * mm), P('MrJeroen plug-ins', 'title'),
-          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp &nbsp;\u00b7&nbsp; VST3 plug-ins for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 31 December 2026', 'sub')]
+          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Gerommel, Diep, Rondzing, Gloed, Zwaar, KROES and Knijp &nbsp;\u00b7&nbsp; VST3 plug-ins for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 31 December 2026', 'sub')]
 story += [P('By <b>Jeroen van Zutphen</b> &nbsp;\u00b7&nbsp; <a href="https://www.jeroenvanzutphen.nl" color="#b4541a">www.jeroenvanzutphen.nl</a>'),
-          P('Twelve instruments and one effect, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
-            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Kelder plays house and dub techno grooves that you set up yourself. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Dreun makes kick drums, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last five with notes. Knijp is the effect: a compressor.')]
+          P('Fourteen instruments and one effect, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
+            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Kelder plays house and dub techno grooves that you set up yourself. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Gloed plays dub chords, from its own pattern or from your notes. Dreun makes kick drums, Gerommel a techno kick with its rumble, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last six with notes. Knijp is the effect: a compressor.')]
 story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Slagwerk', '2.2.1', 'Evolving drum generator with classic synthesized drum-machine voices', 'No'],
     ['Lood', '2.1.1', 'Evolving generator for low, heavy, distorted grooves built around sub bass', 'No'],
     ['Storing', '1.0.1', 'Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum', 'No'],
     ['Vettigheid', '1.2.1', 'Half-time broken-beat groove generator, a port of the Vettigheid browser page', 'No'],
-    ['Kelder', '1.0.0', 'Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo', 'No'],
+    ['Kelder', '1.1.0', 'Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo', 'No'],
     ['Veldwerk', '2.0.0', 'Synthetic stereo field recordings: forest, rain, pond, beach, polder, city', 'No'],
     ['Huiver', '1.0.0', 'Feedback drone synthesizer, a port of the open-source Audrey II', 'No, but it can'],
     ['Dreun', '1.0.0', 'Kick drum synthesizer, a port of the Open Kick Groove browser page', 'Yes *'],
+    ['Gerommel', '1.0.0', 'Techno rumble kick: a kick drum and the rolling low end it leaves behind', 'Yes *'],
     ['Diep', '1.0.0', 'Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows', 'Yes'],
     ['Rondzing', '1.0.0', 'Struck, scraped, bowed wood and springs with feedback, a port of the Rondzing browser page', 'Yes'],
+    ['Gloed', '1.0.0', 'Dub chords with their own pattern, into tape echo, plate and wash', 'No, but it can'],
     ['Zwaar', '1.3.0', 'Monophonic bass synthesizer with one sound: fat, heavy, overdriven', 'Yes'],
     ['KROES', '1.2.0', 'Synthesizer with 825 factory presets in 12 categories, from kicks to pads and beds', 'Yes'],
     ['Knijp', '1.0.0', 'Effect: compressor and limiter with fourteen types, a port of FCompressor', 'Effect'],
-], [0.16, 0.10, 0.60, 0.14]), Spacer(1, 4), P('* Or switch on its Groove knob for a kick on every beat.', 'note')]
+], [0.16, 0.10, 0.60, 0.14]), Spacer(1, 4), P('* Or let it play a kick on every beat by itself: Groove in Dreun, Kick Seq in Gerommel.', 'note')]
 
-story += [P('Install on the Maschine+', 'h2')]
+story += [CondPageBreak(40 * mm), P('Install on the Maschine+', 'h2')]
 story += bullets([
-    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Kelder.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Zwaar.vst3</b>, <b>KROES.vst3</b> and <b>Knijp.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
+    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Kelder.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Gerommel.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Gloed.vst3</b>, <b>Zwaar.vst3</b>, <b>KROES.vst3</b> and <b>Knijp.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
     'On the unit: <b>Settings &gt; ADVANCED</b>, switch <b>Custom VSTs</b> on and press <b>RESCAN</b>.',
     'Load an instrument in the <b>first slot of a sound</b>: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed after a rescan, restart the unit once.',
     'Knijp is an effect: load it in a slot <b>after</b> the instrument, or on a group or the master, with TYPE Effect.',
-    'The four generators and Kelder need no notes: press <b>Play</b> and they follow Maschine\u2019s tempo and transport. Veldwerk and Huiver run on their own as soon as they are loaded. Dreun, Diep, Rondzing, Zwaar and KROES are played from the pads, keyboard mode or a pattern.',
+    'The four generators, Kelder and Gloed need no notes: press <b>Play</b> and they follow Maschine\u2019s tempo and transport. Veldwerk and Huiver run on their own as soon as they are loaded. Dreun, Gerommel, Diep, Rondzing, Zwaar and KROES are played from the pads, keyboard mode or a pattern.',
 ])
 story += [CondPageBreak(40 * mm), P('Things that are the same everywhere', 'h2')]
 story += bullets([
@@ -96,10 +98,10 @@ story += bullets([
     '<b>Seed</b> (generators). Each seed is a different starting pattern; the same seed always starts the same way.',
     '<b>Bars are counted by the plug-in.</b> Maschine loops short patterns, so the generators count their own bars. Phrases, fills and evolution continue even when Maschine loops one bar.',
     '<b>Playing drums by hand.</b> MIDI notes from 36 upward trigger a generator\u2019s voices one by one, in the order of its levels page.',
-    '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun. Slagwerk has one, with its level at 0 by default.',
+    '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun or Gerommel. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself; Kelder and Knijp have not been run on it yet.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself; Kelder, Gerommel, Gloed and Knijp have not been run on it yet.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -286,18 +288,19 @@ story += [P('Turning Density, Sync, Interlock, Vary, Fill or Seed rebuilds the g
             'A project saved with Vettigheid 1.0 or 1.1 opens with default knobs.', 'note')]
 
 # ------------------------------------------------------------------ Kelder
-story += plugin('Kelder', '1.0.0', 'Drum machine', 'minimal, dub-flavoured tech house')
+story += plugin('Kelder', '1.1.0', 'Drum machine', 'minimal, dub-flavoured tech house')
 story += [P('Eight drum sounds in the style of the TR-808, each with its own Euclidean sequencer, going into a tape echo and a dark chamber. It follows Maschine\u2019s tempo and transport. 118 to 126 BPM suits it best.')]
 story += bullets([
     '<b>Start with Groove.</b> It sets nearly all knobs at once. The KickMode switch, Volume, Seed and Clock stay as they are, so a muted kick stays muted while you try grooves.',
     '<b>Without the kick:</b> KickMode = <b>Mute</b> silences it. <b>Ghost</b> silences it too, but the other sounds keep ducking as if it were there: for a kick from another sound, or a break that keeps pumping.',
     '<b>A sequencer has three knobs.</b> Hits: how many notes. Steps: the length of its loop in 16ths. Rotate: moves it later. The hits are spread as evenly as possible. Four hits in 16 steps is four on the floor; rotated by 2 it is the off-beat hat.',
     '<b>Loops that don\u2019t fit the bar</b>, such as 3 hits in 7 steps, keep shifting against the kick. Reset brings them back to the start every few bars.',
-    '<b>On pages 2 to 8 a column is always the same sound:</b> kick, closed hat, open hat, shaker, rim, clap, conga, tik.',
+    '<b>On pages 4 to 13 a column is always the same sound:</b> kick, closed hat, open hat, shaker, rim, clap, conga, tik.',
+    '<b>New in 1.1:</b> two pages for the kick, a Tone, Shape and Pan for every sound, and four knobs on page 14. Projects made with 1.0 open and sound the same.',
     '<b>By hand:</b> notes 36 to 43 play the eight sounds in that order, also the kick when it is muted.',
 ])
 story += params('Page 1: groove', [
-    ['Groove', 'Dub house', 'Dub house, Basement, Hypnotic, Rolling, Tresillo, Bossa deep, Samba hats, Seven five, Twelve, Stripped, Loft, Rim in dub, Minimal tik, Broken. All but Broken have four on the floor.'],
+    ['Groove', 'Dub house', 'Dub house, Basement, Hypnotic, Rolling, Tresillo, Bossa deep, Samba hats, Seven five, Twelve, Stripped, Loft, Rim in dub, Minimal tik, Broken, Rumble, Raw cellar. All but Broken have four on the floor.'],
     ['KickMode', 'On', '<b>On</b>, <b>Mute</b> or <b>Ghost</b>, see above.'],
     ['Density', '50 %', 'Under 50 % the least important notes disappear first; over 50 % soft ghost notes appear. The kick isn\u2019t affected.'],
     ['Vary', '25 %', 'Small changes per four bars: a shifted rhythm, a note more or less, ghost notes, or a sound that rests. Then it returns. 0 = always the same.'],
@@ -305,23 +308,42 @@ story += params('Page 1: groove', [
     ['Swing', '56 %', '50 % is straight, 54 to 58 % is usual for this music, 66 % is a triplet feel.'],
     ['Accent', '60 %', 'Difference between loud and soft notes. Hats lean on the off-beat, percussion on the 16ths around the beat.'],
     ['Volume', '-4.0 dB', 'Output level. A limiter keeps peaks under -0.5 dB.']])
-story += params('Pages 2 to 8: the eight sounds', [
-    ['2: Level', '', 'Kick 70, closed hat 70, open hat 60, shaker 55, rim 70 %. Clap, conga and tik start at 0: turn them up to add them.'],
-    ['3: Hits', '', 'Notes per loop, 0 to 16. Kick 4, closed hat 4, open hat 1, shaker 12, rim 2, clap 2, conga 5, tik 3.'],
-    ['4: Steps', '', 'Length of the loop, 1 to 16 sixteenths. All start at 16.'],
-    ['5: Rot', '', 'Starting point, 0 to 15 steps later. Rim and clap 4 puts them on beats 2 and 4; closed hat 2 on the off-beats.'],
-    ['6: Tune', '0 st', 'An octave down or up.'],
-    ['7: Decay', '', 'Length: kick 0.1 to 4 s, hats from 20 ms, tik from 4 ms.'],
-    ['8: Echo', '', 'How much goes into the echo and the chamber. Rim 50 %, tik 40, clap and conga 35, open hat 20, closed hat 10, shaker 5, kick 0.']])
-story += params('Page 9: kick and feel', [
-    ['Punch', '+14 st', 'How far the kick starts above its pitch.'], ['Dive', '7 ms', 'How long that takes.'], ['Click', '18 %', 'The tick at the start.'],
-    ['KickDrive', '12 %', 'Overtones for the kick, without losing its low end.'], ['Duck', '35 %', 'The kick pushes the other sounds and the echo aside.'], ['DuckTime', '160 ms', 'How long they take to come back.'],
-    ['Drift', '30 %', 'Small differences in timing and loudness.'], ['Dust', '10 %', 'Hiss and crackle, only while the music plays.']])
-story += params('Page 10: dub', [
+story += params('Page 2: kick, body', [
+    ['Punch', '+14 st', 'How far the kick starts above its pitch.'], ['Dive', '7 ms', 'How long it stays there before it falls.'], ['Sigh', '+0.4 st', 'A slower fall of the pitch while it rings, for long 808 kicks.'],
+    ['Attack', '0 ms', 'Fades the start in: softer, more like a pulse.'], ['Click', '18 %', 'The tick at the start.'], ['ClickTone', '1800 Hz', 'Its colour: a dull thud or a sharp tick.'],
+    ['Knock', '0 %', 'A short, woody tone above the kick, so that it is heard on small speakers.'], ['KickVel', '70 %', 'How much softer notes are softer.']])
+story += [P('The kick also has a column on pages 4 to 13. The most useful ones: Tune, Decay, Tone and Shape.', 'note')]
+story += params('Page 3: kick, dirt and rumble', [
+    ['KickDrive', '12 %', 'Overtones, without losing the low end.'], ['DriveType', 'Warm', 'Warm, Hard, Fold, Octave or Crush.'], ['DriveTone', '1800 Hz', 'Cuts the overtones above this.'],
+    ['Squash', '70 %', 'How much KickDrive also makes the kick fuller and longer.'], ['Bias', '+25', 'Lopsided distortion: other overtones.'],
+    ['Rumble', '0 %', 'The low, rolling echo of the kick between the beats, as in dub techno. It makes room for each new kick.'], ['RumbTime', '700 ms', 'How long it rolls on.'], ['RumbTone', '110 Hz', 'How dark it is.']])
+story += params('Pages 4 to 13: the eight sounds', [
+    ['4: Level', '', 'Kick 70, closed hat 70, open hat 60, shaker 55, rim 70 %. Clap, conga and tik start at 0: turn them up to add them.'],
+    ['5: Hits', '', 'Notes per loop, 0 to 16. Kick 4, closed hat 4, open hat 1, shaker 12, rim 2, clap 2, conga 5, tik 3.'],
+    ['6: Steps', '', 'Length of the loop, 1 to 16 sixteenths. All start at 16.'],
+    ['7: Rot', '', 'Starting point, 0 to 15 steps later. Rim and clap 4 puts them on beats 2 and 4; closed hat 2 on the off-beats.'],
+    ['8: Tune', '0 st', 'An octave down or up.'],
+    ['9: Decay', '', 'Length: kick 0.1 to 4 s, hats from 20 ms, tik from 4 ms.'],
+    ['10: Tone', '0', 'Left darker, right brighter. For the rim: more of its low or its high tone. For the conga: rounder or harder.'],
+    ['11: Shape', '0', 'Different for each sound, see below.'],
+    ['12: Pan', '', 'Left or right. Width on page 15 decides how much of it you hear.'],
+    ['13: Echo', '', 'How much goes into the echo and the chamber. Rim 50 %, tik 40, clap and conga 35, open hat 20, closed hat 10, shaker 5, kick 0.']])
+story += params('Page 11: shape, per sound', [
+    ['KickShape', '0', 'Right: stays at full strength for longer, then falls. Left: shorter and tighter.'],
+    ['CH Metal', '0', 'Right: more ringing metal. Left: more hiss.'], ['OH Metal', '0', 'The same for the open hat.'],
+    ['Shk Swell', '0', 'Right: the shaker swells slowly. Left: it ticks.'], ['Rim Bite', '0', 'Right: harder and dirtier. Left: soft, almost a woodblock.'],
+    ['ClapSpread', '0', 'Right: the hands come further apart. Left: one tight clap.'], ['Cga Bend', '0', 'Right: the pitch drops further. Left: a steady tone.'],
+    ['Tik Grain', '0', 'Right: only noise. Left: a clean blip.']])
+story += params('Page 14: feel', [
+    ['Duck', '35 %', 'The kick pushes the other sounds and the echo aside.'], ['DuckTime', '160 ms', 'How long they take to come back.'],
+    ['Drift', '30 %', 'Small differences in timing and loudness.'], ['ToneDrift', '0 %', 'Small differences in pitch, for all sounds but the kick.'],
+    ['VelDecay', '0 %', 'Loud notes ring longer, soft ones shorter. Not for the kick.'], ['ClapLate', '4 ms', 'How far the clap drags behind the beat.'],
+    ['Tops', '0.0 dB', 'Level of everything but the kick.'], ['Dust', '10 %', 'Hiss and crackle, only while the music plays.']])
+story += params('Page 15: dub', [
     ['EchoTime', '3/16', 'In time with the tempo, from 1/16 to 1/2 and 1/8 triplet. Turning it bends the pitch, as with tape.'], ['Feedback', '52 %', 'How long the echo repeats. Around 100 % and above it doesn\u2019t stop by itself.'],
     ['EchoTone', '2200 Hz', 'How dark the repeats are.'], ['EchoLevel', '50 %', 'Level of the echo.'], ['Wobble', '25 %', 'Unsteady tape speed.'],
-    ['Chamber', '30 %', 'Level of the reverb.'], ['Size', '50 %', 'Its size and length.'], ['Width', '60 %', 'How far the sounds are spread over left and right. The kick and clap stay in the middle.']])
-story += params('Page 11: bus and clock', [
+    ['Chamber', '30 %', 'Level of the reverb.'], ['Size', '50 %', 'Its size and length.'], ['Width', '60 %', 'How far the sounds are spread over left and right, see Pan.']])
+story += params('Page 16: bus and clock', [
     ['Filter', 'Off', 'Left: low-pass, right: high-pass. For everything but the kick.'], ['Reso', '15 %', 'Resonance of that filter.'], ['Crunch', '0 %', 'The coarse sound of an early sampler. Not for the kick.'], ['Glue', '30 %', 'Soft saturation of everything together.'],
     ['Choke', 'On', 'The closed hat cuts off the open one.'], ['Reset', 'Never', 'Loops that don\u2019t fit the bar start again every 1, 2, 4 or 8 bars.'], ['Seed', '1', 'Another choice of variations, fills and ghost notes, 1 to 64.'], ['Clock', 'Host', '<b>Free</b>: plays at Maschine\u2019s tempo, also while it is stopped.']])
 story += [P('The patterns follow published dub techno and tech house grids and G. Toussaint\u2019s article on Euclidean rhythms; the hats use the TR-808\u2019s oscillator and filter frequencies as published by Werner, Abel and Smith. The kick is the one from Diep. '
@@ -551,6 +573,33 @@ story += params('Page 13: filter and drive', [
     ['Level', '70 %', 'Level of the kick; part of the preset, unlike Volume.'],
 ])
 
+# ------------------------------------------------------------------ Gerommel
+story += plugin('Gerommel', '1.0.0', 'Rumble kick', 'techno kick with a rolling low end')
+story += [P('A kick drum plus the rumble that rolls on between the beats. The kick is repeated on fixed parts of the beat, blurred, driven, filtered, and pushed aside whenever the kick returns. It sounds exactly like the Gerommel browser page: the plug-in uses the same engine.')]
+story += bullets([
+    '<b>Play it with notes</b>, on the beat, or set <b>Kick Seq</b> to 4 on floor. Every note is a kick; how long you hold it makes no difference.',
+    '<b>Preset</b> sets nearly all knobs. Volume, Freeze, Duck By, Kick Seq and Key Track stay as they are.',
+    '<b>The rhythm of the rumble</b> is in the first four knobs of page 2. Offbeat and Downbeat alone give a pumping bass; all four give rolling 16ths.',
+    '<b>Kicks that aren\u2019t on every beat:</b> set <b>Duck By</b> to Kick, so that the rumble makes room only where there is a kick.',
+    '<b>Use headphones or real speakers.</b> Most of this is below 200 Hz.',
+])
+story += params('Page 1: main', [
+    ['Preset', 'Offbeat', 'Offbeat, Rolling 16ths, Warehouse, Deep sub, Laid back, Crunch, Acid throat, Endless cloud.'],
+    ['Kick', '80 %', 'Level of the kick you hear. The rumble always gets the full kick, so at 0 only the rumble is left.'], ['Rumble', '80 %', 'Level of the rumble.'],
+    ['Cutoff', '220 Hz', 'Low-pass filter of the rumble: how dark it is.'], ['Space', '0 %', 'Reverb: smears the repeats into one cloud.'], ['Drive', '20 %', 'Distortion of the rumble.'],
+    ['Freeze', 'Off', 'Holds the rumble as it is and lets it hang, for breaks. It also ducks less.'], ['Volume', '-3.0 dB', 'Output level, with a soft limit.']])
+story += params('Page 2: repeats and ducking', [
+    ['16th 2', '0 %', 'The repeat a quarter of a beat after the kick.'], ['Offbeat', '85 %', 'Half a beat after it.'], ['16th 4', '0 %', 'Three quarters of a beat after it.'], ['Downbeat', '85 %', 'A full beat later: the tail of the kick before.'],
+    ['Timing', '+0 ms', 'Shifts all repeats, from 20 ms early to 30 ms late.'], ['Duck', '100 %', 'How far the rumble drops at the kick.'], ['Duck Time', '24 %', 'When it is back, in % of a beat.'],
+    ['Duck By', 'Beat', '<b>Beat</b>: it drops on every beat. <b>Kick</b>: only when a kick plays. While Maschine is stopped it always follows the kick.']])
+story += params('Page 3: tone of the rumble', [
+    ['Resonance', '18 %', 'Peak at the cutoff.'], ['Type', 'Tape', 'Kind of drive: Pure, Tape or Crunch.'], ['Decay', '600 ms', 'Length of the reverb, up to 6 s. Only heard with Space or Freeze.'], ['Damping', '1.5 kHz', 'How dark the reverb becomes.'],
+    ['Soften', '500 Hz', 'Takes the click out of the repeats. Higher keeps more of it.'], ['Low Cut', '25 Hz', 'Removes everything below.'], ['Width', '100 %', 'Stereo width of the rumble.'], ['Mono Below', '90 Hz', 'Below this the rumble stays in the middle.']])
+story += params('Page 4: the kick', [
+    ['Pitch', '48 Hz', 'Where the kick ends up.'], ['Sweep', '+34 st', 'How far above that it starts.'], ['Sweep Time', '26 ms', 'How fast it drops.'], ['Kick Decay', '340 ms', 'Its length.'],
+    ['Punch', '35 %', 'The click at the start.'], ['Kick Drive', '25 %', 'Distortion of the kick.'], ['Kick Seq', 'Off', '<b>4 on floor</b>: a kick on every beat while Maschine plays. Notes keep working.'], ['Key Track', 'Off', 'On: the note sets the pitch. Note 60 (C3 in Maschine) plays the pitch of the Pitch knob.']])
+story += [P('The idea comes from xRumbleVersio by Nicolas Boureau, a firmware for the Noise Engineering Versio. The engine is newly written and contains none of its code. Not yet run on the Maschine+ itself.', 'note')]
+
 # ------------------------------------------------------------------ Diep
 story += plugin('Diep', '1.0.0', 'Bass synthesizer', 'the 808 kick as a playable bass')
 story += [P('The kick of the TR-808 is one resonator that is hit by a very short pulse and then rings as a nearly pure sine. Diep is a playable version of that idea. Let it ring as long as a key is held and it is a sine bass; '
@@ -644,6 +693,42 @@ story += params('Page 4: playing', [
 ])
 story += [P('A keyboard\u2019s wheel, pitch bend and pedal are linked to Wheel, Bend and Sustain, if the Maschine+ passes them on; that has not been tried. '
             'The page describes itself as an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa, not affiliated with it.', 'note')]
+
+# ------------------------------------------------------------------ Gloed
+story += plugin('Gloed', '1.0.0', 'Dub chord synthesizer', 'stabs, echo and glow')
+story += [P('One key plays a whole chord, which goes through drive, a moving filter, a tape echo, a plate and a slow wash. By itself it plays a pattern of stabs in Maschine\u2019s tempo. The name is Dutch for glow.')]
+story += bullets([
+    '<b>Start with Patch.</b> It sets nearly all knobs. Pattern, Root, Volume, Seed and Clock stay as they are.',
+    '<b>Its own pattern or yours:</b> with Pattern on it plays the Root note in the chosen Rhythm. Set it to Off to play from pads or a Maschine pattern. Notes also work while the pattern runs.',
+    '<b>Your own chord:</b> set <b>Learn</b> to Learn, play two to four notes, set it back to Off, and set <b>Chord</b> to Learned. The lowest note counts as the root. The chord is saved with the project.',
+    '<b>Long echoes:</b> Feedback above about 100 % keeps going by itself, but doesn\u2019t run away. <b>Clear</b> silences everything at once; set it back before using it again.',
+])
+story += params('Page 1: main', [
+    ['Patch', 'Low stab', 'Low stab, Long weather, Tight fifths, Breathing room, Plain, Under water, Tin roof, Ghost ship, Night bus, Glow.'],
+    ['Pattern', 'On', 'The built-in pattern, on or off.'], ['Root', 'F1', 'The note the pattern plays, E0 to E3.'], ['Cutoff', '340 Hz', 'The filter: the knob to move while playing.'], ['Resonance', '40 %', 'Peak at the cutoff.'],
+    ['Decay', '220 ms', 'Length of the stab.'], ['Feedback', '74 %', 'How long the echo repeats.'], ['Volume', '-4.0 dB', 'Output level. A limiter keeps peaks under -0.5 dB.']])
+story += params('Page 2: pattern', [
+    ['Rhythm', '3 and 11', '<b>Generated</b> makes one from the knobs below. The others are fixed: 3 and 11, One, Off-beats, One late, Tresillo, Sixteenths, Two four, Answer, Rolling.'],
+    ['Length', '1 bar', '1, 2, 3, 4, 6 or 8 bars. It also plays in full when Maschine loops one bar.'], ['Hits', '3', 'Stabs per bar, for Generated.'], ['Syncopate', '60 %', 'For Generated: moves stabs from the beat to the steps between.'],
+    ['Variation', '0 %', 'With more than one bar: how much the later bars differ from the first.'], ['Evolve', '0 %', 'Each time the pattern has come round, some stabs move.'],
+    ['Gate', '0.7 steps', 'How long the key is held, in 16ths.'], ['Seed', '1', 'Another pattern, 1 to 99.']])
+story += params('Page 3: chord and envelope', [
+    ['Chord', 'Minor 9', 'Single, Minor, Minor 7, Minor 9, Sus4 add9, Fifth, Minor 11, Major 7, Sus2, Learned.'], ['Inversion', '0', 'Moves the lowest notes up an octave, 0 to 3.'],
+    ['Blend', '20 %', 'From sawtooth to square.'], ['Detune', '11 ct', 'Width and beating between the oscillators.'], ['Sub', '30 %', 'A sine an octave below every note.'],
+    ['Attack', '2.0 ms', 'How fast the sound starts.'], ['Sustain', '8 %', 'Level while a key is held.'], ['Release', '180 ms', 'How long it rings after the key.']])
+story += params('Page 4: filter and movement', [
+    ['FilterType', 'Low-pass', 'Low-pass, Band-pass or High-pass.'], ['Drive', '+6.0 dB', 'Saturation before the filter.'], ['EnvAmount', '2.3 oct', 'How far each stab opens the filter.'], ['EnvDecay', '140 ms', 'How fast it closes again.'],
+    ['LFO Rate', '0.06 Hz', 'Speed of the slow filter movement. It follows the position in the song, so a song always sounds the same.'], ['LFO Depth', '1.1 oct', 'Its size.'], ['LFO Shape', 'Sine', 'Sine, or Drift: random.'], ['Swing', '50 %', '50 % is straight, 66 % a triplet feel.']])
+story += params('Page 5: tape echo', [
+    ['EchoTime', '3/16', 'From 1/16 to 1/1, or Free. Turning it bends the pitch, as with tape.'], ['FreeTime', '375 ms', 'The time when EchoTime is Free.'], ['Send', '62 %', 'How much goes into the echo.'], ['EchoTone', '1.9 kHz', 'Each repeat gets darker.'],
+    ['EchoLow', '150 Hz', 'Each repeat gets thinner.'], ['EchoDrive', '25 %', 'Tape saturation in the repeats.'], ['Wow', '32 %', 'Unsteady tape speed.'], ['Cross', '0 %', 'Repeats jump from left to right.']])
+story += params('Page 6: space and pump', [
+    ['Plate', '42 %', 'Level of the reverb behind the echo.'], ['Size', '72 %', 'Its length.'], ['Damp', '50 %', 'How dark it is.'], ['Wash', '14 %', 'A second, longer and darker reverb over everything.'], ['WashDecay', '60 %', 'Its length.'],
+    ['WetLow', '130 Hz', 'Keeps the lows out of echo and plate.'], ['Pump', '0 %', 'Drops on every beat, as if a kick pushed it aside.'], ['PumpShape', '2.0 x', 'Higher comes back faster.']])
+story += params('Page 7: dirt and tools', [
+    ['Hiss', '30 %', 'Noise, only while the music plays.'], ['Crackle', '25 %', 'Vinyl ticks, only while the music plays.'], ['Level', '-2.0 dB', 'Makes the patches equally loud. Use Volume for your mix.'], ['Dry', '100 %', 'The chord itself. At 0 only echo and space are left.'],
+    ['Width', '100 %', 'Stereo width; 0 is mono.'], ['Learn', 'Off', 'See above.'], ['Clear', '-', 'See above.'], ['Clock', 'Host', '<b>Free</b>: plays at Maschine\u2019s tempo, also while it is stopped.']])
+story += [P('Gloed does the job of the Radiance browser page, but it is a new instrument and doesn\u2019t sound identical. The page\u2019s sound comes from the plug-ins Radiance and Enforcement by Vartio, whose terms don\u2019t allow copying; none of their code is used. The generated patterns are the same as on the page, and the first five patches start from its settings. Not yet run on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Zwaar
 story += plugin('Zwaar', '1.3.0', 'Bass synthesizer', 'one sound: fat, heavy, overdriven')
@@ -836,7 +921,7 @@ def furniture(c, doc):
     c.restoreState()
 
 doc = BaseDocTemplate('MrJeroen-plugins-manual.pdf', pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=17 * mm, bottomMargin=20 * mm,
-                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp for the Maschine+')
+                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Gerommel, Diep, Rondzing, Gloed, Zwaar, KROES and Knijp for the Maschine+')
 doc.addPageTemplates([PageTemplate(id='p', frames=[Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id='f', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=furniture)])
 doc.build(story)
 print('built')
