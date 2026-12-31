@@ -19,7 +19,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define VETTIGHEID_VERSION "1.2.1"
+#define VETTIGHEID_VERSION "1.2.2"
 static const FUID kVettigheidUID (0xA6E41F37, 0x2C9B48D0, 0x95D3E17A, 0x6B08F2C4);
 
 // Parameter ids. Their order is the order in which the host shows them: Maschine puts eight on a
@@ -273,6 +273,6 @@ private:
 // The plug-in factory: what the host reads when it scans the file. Vendor name, then the class:
 // its unique id, category, name, sub-category ("Instrument|Drum"), version and constructor.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kVettigheidUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Vettigheid", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kVettigheidUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Vettigheid Breakbeat", 0,
                 PlugType::kInstrumentDrum, VETTIGHEID_VERSION, kVstVersionString, Vettigheid::createInstance)
 END_FACTORY

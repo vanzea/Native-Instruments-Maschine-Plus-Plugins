@@ -19,7 +19,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define VELDWERK_VERSION "2.0.0"
+#define VELDWERK_VERSION "2.0.1"
 static const FUID kVeldwerkUID (0x4F1C8A62, 0xD3B54E07, 0x9A6E21F8, 0x37C0B95D);
 
 // Parameter ids, in the order the host shows them (Maschine: eight per page). An id must never
@@ -269,6 +269,6 @@ private:
 // The plug-in factory: what the host reads when it scans the file. Vendor name, then the class:
 // its unique id, category, name, sub-category ("Instrument|Synth"), version and constructor.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kVeldwerkUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Veldwerk", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kVeldwerkUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Veldwerk Ambience", 0,
                 PlugType::kInstrument, VELDWERK_VERSION, kVstVersionString, Veldwerk::createInstance)
 END_FACTORY

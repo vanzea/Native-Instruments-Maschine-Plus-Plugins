@@ -18,7 +18,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define SLAGWERK_VERSION "2.2.1"
+#define SLAGWERK_VERSION "2.2.2"
 static const FUID kSlagwerkUID (0x5C1A6E01, 0x4D2B4F7A, 0x9B3E51A6, 0x57E2C0D4);
 
 // Parameter ids. Their order is the order in which the host shows them: Maschine puts eight on a
@@ -237,6 +237,6 @@ private:
 // The plug-in factory: what the host reads when it scans the file. Vendor name, then the class:
 // its unique id, category, name, sub-category ("Instrument|Drum"), version and constructor.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kSlagwerkUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Slagwerk", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kSlagwerkUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Slagwerk Drums", 0,
                 PlugType::kInstrumentDrum, SLAGWERK_VERSION, kVstVersionString, Slagwerk::createInstance)
 END_FACTORY

@@ -4,7 +4,7 @@ A VST3 effect with fourteen kinds of compressor and limiter: clean digital, VCA 
 
 Knijp (Dutch for "squeeze") is [FCompressor](https://github.com/Snipet/FCompressor) by **Sean Funk**, adapted for the Maschine+ by **Jeroen van Zutphen** ([www.jeroenvanzutphen.nl](https://www.jeroenvanzutphen.nl)).
 
-**[Read the manual (PDF)](../../Knijp-manual.pdf)**
+**[Read the manual (PDF)](../../MrJeroen-plugins-manual.pdf)**: Knijp has its own chapter.
 
 ## Install
 
@@ -20,7 +20,7 @@ Knijp (Dutch for "squeeze") is [FCompressor](https://github.com/Snipet/FCompress
 
 ## Status
 
-Version 1.0.0. Steinberg's VST3 validator: 47 of 47 tests passed. The plug-in's own host test passes too (`host-test.txt`). Not yet run on the Maschine+ itself. Linux x86-64 only.
+Version 1.0.1. Steinberg's VST3 validator: 47 of 47 tests passed. The plug-in's own host test passes too (`host-test.txt`). Not yet run on the Maschine+ itself. Linux x86-64 only.
 
 ## Build
 

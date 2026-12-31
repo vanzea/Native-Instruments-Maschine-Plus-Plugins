@@ -19,7 +19,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace knijp;
 
-#define KNIJP_VERSION "1.0.0"
+#define KNIJP_VERSION "1.0.1"
 static const FUID kKnijpUID (0x7E41B9D2, 0x36AF4C08, 0x9D5217CB, 0xE80F63A4);
 static const uint32 kStateVersion = 1;      // raise this when the saved values change
 
@@ -186,6 +186,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kKnijpUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Knijp", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kKnijpUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Knijp Compressor", 0,
                 PlugType::kFxDynamics, KNIJP_VERSION, kVstVersionString, Knijp::createInstance)
 END_FACTORY

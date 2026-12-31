@@ -30,7 +30,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace gloed;
 
-#define GLOED_VERSION "1.0.0"
+#define GLOED_VERSION "1.0.1"
 static const FUID kGloedUID (0x6A0D93F1, 0xB27C4E58, 0x9148E5AC, 0x37D2F06B);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it.
@@ -208,6 +208,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kGloedUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Gloed", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kGloedUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Gloed Dub Chords", 0,
                 PlugType::kInstrumentSynth, GLOED_VERSION, kVstVersionString, Gloed::createInstance)
 END_FACTORY

@@ -4,26 +4,26 @@ Fourteen VST3 instruments and two effects that run on the Maschine+ itself: gene
 
 By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutphen.nl)
 
-**[Read the manual (PDF)](MrJeroen-plugins-manual.pdf)**: every knob of every plug-in. The compressor also has [its own manual](Knijp-manual.pdf), with the ranges per type.
+**[Read the manual (PDF)](MrJeroen-plugins-manual.pdf)**: every knob of every plug-in, including the ranges per type and all presets of the compressor.
 
 | Plug-in | Version | What it is | Needs notes? |
 |---|---|---|---|
-| **Slagwerk** | 2.2.1 | Evolving drum generator with classic synthesized drum-machine voices | No |
-| **Lood** | 2.1.1 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
-| **Storing** | 1.0.1 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
-| **Vettigheid** | 1.2.1 | Half-time broken-beat groove generator | No |
-| **Kelder** | 1.1.0 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
-| **Veldwerk** | 2.0.0 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
-| **Huiver** | 1.0.0 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
-| **Dreun** | 1.0.0 | Kick drum synthesizer | Yes, or use its Groove knob |
-| **Gerommel** | 1.0.0 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
-| **Diep** | 1.0.0 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
-| **Rondzing** | 1.0.0 | Struck, scraped and bowed wood and springs with feedback | Yes |
-| **Gloed** | 1.0.0 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
-| **Zwaar** | 1.3.0 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
-| **KROES** | 1.2.0 | Synthesizer with 825 factory presets in 12 categories | Yes |
-| **Knijp** | 1.0.0 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |
-| **GerommelFX** | 1.0.0 | Effect: makes a techno rumble from a kick that is already there | Effect |
+| **Slagwerk Drums** | 2.2.2 | Evolving drum generator with classic synthesized drum-machine voices | No |
+| **Lood Sub Drums** | 2.1.2 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
+| **Storing Glitch** | 1.0.2 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
+| **Vettigheid Breakbeat** | 1.2.2 | Half-time broken-beat groove generator | No |
+| **Kelder Dub Drums** | 1.1.1 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
+| **Veldwerk Ambience** | 2.0.1 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
+| **Huiver Drone** | 1.0.1 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
+| **Dreun Kick** | 1.0.1 | Kick drum synthesizer | Yes, or use its Groove knob |
+| **Gerommel Rumble** | 1.0.1 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
+| **Diep 808 Bass** | 1.0.1 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
+| **Rondzing Feedback** | 1.0.1 | Struck, scraped and bowed wood and springs with feedback | Yes |
+| **Gloed Dub Chords** | 1.0.1 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
+| **Zwaar Bass** | 1.3.1 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
+| **KROES Synth** | 1.2.1 | Synthesizer with 825 factory presets in 12 categories | Yes |
+| **Knijp Compressor** | 1.0.1 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |
+| **GerommelFX Rumble** | 1.0.1 | Effect: makes a techno rumble from a kick that is already there | Effect |
 
 ## Install
 
@@ -68,7 +68,7 @@ The result is in `source/out`.
 
 This covers the author's own work. Third-party parts keep their own licence (texts in `licences/`). One of them is not MIT: Huiver's reverb, `source/src/huiver_reverb.h`, is LGPL 2.1. If you pass on Huiver, keep the source and the licence texts with it.
 
-**Knijp is not under the MIT licence.** `plugins/Knijp.vst3`, `Knijp-manual.pdf` and `source/knijp/` fall under the [GPL-3.0](licences/GPL-3.0-Knijp.txt), like the FCompressor they are based on. If you share Knijp or a changed version, share its source under the same licence. The other plug-ins contain none of its code.
+**Knijp is not under the MIT licence.** `plugins/Knijp.vst3`, `source/knijp/` and the Knijp chapter of the manual fall under the [GPL-3.0](licences/GPL-3.0-Knijp.txt), like the FCompressor they are based on. If you share Knijp or a changed version, share its source under the same licence. The other plug-ins contain none of its code.
 
 ## Contributors
 

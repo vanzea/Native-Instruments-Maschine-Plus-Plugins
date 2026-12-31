@@ -33,7 +33,7 @@
 #undef RELEASE
 #include "kroes_layout.h"
 
-#define KROES_VERSION "1.2.0"
+#define KROES_VERSION "1.2.1"
 
 // the factory library (resources/library.json), built into the plug-in by build.sh
 extern "C" const char kroes_library_json[];
@@ -436,6 +436,6 @@ bool Knob::fromString(const TChar* s, ParamValue& v) const {
 }  // namespace kroes_vst3
 
 BEGIN_FACTORY_DEF("MrJeroen", "", "")
-DEF_CLASS2(INLINE_UID_FROM_FUID(kroes_vst3::kClassId), PClassInfo::kManyInstances, kVstAudioEffectClass, "KROES", 0, "Instrument|Synth", KROES_VERSION,
+DEF_CLASS2(INLINE_UID_FROM_FUID(kroes_vst3::kClassId), PClassInfo::kManyInstances, kVstAudioEffectClass, "KROES Synth", 0, "Instrument|Synth", KROES_VERSION,
            kVstVersionString, kroes_vst3::Plugin::createInstance)
 END_FACTORY

@@ -19,7 +19,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define HUIVER_VERSION "1.0.0"
+#define HUIVER_VERSION "1.0.1"
 static const FUID kHuiverUID (0x5B0E93A7, 0xD4614C2F, 0xA37819E6, 0x0CF25D84);
 
 // Parameter ids, in the order the host shows them (Maschine: eight per page). An id must never
@@ -240,6 +240,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kHuiverUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Huiver", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kHuiverUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Huiver Drone", 0,
                 PlugType::kInstrumentSynth, HUIVER_VERSION, kVstVersionString, Huiver::createInstance)
 END_FACTORY

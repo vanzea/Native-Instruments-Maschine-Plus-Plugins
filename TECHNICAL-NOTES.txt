@@ -1,17 +1,18 @@
-SLAGWERK 2.2.1, LOOD 2.1.1, STORING 1.0.1 - evolving drum generators
-VETTIGHEID 1.2.1 - half-time broken-beat groove generator
-KELDER 1.1.0 - drum machine for minimal, dub-flavoured tech house
-VELDWERK 2.0.0 - synthetic stereo field recordings
-HUIVER 1.0.0 - feedback drone synthesizer, a port of Audrey II
-DREUN 1.0.0 - kick drum synthesizer
-GEROMMEL 1.0.0 - techno rumble kick
-DIEP 1.0.0 - bass synthesizer after the TR-808 bass drum
-RONDZING 1.0.0 - struck, scraped and bowed wood and springs with feedback
-GLOED 1.0.0 - dub chords with their own pattern, tape echo, plate and wash
-ZWAAR 1.3.0 - overdriven bass synthesizer
-KROES 1.2.0 - synthesizer with 825 factory presets
-KNIJP 1.0.0 - effect: compressor and limiter with fourteen types
-GEROMMELFX 1.0.0 - effect: rumble from a kick that is already there      (vendor: MrJeroen)
+SLAGWERK DRUMS 2.2.2, LOOD SUB DRUMS 2.1.2, STORING GLITCH 1.0.2 -
+    evolving drum generators
+VETTIGHEID BREAKBEAT 1.2.2 - half-time broken-beat groove generator
+KELDER DUB DRUMS 1.1.1 - drum machine for minimal, dub-flavoured tech house
+VELDWERK AMBIENCE 2.0.1 - synthetic stereo field recordings
+HUIVER DRONE 1.0.1 - feedback drone synthesizer, a port of Audrey II
+DREUN KICK 1.0.1 - kick drum synthesizer
+GEROMMEL RUMBLE 1.0.1 - techno rumble kick
+DIEP 808 BASS 1.0.1 - bass synthesizer after the TR-808 bass drum
+RONDZING FEEDBACK 1.0.1 - struck, scraped and bowed wood and springs with feedback
+GLOED DUB CHORDS 1.0.1 - dub chords with their own pattern, tape echo, plate and wash
+ZWAAR BASS 1.3.1 - overdriven bass synthesizer
+KROES SYNTH 1.2.1 - synthesizer with 825 factory presets
+KNIJP COMPRESSOR 1.0.1 - effect: compressor and limiter with fourteen types
+GEROMMELFX RUMBLE 1.0.1 - effect: rumble from a kick that is already there      (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
 Eleven instruments are verified on the Maschine+ itself; Kelder, Gerommel, GerommelFX, Gloed and
@@ -29,6 +30,8 @@ INSTALL ON MASCHINE+
   2. Settings > ADVANCED: Custom VSTs on, then RESCAN.
   3. Load in the FIRST slot of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen.
      Knijp and GerommelFX are effects: load them in a slot AFTER the instrument (TYPE Effect).
+     Maschine lists the plug-ins under their full names, such as "Dreun Kick". The second word was added on
+     31 December 2026, with a new version number for each. Folder names, plug-in ids and sound are unchanged.
   4. Press Play. The generators follow Maschine's tempo and transport and need no notes.
      Dreun, Gerommel, Diep, Rondzing, Zwaar and KROES are played with notes. Gloed has its own pattern.
      Huiver drones by itself and can follow notes.
@@ -199,7 +202,6 @@ VELDWERK - stereo ambience that sounds like a field recording, all synthesized, 
   The model is a stand-in for ears, not a replacement: a high score means "has the features this model
   learned for that label", not "sounds right to you". The test bench page is there for that.
   The reference recordings and the model were used only to measure. Nothing of them is in the plug-in.
-  Veldwerk-2.0-compared.png shows spectrograms of five sounds: a real recording, 1.3 and 2.0.
   The measuring tools and what the probes showed: source/tools/MEASURING.txt.
   Other checks: Steinberg validator 47 of 47 tests; 105 minutes of audio with knobs turned at random,
   scenes switched, pads hit and block sizes varied at 22 to 192 kHz: no bad sample, never more than 61
@@ -398,7 +400,7 @@ GLOED - dub chords: one key plays a chord, through drive, filter, tape echo, pla
   Maschine+ itself. Build: ./build.sh Gloed src/gloed_plugin.cpp
 
 KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an effect for the Maschine+:
-  fourteen kinds of compressor and limiter with 76 presets. Own manual: Knijp-manual.pdf. Source, tests
+  fourteen kinds of compressor and limiter with 76 presets. See its chapter in the manual. Source, tests
   and build script: source/knijp/. Licence: GPL 3, for the plug-in and for that folder.
   Page 1: Preset, Type, Threshold, Ratio, Attack, Release, Makeup, Mix
   Page 2: Knee, Range, Mode, Hold, Voice, Drive, AutoGain, Output
