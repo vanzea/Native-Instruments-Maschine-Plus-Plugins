@@ -6,20 +6,23 @@ DREUN 1.0.0 - kick drum synthesizer
 DIEP 1.0.0 - bass synthesizer after the TR-808 bass drum
 RONDZING 1.0.0 - struck, scraped and bowed wood and springs with feedback
 ZWAAR 1.3.0 - overdriven bass synthesizer
-KROES 1.2.0 - synthesizer with 825 factory presets                       (vendor: MrJeroen)
+KROES 1.2.0 - synthesizer with 825 factory presets
+KNIJP 1.0.0 - effect: compressor and limiter with fourteen types         (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
-own licence, see the folder "licences". All eleven are verified on the Maschine+ itself.
-VST3 instruments, Linux x86-64, no editor window. The generators assume the kick drum comes from
+own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
+The eleven instruments are verified on the Maschine+ itself; Knijp has not been run on it yet.
+VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument; Dreun can be that instrument.
 
 INSTALL ON MASCHINE+
   1. Copy the folders "Slagwerk.vst3", "Lood.vst3", "Storing.vst3", "Vettigheid.vst3", "Veldwerk.vst3",
-     "Huiver.vst3", "Dreun.vst3", "Diep.vst3", "Rondzing.vst3", "Zwaar.vst3" and
-     "KROES.vst3" to the SD card:
+     "Huiver.vst3", "Dreun.vst3", "Diep.vst3", "Rondzing.vst3", "Zwaar.vst3",
+     "KROES.vst3" and "Knijp.vst3" to the SD card:
      Native Instruments/VST/
      (replace older copies if they are there)
   2. Settings > ADVANCED: Custom VSTs on, then RESCAN.
   3. Load in the FIRST slot of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen.
+     Knijp is an effect: load it in a slot AFTER the instrument (TYPE Effect).
   4. Press Play. The generators follow Maschine's tempo and transport and need no notes.
      Dreun, Diep, Rondzing, Zwaar and KROES are played with notes. Huiver drones by itself and can follow notes.
 
@@ -332,3 +335,17 @@ KROES - the KROES synth as a Linux VST3 instrument, with all 825 factory presets
   Page 4: Pitch bend, Sustain, Pressure (driven by MIDI, not automatable)
   Pages 2 and 3 are relative: in the middle a knob shows "preset" and leaves the preset as made.
   Changing the preset keeps every knob where it is.
+
+KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an effect for the Maschine+:
+  fourteen kinds of compressor and limiter with 76 presets. Own manual: Knijp-manual.pdf. Source, tests
+  and build script: source/knijp/. Licence: GPL 3, for the plug-in and for that folder.
+  Page 1: Preset, Type, Threshold, Ratio, Attack, Release, Makeup, Mix
+  Page 2: Knee, Range, Mode, Hold, Voice, Drive, AutoGain, Output
+  Page 3: Detector, SC HighPass, SC Tilt, Ext Key, SC Listen, Link, Stereo, Delta
+  Page 4: Lim Thresh, Lim Attack, Lim Release, Lookahead, Look Max, Quality, Bypass, Reduction (a meter)
+  Each knob covers the range of the chosen type. For Brickwall, set Look Max to 5 ms first.
+  The original needs AVX2 and FMA, which the Maschine+ processor doesn't have; this version doesn't. In
+  216 tests (all presets, 140 random settings) the difference stayed 96 dB or more below the peak level.
+  Load on a test computer: 0.3 to 1.7 % of one core. Not measured on the Maschine+.
+  Checks: Steinberg validator 47 of 47 tests; own host test passed, with 53 minutes of random use at 22 to
+  192 kHz without a bad sample (source/knijp/host-test.txt). Not yet run on the Maschine+ itself.

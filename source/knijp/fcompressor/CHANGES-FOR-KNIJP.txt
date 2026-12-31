@@ -1,0 +1,10 @@
+This folder holds the parts of FCompressor that Knijp uses: the audio engine (fcdsp) and the factory presets.
+  Source:  https://github.com/Snipet/FCompressor  commit 2ea30dbb7dd2b392ecc052587fe8c79e9df11f7d
+  Author:  Sean Funk. Licence: GPL-3.0 (LICENSE in this folder).
+Left out: the JUCE plug-in, the editor, the web demo, the tests and the documentation.
+
+Changed on 31 December 2026 by Jeroen van Zutphen's Knijp project:
+  fcdsp/core/Simd.h            FCDSP_NO_FMA: works on processors without the FMA instructions
+Added on 31 December 2026:
+  generated/fcmp/FactoryIncludes.h   a file that FCompressor's CMake would generate
+Everything else is unchanged.

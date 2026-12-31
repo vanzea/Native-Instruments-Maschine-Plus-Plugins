@@ -60,10 +60,10 @@ def plugin(name, version, kind, tagline):
 story = []
 # ------------------------------------------------------------------ front page
 story += [Spacer(1, 6 * mm), P('MrJeroen plug-ins', 'title'),
-          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar and KROES &nbsp;\u00b7&nbsp; VST3 instruments for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 27 December 2026', 'sub')]
+          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp &nbsp;\u00b7&nbsp; VST3 plug-ins for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 31 December 2026', 'sub')]
 story += [P('By <b>Jeroen van Zutphen</b> &nbsp;\u00b7&nbsp; <a href="https://www.jeroenvanzutphen.nl" color="#b4541a">www.jeroenvanzutphen.nl</a>'),
-          P('Eleven instruments without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
-            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Dreun makes kick drums, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last five with notes.')]
+          P('Eleven instruments and one effect, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
+            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Dreun makes kick drums, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last five with notes. Knijp is the effect: a compressor.')]
 story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Slagwerk', '2.2.1', 'Evolving drum generator with classic synthesized drum-machine voices', 'No'],
     ['Lood', '2.1.1', 'Evolving generator for low, heavy, distorted grooves built around sub bass', 'No'],
@@ -76,13 +76,15 @@ story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Rondzing', '1.0.0', 'Struck, scraped, bowed wood and springs with feedback, a port of the Rondzing browser page', 'Yes'],
     ['Zwaar', '1.3.0', 'Monophonic bass synthesizer with one sound: fat, heavy, overdriven', 'Yes'],
     ['KROES', '1.2.0', 'Synthesizer with 825 factory presets in 12 categories, from kicks to pads and beds', 'Yes'],
+    ['Knijp', '1.0.0', 'Effect: compressor and limiter with fourteen types, a port of FCompressor', 'Effect'],
 ], [0.16, 0.10, 0.60, 0.14]), Spacer(1, 4), P('* Or switch on its Groove knob for a kick on every beat.', 'note')]
 
 story += [P('Install on the Maschine+', 'h2')]
 story += bullets([
-    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Zwaar.vst3</b> and <b>KROES.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
+    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Zwaar.vst3</b>, <b>KROES.vst3</b> and <b>Knijp.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
     'On the unit: <b>Settings &gt; ADVANCED</b>, switch <b>Custom VSTs</b> on and press <b>RESCAN</b>.',
-    'Load a plug-in in the <b>first slot of a sound</b>: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed after a rescan, restart the unit once.',
+    'Load an instrument in the <b>first slot of a sound</b>: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed after a rescan, restart the unit once.',
+    'Knijp is an effect: load it in a slot <b>after</b> the instrument, or on a group or the master, with TYPE Effect.',
     'The four generators need no notes: press <b>Play</b> and they follow Maschine\u2019s tempo and transport. Veldwerk and Huiver run on their own as soon as they are loaded. Dreun, Diep, Rondzing, Zwaar and KROES are played from the pads, keyboard mode or a pattern.',
 ])
 story += [CondPageBreak(40 * mm), P('Things that are the same everywhere', 'h2')]
@@ -96,7 +98,7 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All eleven have been verified on the Maschine+ itself.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. The eleven instruments have been verified on the Maschine+ itself; Knijp has not been run on it yet.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -692,6 +694,72 @@ story += bullets([
     '<b>Saved state</b> keeps every knob plus the preset\u2019s file name.',
 ])
 
+# ------------------------------------------------------------------ Knijp
+story += plugin('Knijp', '1.0.0', 'Effect: compressor and limiter', 'fourteen types, ported from FCompressor by Sean Funk')
+story += [P('Knijp makes loud parts softer, so a sound becomes more even, denser or punchier. It contains fourteen kinds of compressor and limiter with the same knobs, and 76 presets. The separate <b>Knijp-manual.pdf</b> lists the exact range of every knob per type, and describes every preset.')]
+story += bullets([
+    '<b>Quick start.</b> Choose a Preset, or a Type. Turn Threshold until Reduction (last knob of page 4) shows about 3 to 6 dB on the loud parts, then bring the level back with Makeup.',
+    '<b>A knob covers the range of the chosen type.</b> Changing the type keeps your settings: the knobs move to the nearest values the new type has.',
+    '<b>Not every type has every knob.</b> A value in brackets is fixed by the circuit; "-" means the type doesn\u2019t have it.',
+    '<b>Brickwall:</b> first set Look Max on page 4 to 5 ms, or the limiter can\u2019t look ahead.',
+])
+story += params('Page 1: compressor', [
+    ['Preset', 'Init', 'Sets the type and all its controls, not Output, Ext Key, SC Listen, Delta or the setup knobs. To get a preset back after changing it, choose another one and return.'],
+    ['Type', 'CLEAN', 'The kind of compressor. See the table of types below.'], ['Threshold', '-18.0 dB', 'The level above which it starts to work. On some types this is the INPUT or PEAK RED. dial.'],
+    ['Ratio', '4.0:1', 'How strongly. At 4:1, a sound 4 dB over the threshold comes out 1 dB over it.'], ['Attack', '10 ms', 'How fast it reacts. Slower lets the hit of a drum through.'],
+    ['Release', '200 ms', 'How fast it lets go.'], ['Makeup', '0.0 dB', 'Makes up for the lost level. On Brickwall this is the ceiling.'],
+    ['Mix', '100 %', 'Compressed against original sound. On Clean it goes on to 200 %, which exaggerates the effect.']])
+story += params('Page 2: shape and colour', [
+    ['Knee', '6.0 dB', 'How gradually it starts around the threshold.'], ['Range', 'OFF', 'The most it may reduce the level. OFF: no limit.'],
+    ['Mode', 'MANUAL', 'A switch that differs per type, such as automatic release.'], ['Hold', '0 ms', 'Waits this long before it lets go.'],
+    ['Voice', 'OFF', 'The sound colour of the circuit.'], ['Drive', '-', 'Pushes that colour harder. On Clean it appears once Voice is on.'],
+    ['AutoGain', 'OFF', 'Sets the makeup level by itself.'], ['Output', '+0.0 dB', 'Final level, after Mix. Works on every type.']])
+story += params('Page 3: what it listens to', [
+    ['Detector', 'PEAK', 'Reacts to peaks, to the average level (RMS), or both.'], ['SC HighPass', 'OFF', 'Ignores low frequencies, so a kick or bass doesn\u2019t make everything duck. You don\u2019t hear the filter itself.'],
+    ['SC Tilt', '0.0 dB/oct', 'Makes it more sensitive to high or to low sounds.'], ['Ext Key', 'Off', 'On: another sound, on the side chain input, controls the compression. For ducking a bass under a kick.'],
+    ['SC Listen', 'Off', 'On: hear what the detector hears. Switch it off again afterwards.'], ['Link', '100 %', 'How much left and right are treated alike.'],
+    ['Stereo', 'STEREO', 'Compress left/right, or middle and sides.'], ['Delta', 'Off', 'On: hear only what is taken away.']])
+story += params('Page 4: second limiter and setup', [
+    ['Lim Thresh', '-', 'Only on Diode 609 and Diode 54: the level of their built-in limiter.'], ['Lim Attack', '-', 'Its attack.'], ['Lim Release', '-', 'Its release.'],
+    ['Lookahead', '(0 ms)', 'Lets it react before the sound arrives. Only on Clean and Brickwall, and only up to Look Max.'],
+    ['Look Max', 'Off', 'Room for Lookahead: Off, 5 or 20 ms. The sound is delayed by this much on every type, so keep it Off if you don\u2019t need it.'],
+    ['Quality', 'Std', '<b>Eco</b>: lightest, no delay. <b>Std</b>: less aliasing, 0.1 ms. <b>HQ</b>: least aliasing, 1.3 ms (at 48 kHz).'],
+    ['Bypass', 'Off', 'On: the unchanged sound, with the same delay.'], ['Reduction', '0.0 dB', 'A meter, not a knob: how many dB are being taken off.']])
+story += [P('Changing Look Max or Quality while playing can give a short click.', 'note')]
+about = {
+ 'CLEAN': 'A transparent digital compressor with the widest ranges. Voice adds a tube, diode or bright colour if you want one.',
+ 'BUS G': 'A VCA bus compressor with a few fixed positions. The usual choice for holding a drum group or a mix together.',
+ 'FET 76': 'A very fast FET limiter. INPUT drives the sound into a fixed threshold. Good for vocals, bass and snares; ALL BUTTONS for crushed drums. Mode switches the compression off and leaves the colour.',
+ 'OPTO 2A': 'A tube leveller with a light cell, slow and smooth. Attack and release follow the music. PEAK RED. sets the amount, GAIN the level. For vocals and bass.',
+ 'MU 67': 'A tube limiter whose ratio rises with level. TIME chooses attack and release together. For groups and masters.',
+ 'DIODE 609': 'A diode-bridge compressor with a second limiter behind it. Thick and forward, for drums and mixes.',
+ 'BUS 25': 'A punchy VCA bus compressor. SC Tilt is its THRUST switch: less reaction to bass. Voice chooses the new or the old way of detecting. With Mode on VARIABLE, Release turns freely.',
+ 'BRICKWALL': 'A limiter that stops peaks at a ceiling. Threshold sets how loud, Makeup is the ceiling. Set Look Max to 5 ms first.',
+ 'OCTO': 'A fast VCA compressor with two kinds of distortion, from 1:1 up to NUKE. INPUT for the amount, OUTPUT for the level.',
+ 'CONSOLE E': 'The compressor of a mixing desk channel, clean and quick. Makeup is automatic; the knob is a correction on it.',
+ 'OPTO 3A': 'The transistor sister of Opto 2A: quicker. SC Tilt is HF SENS: more sensitive to high sounds.',
+ 'DIODE 54': 'An older diode-bridge compressor with limiter and a fast attack. Heavy and dark, for drums and bass.',
+ 'MU MASTERING': 'A slow tube compressor and limiter for a whole mix. INPUT drives it.',
+ 'OPTO TUBE 1B': 'A tube compressor with a light cell, but with attack and release you can set. Mode chooses manual, fixed, or a mix of both.'}
+story += [CondPageBreak(60 * mm), P('The fourteen types', 'h2'), table(['Type', 'What it is', 'Presets'], [
+    ['Clean', about['CLEAN'], 'Init, Gentle Glue, Vocal Leveler, Drum Punch, Parallel Smash, Broadband De-Ess'],
+    ['Bus G', about['BUS G'], 'Mix Bus Glue, Drum Bus Snap, Master Polish, Crushed Parallel'],
+    ['FET 76', about['FET 76'], 'Vocal Grab, Bass Hold, Snare Crack, All Buttons Room'],
+    ['Opto 2A', about['OPTO 2A'], 'Smooth Vocal, Bass Levelling, Gentle Bus, Limit Lead'],
+    ['Mu 67', about['MU 67'], 'Mastering Glue, Vocal Warmth, Slow Leveler, Lat/Vert Master'],
+    ['Diode 609', about['DIODE 609'], 'Mix Bus Thickener, Vocal Comp + Limit, Drum Crush, Bass Weight'],
+    ['Bus 25', about['BUS 25'], 'Mix Bus 2:1, Drum Bus Thrust, Parallel Punch, Vocal Silk'],
+    ['Brickwall', about['BRICKWALL'], 'Master -1 dBTP, Loud Master, Transparent Safety, Drum Clamp'],
+    ['Octo', about['OCTO'], 'Vocal Octo, Opto Vocal Smooth, Band De-Ess, Room Nuke, Kick &amp; Snare Punch, Opto Bass, Parallel Crush'],
+    ['Console E', about['CONSOLE E'], 'Channel Vocal, Snare Snap, Kick Tight, Bass Even, Acoustic Gentle, Room Pump, Channel Limit'],
+    ['Opto 3A', about['OPTO 3A'], 'Vocal Catch, Bright Vocal Tamer, Snappy Guitar, Overhead Smooth, Bass Grip, Opto Squeeze, Gentle Mix Leveler'],
+    ['Diode 54', about['DIODE 54'], 'Drum Bus Weight, Vocal Diode, Snare Grab, Auto Mix Glue, Bass Comp + Limit, Diode Room Crush, Master Safety'],
+    ['Mu Mastering', about['MU MASTERING'], 'Mastering Mu Glue, Gentle Master Limit, M/S Center Hold, Warm Bus Push, Vocal Mu, Slow Program Leveler, Parallel Mu Squash'],
+    ['Opto Tube 1B', about['OPTO TUBE 1B'], 'Tube Vocal Leveler, Fix/Man Vocal, Bass Opto Tube, Acoustic Fixed, Drum Bus Opto Tube, Parallel Tube Opto, Piano Smooth'],
+], [0.16, 0.50, 0.34])]
+story += [P('FCompressor needs instructions that the Maschine+ processor doesn\u2019t have. Knijp works without them; in 216 tests the difference from the original stayed at least 96 dB below the peak level. '
+            'Knijp has its own licence, the GPL 3, like <a href="https://github.com/Snipet/FCompressor" color="#b4541a">FCompressor</a>. It is not made or endorsed by Sean Funk.', 'note')]
+
 # ------------------------------------------------------------------ about the maker
 # Facts come from www.jeroenvanzutphen.nl (home, about, studio, projects and ai pages, read on 27 December 2026).
 def site(path, text): return '<a href="https://www.jeroenvanzutphen.nl/%s" color="#b4541a">%s</a>' % (path, text)
@@ -713,7 +781,7 @@ story += [P('The plug-ins in this manual can be downloaded from the same page, u
 story += [P('Source code and licence', 'h2'),
           P('The plug-ins and their source code are on <a href="https://github.com/vanzea/Native-Instruments-Maschine-Plus-Plugins" color="#b4541a">GitHub</a>, under the MIT licence: '
             'you may use, change and share them, also commercially, as long as the copyright notice stays with them. They come without warranty. '
-            'Parts made by others keep their own licence; Huiver\u2019s reverb falls under the LGPL 2.1. The texts are in the folder "licences".')]
+            'Knijp is the exception: it falls under the GPL 3, so whoever shares it must share its source too. Parts made by others keep their own licence; Huiver\u2019s reverb falls under the LGPL 2.1. The texts are in the folder "licences".')]
 
 # ------------------------------------------------------------------ page furniture
 def furniture(c, doc):
@@ -725,7 +793,7 @@ def furniture(c, doc):
     c.restoreState()
 
 doc = BaseDocTemplate('MrJeroen-plugins-manual.pdf', pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=17 * mm, bottomMargin=20 * mm,
-                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar and KROES for the Maschine+')
+                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp for the Maschine+')
 doc.addPageTemplates([PageTemplate(id='p', frames=[Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id='f', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=furniture)])
 doc.build(story)
 print('built')

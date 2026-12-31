@@ -1,0 +1,35 @@
+class Knijp, vendor MrJeroen, version 1.0.0, Fx|Dynamics
+
+  page 1: Preset=Init | Type=CLEAN | Threshold=-18.0 dB | Ratio=4.0:1 | Attack=10 ms | Release=200 ms | Makeup=0.0 dB | Mix=100 % |
+  page 2: Knee=6.0 dB | Range=OFF | Mode=MANUAL | Hold=0 ms | Voice=OFF | Drive=- | AutoGain=OFF | Output=+0.0 dB |
+  page 3: Detector=PEAK | SC HighPass=OFF | SC Tilt=0.0 dB/oct | Ext Key=Off | SC Listen=Off | Link=100 % | Stereo=STEREO | Delta=Off |
+  page 4: Lim Thresh=- | Lim Attack=- | Lim Release=- | Lookahead=(0 ms) | Look Max=Off | Quality=Std | Bypass=Off | Reduction=0.0 dB |
+ok    32 parameters
+  worst: Drum Punch -87 dB
+ok    all 76 presets through VST3 sound like the engine
+ok    each knob covers its type's range and only gives values that type has
+  -36.0 dB 143 us 1.02 s >  FET 76: 43, 143 us, 1.02 s  BUS G: -15.0, 0.1 ms, 1.2 s  MU MASTERING: 20, 20 ms, 0.6 s  MU 67: 0.6, (= 200 us), TC2 0.8 s > -36.0 dB 143 us 1.02 s
+ok    values survive a trip through four other types and back
+ok    a slowly turned encoder reaches every step (2:1 4:1 10:1)
+  FET 76 34 4:1 / FET 76 34 4:1
+ok    a preset moves the shown knobs, whichever side the host tells
+ok    a saved project comes back the same, also when the host then resends every knob
+  output -57.9 dB, meter -40.0 dB
+ok    it compresses, and the meter shows it and returns
+  -29.0 dB without, -72.4 dB with a signal on the side chain
+ok    the side chain ducks the sound
+  Eco/Off: latency 0 samples, click arrives at 0
+  Eco/5 ms: latency 240 samples, click arrives at 240
+  Eco/20 ms: latency 960 samples, click arrives at 960
+  Std/Off: latency 4 samples, click arrives at 5
+  Std/5 ms: latency 244 samples, click arrives at 245
+  Std/20 ms: latency 964 samples, click arrives at 965
+  HQ/Off: latency 61 samples, click arrives at 61
+  HQ/5 ms: latency 301 samples, click arrives at 301
+  HQ/20 ms: latency 1021 samples, click arrives at 1021
+ok    the reported latency is the real one, to one sample
+ok    bypass passes the sound unchanged, sample for sample
+  53 minutes of sound, highest peak 9076.5
+ok    no bad samples in random use at 22 to 192 kHz
+  changing Quality takes at most 0.04 ms on this machine
+all passed

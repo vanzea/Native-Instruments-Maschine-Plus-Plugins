@@ -1,10 +1,10 @@
 # MrJeroen plug-ins for the Native Instruments Maschine+
 
-Eleven VST3 instruments that run on the Maschine+ itself: generators that keep rewriting their own drum patterns, synthesizers, a kick drum, a drone machine and synthetic field recordings. They have no window. Everything is done with the knobs under the displays, eight per page.
+Eleven VST3 instruments and one effect that run on the Maschine+ itself: generators that keep rewriting their own drum patterns, synthesizers, a kick drum, a drone machine, synthetic field recordings and a compressor. They have no window. Everything is done with the knobs under the displays, eight per page.
 
 By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutphen.nl)
 
-**[Read the manual (PDF)](MrJeroen-plugins-manual.pdf)**: every knob of every plug-in.
+**[Read the manual (PDF)](MrJeroen-plugins-manual.pdf)**: every knob of every plug-in. The compressor also has [its own manual](Knijp-manual.pdf), with the ranges per type.
 
 | Plug-in | Version | What it is | Needs notes? |
 |---|---|---|---|
@@ -19,32 +19,34 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 | **Rondzing** | 1.0.0 | Struck, scraped and bowed wood and springs with feedback | Yes |
 | **Zwaar** | 1.3.0 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
 | **KROES** | 1.2.0 | Synthesizer with 825 factory presets in 12 categories | Yes |
+| **Knijp** | 1.0.0 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |
 
 ## Install
 
 1. On this page choose **Code > Download ZIP** and unpack it.
 2. Copy the `.vst3` folders you want from `plugins` to `Native Instruments/VST` on the Maschine+ SD card. Copy each whole folder and replace older copies.
 3. On the Maschine+: **Settings > ADVANCED**, switch **Custom VSTs** on and press **RESCAN**.
-4. Load a plug-in in the **first slot** of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed, restart the unit once.
+4. Load an instrument in the **first slot** of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed, restart the unit once.
+5. Knijp is an effect: load it in a slot after the instrument, or on a group or the master.
 
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All eleven have been verified on the Maschine+ itself. They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. The eleven instruments have been verified on the Maschine+ itself. Knijp is new and has not been run on it yet. They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 
 | Path | Contents |
 |---|---|
-| `plugins/` | The eleven plug-ins, ready to copy |
+| `plugins/` | The twelve plug-ins, ready to copy |
 | `MrJeroen-plugins-manual.pdf` | The manual |
 | `TECHNICAL-NOTES.txt` | How each plug-in works, what was measured, known limits |
 | `source/` | Commented source code, tests, and the browser pages some plug-ins are based on |
-| `LICENSE` | The MIT licence for this project |
+| `LICENSE` | The MIT licence, for everything except Knijp |
 | `licences/` | Licences of third-party code |
 
 ## Build from source
 
-You need Python, git and a Linux machine. KROES has its own build script and README in `source/kroes`.
+You need Python, git and a Linux machine. KROES has its own build script and README in `source/kroes`, and Knijp in `source/knijp`.
 
 ```bash
 cd source
@@ -62,6 +64,8 @@ The result is in `source/out`.
 
 This covers the author's own work. Third-party parts keep their own licence (texts in `licences/`). One of them is not MIT: Huiver's reverb, `source/src/huiver_reverb.h`, is LGPL 2.1. If you pass on Huiver, keep the source and the licence texts with it.
 
+**Knijp is not under the MIT licence.** `plugins/Knijp.vst3`, `Knijp-manual.pdf` and `source/knijp/` fall under the [GPL-3.0](licences/GPL-3.0-Knijp.txt), like the FCompressor they are based on. If you share Knijp or a changed version, share its source under the same licence. The other plug-ins contain none of its code.
+
 ## Contributors
 
 - **Jeroen van Zutphen** ([vanzea](https://github.com/vanzea)): concept, design and direction, the KROES synthesizer, and testing on the Maschine+
@@ -70,6 +74,7 @@ This covers the author's own work. Third-party parts keep their own licence (tex
 ## Credits
 
 - **Huiver** is a port of [Audrey II](https://github.com/Synthux-Academy/Audrey-II) by Synthux Academy (concept and firmware: Nick Donaldson; MIT). It uses DaisySP by Electrosmith (MIT, with a reverb under LGPL 2.1). See `licences/HUIVER-CREDITS.txt`.
+- **Knijp** is [FCompressor](https://github.com/Snipet/FCompressor) by Sean Funk (GPL-3.0), adapted for the Maschine+. `source/knijp/fcompressor/CHANGES-FOR-KNIJP.txt` lists the changed files. It is not made or endorsed by him.
 - **Rondzing** is based on a browser page that describes itself as an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa. **Dreun** is based on a browser page that describes itself as rebuilt from a teardown of the plug-in Open Kick. Neither is affiliated with those products.
 - Built with the Steinberg VST3 SDK (MIT). VST is a trademark of Steinberg Media Technologies GmbH.
 - Maschine is a trademark of Native Instruments. This project is not made or endorsed by Native Instruments.
