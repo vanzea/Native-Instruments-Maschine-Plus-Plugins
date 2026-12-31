@@ -15,8 +15,7 @@ KNIJP COMPRESSOR 1.0.1 - effect: compressor and limiter with fourteen types
 GEROMMELFX RUMBLE 1.0.1 - effect: rumble from a kick that is already there      (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
-Eleven instruments are verified on the Maschine+ itself; Kelder, Gerommel, GerommelFX, Gloed and
-Knijp have not been run on it yet.
+All sixteen plug-ins are verified on the Maschine+ itself.
 VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument, such as Dreun or Gerommel.
 
@@ -360,7 +359,7 @@ KELDER - a drum machine for minimal, dub-flavoured tech house. Eight sounds in t
   KickMode = Mute silences the kick; Ghost too, but the rest still ducks as if it played.
   Sources of the patterns and sounds are listed at the top of source/src/kelder_engine.h.
   Checks: Steinberg validator 47 of 47 tests; all Euclidean patterns up to 16 steps; 25 minutes of random
-  use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.8 % of one core. Not yet run
+  use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.8 % of one core. Verified
   on the Maschine+ itself. Build: ./build.sh Kelder src/kelder_plugin.cpp
 
 GEROMMEL - a techno kick and the rumble it leaves between the beats. The engine is that of the Gerommel browser
@@ -373,7 +372,7 @@ GEROMMEL - a techno kick and the rumble it leaves between the beats. The engine 
   licence; the engine is newly written and contains none of its code.
   Checks: validator 47 of 47 tests; all 8 presets differ less than -170 dB from the page's own compiled engine
   (tools/gerommel_reference.js); 15 minutes of random use at 22 to 192 kHz without a bad sample. Load on a
-  test computer: about 2 % of one core. Not yet run on the Maschine+ itself.
+  test computer: about 2 % of one core. Verified on the Maschine+ itself.
   Build: ./build.sh Gerommel src/gerommel_plugin.cpp    The page: source/web/build_gerommel.sh
 
 GEROMMELFX - the rumble part of the same engine as an effect: stereo in, stereo out, no notes.
@@ -382,7 +381,7 @@ GEROMMELFX - the rumble part of the same engine as an effect: stereo in, stereo 
   Checks: validator 47 of 47 tests; fed with Gerommel's own kick it differs less than -140 dB from Gerommel;
   finds 32 of 32 kicks (one more or less allowed) in 15 of 15 Kelder grooves at Listen = 100 Hz, 1 of 15 with
   Listen open; 12 minutes of random use, broken input included, without a bad sample. Load on a test
-  computer: about 1 % of one core. Not yet run on the Maschine+ itself.
+  computer: about 1 % of one core. Verified on the Maschine+ itself.
   Build: ./build.sh GerommelFX src/gerommelfx_plugin.cpp
 
 GLOED - dub chords: one key plays a chord, through drive, filter, tape echo, plate, wash, pump and dirt.
@@ -396,7 +395,7 @@ GLOED - dub chords: one key plays a chord, through drive, filter, tape echo, pla
   Does the job of the plug-ins Radiance and Enforcement by Vartio, which may not be copied (all rights
   reserved). None of their code is used, and the browser page that ports them is not in this package.
   Checks: validator 47 of 47 tests; 5760 generated patterns equal to the page's; 17 minutes of random use at
-  22 to 192 kHz without a bad sample. Load on a test computer: 2 to 6 % of one core. Not yet run on the
+  22 to 192 kHz without a bad sample. Load on a test computer: 2 to 6 % of one core. Verified on the
   Maschine+ itself. Build: ./build.sh Gloed src/gloed_plugin.cpp
 
 KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an effect for the Maschine+:
@@ -411,4 +410,4 @@ KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an e
   216 tests (all presets, 140 random settings) the difference stayed 96 dB or more below the peak level.
   Load on a test computer: 0.3 to 1.7 % of one core. Not measured on the Maschine+.
   Checks: Steinberg validator 47 of 47 tests; own host test passed, with 53 minutes of random use at 22 to
-  192 kHz without a bad sample (source/knijp/host-test.txt). Not yet run on the Maschine+ itself.
+  192 kHz without a bad sample (source/knijp/host-test.txt). Verified on the Maschine+ itself.

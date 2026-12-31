@@ -110,7 +110,7 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun or Gerommel. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself; Kelder, Gerommel, GerommelFX, Gloed and Knijp have not been run on it yet.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -356,7 +356,7 @@ story += params('Page 16: bus and clock', [
     ['Filter', 'Off', 'Left: low-pass, right: high-pass. For everything but the kick.'], ['Reso', '15 %', 'Resonance of that filter.'], ['Crunch', '0 %', 'The coarse sound of an early sampler. Not for the kick.'], ['Glue', '30 %', 'Soft saturation of everything together.'],
     ['Choke', 'On', 'The closed hat cuts off the open one.'], ['Reset', 'Never', 'Loops that don\u2019t fit the bar start again every 1, 2, 4 or 8 bars.'], ['Seed', '1', 'Another choice of variations, fills and ghost notes, 1 to 64.'], ['Clock', 'Host', '<b>Free</b>: plays at Maschine\u2019s tempo, also while it is stopped.']])
 story += [P('The patterns follow published dub techno and tech house grids and G. Toussaint\u2019s article on Euclidean rhythms; the hats use the TR-808\u2019s oscillator and filter frequencies as published by Werner, Abel and Smith. The kick is the one from Diep. '
-            'Not yet run on the Maschine+ itself.', 'note')]
+            'Verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Veldwerk
 story += plugin('Veldwerk Ambience', '2.0.1', 'Ambience generator', 'synthetic stereo field recordings, no samples')
@@ -607,7 +607,7 @@ story += params('Page 3: tone of the rumble', [
 story += params('Page 4: the kick', [
     ['Pitch', '48 Hz', 'Where the kick ends up.'], ['Sweep', '+34 st', 'How far above that it starts.'], ['Sweep Time', '26 ms', 'How fast it drops.'], ['Kick Decay', '340 ms', 'Its length.'],
     ['Punch', '35 %', 'The click at the start.'], ['Kick Drive', '25 %', 'Distortion of the kick.'], ['Kick Seq', 'Off', '<b>4 on floor</b>: a kick on every beat while Maschine plays. Notes keep working.'], ['Key Track', 'Off', 'On: the note sets the pitch. Note 60 (C3 in Maschine) plays the pitch of the Pitch knob.']])
-story += [P('The idea comes from xRumbleVersio by Nicolas Boureau, a firmware for the Noise Engineering Versio. The engine is newly written and contains none of its code. Not yet run on the Maschine+ itself.', 'note')]
+story += [P('The idea comes from xRumbleVersio by Nicolas Boureau, a firmware for the Noise Engineering Versio. The engine is newly written and contains none of its code. Verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Diep
 story += plugin('Diep 808 Bass', '1.0.1', 'Bass synthesizer', 'the 808 kick as a playable bass')
@@ -737,7 +737,7 @@ story += params('Page 6: space and pump', [
 story += params('Page 7: dirt and tools', [
     ['Hiss', '30 %', 'Noise, only while the music plays.'], ['Crackle', '25 %', 'Vinyl ticks, only while the music plays.'], ['Level', '-2.0 dB', 'Makes the patches equally loud. Use Volume for your mix.'], ['Dry', '100 %', 'The chord itself. At 0 only echo and space are left.'],
     ['Width', '100 %', 'Stereo width; 0 is mono.'], ['Learn', 'Off', 'See above.'], ['Clear', '-', 'See above.'], ['Clock', 'Host', '<b>Free</b>: plays at Maschine\u2019s tempo, also while it is stopped.']])
-story += [P('Gloed does the job of the Radiance browser page, but it is a new instrument and doesn\u2019t sound identical. The page\u2019s sound comes from the plug-ins Radiance and Enforcement by Vartio, whose terms don\u2019t allow copying; none of their code is used. The generated patterns are the same as on the page, and the first five patches start from its settings. Not yet run on the Maschine+ itself.', 'note')]
+story += [P('Gloed does the job of the Radiance browser page, but it is a new instrument and doesn\u2019t sound identical. The page\u2019s sound comes from the plug-ins Radiance and Enforcement by Vartio, whose terms don\u2019t allow copying; none of their code is used. The generated patterns are the same as on the page, and the first five patches start from its settings. Verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Zwaar
 story += plugin('Zwaar Bass', '1.3.1', 'Bass synthesizer', 'one sound: fat, heavy, overdriven')
@@ -851,7 +851,7 @@ story += params('Page 4: input', [
     ['Gain', '+0.0 dB', 'How loud the input goes into the rumble. More gives more distortion. What you hear of the kick itself doesn\u2019t change.'],
     ['Listen', 'Everything', 'Low-pass in front of the rumble, from 60 Hz. About 100 Hz picks the kick out of a drum groove.'],
     ['Bypass', 'Off', 'On: the input, untouched.']])
-story += [P('In a computer test on fifteen Kelder grooves with Duck By at Kick and Listen at 100 Hz, it found every kick; with Listen fully open it found them in only one. Not yet run on the Maschine+ itself.', 'note')]
+story += [P('In a computer test on fifteen Kelder grooves with Duck By at Kick and Listen at 100 Hz, it found every kick; with Listen fully open it found them in only one. Verified on the Maschine+ itself.', 'note')]
 
 
 story += [PageBreak(), P('About the maker', 'h1'), P('Jeroen van Zutphen \u00b7 ' + site('', 'www.jeroenvanzutphen.nl'), 'tag')]

@@ -20,7 +20,7 @@ Knijp (Dutch for "squeeze") is [FCompressor](https://github.com/Snipet/FCompress
 
 ## Status
 
-Version 1.0.1. Steinberg's VST3 validator: 47 of 47 tests passed. The plug-in's own host test passes too (`host-test.txt`). Not yet run on the Maschine+ itself. Linux x86-64 only.
+Version 1.0.1. Steinberg's VST3 validator: 47 of 47 tests passed. The plug-in's own host test passes too (`host-test.txt`). Verified on the Maschine+ itself. Linux x86-64 only.
 
 ## Build
 
