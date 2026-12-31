@@ -1,5 +1,6 @@
 SLAGWERK 2.2.1, LOOD 2.1.1, STORING 1.0.1 - evolving drum generators
 VETTIGHEID 1.2.1 - half-time broken-beat groove generator
+KELDER 1.0.0 - drum machine for minimal, dub-flavoured tech house
 VELDWERK 2.0.0 - synthetic stereo field recordings
 HUIVER 1.0.0 - feedback drone synthesizer, a port of Audrey II
 DREUN 1.0.0 - kick drum synthesizer
@@ -10,13 +11,13 @@ KROES 1.2.0 - synthesizer with 825 factory presets
 KNIJP 1.0.0 - effect: compressor and limiter with fourteen types         (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
-The eleven instruments are verified on the Maschine+ itself; Knijp has not been run on it yet.
+Eleven instruments are verified on the Maschine+ itself; Kelder and Knijp have not been run on it yet.
 VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument; Dreun can be that instrument.
 
 INSTALL ON MASCHINE+
-  1. Copy the folders "Slagwerk.vst3", "Lood.vst3", "Storing.vst3", "Vettigheid.vst3", "Veldwerk.vst3",
-     "Huiver.vst3", "Dreun.vst3", "Diep.vst3", "Rondzing.vst3", "Zwaar.vst3",
+  1. Copy the folders "Slagwerk.vst3", "Lood.vst3", "Storing.vst3", "Vettigheid.vst3", "Kelder.vst3",
+     "Veldwerk.vst3", "Huiver.vst3", "Dreun.vst3", "Diep.vst3", "Rondzing.vst3", "Zwaar.vst3",
      "KROES.vst3" and "Knijp.vst3" to the SD card:
      Native Instruments/VST/
      (replace older copies if they are there)
@@ -335,6 +336,20 @@ KROES - the KROES synth as a Linux VST3 instrument, with all 825 factory presets
   Page 4: Pitch bend, Sustain, Pressure (driven by MIDI, not automatable)
   Pages 2 and 3 are relative: in the middle a knob shows "preset" and leaves the preset as made.
   Changing the preset keeps every knob where it is.
+
+KELDER - a drum machine for minimal, dub-flavoured tech house. Eight sounds in the style of the TR-808, each
+  with a Euclidean sequencer (Hits, Steps, Rotate), into a tape echo and a dark chamber. 14 grooves.
+  Page 1: Groove, KickMode (On, Mute, Ghost), Density, Vary, Fill, Swing, Accent, Volume
+  Pages 2-8: Level, Hits, Steps, Rotate, Tune, Decay, Echo send. A column is always the same sound: kick,
+  closed hat, open hat, shaker, rim, clap, conga, tik (also MIDI notes 36 to 43)
+  Page 9: Punch, Dive, Click, KickDrive, Duck, DuckTime, Drift, Dust
+  Page 10: EchoTime, Feedback, EchoTone, EchoLevel, Wobble, Chamber, Size, Width
+  Page 11: Filter, Reso, Crunch, Glue, Choke, Reset, Seed, Clock
+  KickMode = Mute silences the kick; Ghost too, but the rest still ducks as if it played.
+  Sources of the patterns and sounds are listed at the top of source/src/kelder_engine.h.
+  Checks: Steinberg validator 47 of 47 tests; all Euclidean patterns up to 16 steps; 25 minutes of random
+  use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.7 % of one core. Not yet run
+  on the Maschine+ itself. Build: ./build.sh Kelder src/kelder_plugin.cpp
 
 KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an effect for the Maschine+:
   fourteen kinds of compressor and limiter with 76 presets. Own manual: Knijp-manual.pdf. Source, tests

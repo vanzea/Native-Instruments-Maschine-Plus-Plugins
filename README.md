@@ -1,6 +1,6 @@
 # MrJeroen plug-ins for the Native Instruments Maschine+
 
-Eleven VST3 instruments and one effect that run on the Maschine+ itself: generators that keep rewriting their own drum patterns, synthesizers, a kick drum, a drone machine, synthetic field recordings and a compressor. They have no window. Everything is done with the knobs under the displays, eight per page.
+Twelve VST3 instruments and one effect that run on the Maschine+ itself: generators that keep rewriting their own drum patterns, a dub techno drum machine, synthesizers, a kick drum, a drone machine, synthetic field recordings and a compressor. They have no window. Everything is done with the knobs under the displays, eight per page.
 
 By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutphen.nl)
 
@@ -12,6 +12,7 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 | **Lood** | 2.1.1 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
 | **Storing** | 1.0.1 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
 | **Vettigheid** | 1.2.1 | Half-time broken-beat groove generator | No |
+| **Kelder** | 1.0.0 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
 | **Veldwerk** | 2.0.0 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
 | **Huiver** | 1.0.0 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
 | **Dreun** | 1.0.0 | Kick drum synthesizer | Yes, or use its Groove knob |
@@ -31,13 +32,13 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. The eleven instruments have been verified on the Maschine+ itself. Knijp is new and has not been run on it yet. They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself. Kelder and Knijp are new and have not been run on it yet. They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 
 | Path | Contents |
 |---|---|
-| `plugins/` | The twelve plug-ins, ready to copy |
+| `plugins/` | The thirteen plug-ins, ready to copy |
 | `MrJeroen-plugins-manual.pdf` | The manual |
 | `TECHNICAL-NOTES.txt` | How each plug-in works, what was measured, known limits |
 | `source/` | Commented source code, tests, and the browser pages some plug-ins are based on |

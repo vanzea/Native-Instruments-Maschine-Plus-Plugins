@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 SDK=vst3sdk
-NAME="${1:-Slagwerk}"        # ./build.sh Slagwerk src/plugin.cpp | Lood src/lood_plugin.cpp | Storing src/storing_plugin.cpp | Zwaar src/zwaar_plugin.cpp | Dreun src/dreun_plugin.cpp | Huiver src/huiver_plugin.cpp | Diep src/diep_plugin.cpp | Rondzing src/rondzing_plugin.cpp
+NAME="${1:-Slagwerk}"        # ./build.sh Slagwerk src/plugin.cpp | Lood src/lood_plugin.cpp | Storing src/storing_plugin.cpp | Zwaar src/zwaar_plugin.cpp | Dreun src/dreun_plugin.cpp | Huiver src/huiver_plugin.cpp | Diep src/diep_plugin.cpp | Rondzing src/rondzing_plugin.cpp | Kelder src/kelder_plugin.cpp
 MAIN="${2:-src/plugin.cpp}"   # main source of that plug-in
 CXX="${CXX:-python3 -m ziglang c++ -target x86_64-linux-gnu.2.17 -mcpu=x86_64}"
 OUT=out/$NAME.vst3/Contents/x86_64-linux

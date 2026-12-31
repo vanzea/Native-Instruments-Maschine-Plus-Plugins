@@ -60,15 +60,16 @@ def plugin(name, version, kind, tagline):
 story = []
 # ------------------------------------------------------------------ front page
 story += [Spacer(1, 6 * mm), P('MrJeroen plug-ins', 'title'),
-          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp &nbsp;\u00b7&nbsp; VST3 plug-ins for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 31 December 2026', 'sub')]
+          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp &nbsp;\u00b7&nbsp; VST3 plug-ins for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 31 December 2026', 'sub')]
 story += [P('By <b>Jeroen van Zutphen</b> &nbsp;\u00b7&nbsp; <a href="https://www.jeroenvanzutphen.nl" color="#b4541a">www.jeroenvanzutphen.nl</a>'),
-          P('Eleven instruments and one effect, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
-            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Dreun makes kick drums, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last five with notes. Knijp is the effect: a compressor.')]
+          P('Twelve instruments and one effect, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
+            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Kelder plays house and dub techno grooves that you set up yourself. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Dreun makes kick drums, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last five with notes. Knijp is the effect: a compressor.')]
 story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Slagwerk', '2.2.1', 'Evolving drum generator with classic synthesized drum-machine voices', 'No'],
     ['Lood', '2.1.1', 'Evolving generator for low, heavy, distorted grooves built around sub bass', 'No'],
     ['Storing', '1.0.1', 'Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum', 'No'],
     ['Vettigheid', '1.2.1', 'Half-time broken-beat groove generator, a port of the Vettigheid browser page', 'No'],
+    ['Kelder', '1.0.0', 'Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo', 'No'],
     ['Veldwerk', '2.0.0', 'Synthetic stereo field recordings: forest, rain, pond, beach, polder, city', 'No'],
     ['Huiver', '1.0.0', 'Feedback drone synthesizer, a port of the open-source Audrey II', 'No, but it can'],
     ['Dreun', '1.0.0', 'Kick drum synthesizer, a port of the Open Kick Groove browser page', 'Yes *'],
@@ -81,11 +82,11 @@ story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
 
 story += [P('Install on the Maschine+', 'h2')]
 story += bullets([
-    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Zwaar.vst3</b>, <b>KROES.vst3</b> and <b>Knijp.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
+    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Kelder.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Zwaar.vst3</b>, <b>KROES.vst3</b> and <b>Knijp.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
     'On the unit: <b>Settings &gt; ADVANCED</b>, switch <b>Custom VSTs</b> on and press <b>RESCAN</b>.',
     'Load an instrument in the <b>first slot of a sound</b>: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed after a rescan, restart the unit once.',
     'Knijp is an effect: load it in a slot <b>after</b> the instrument, or on a group or the master, with TYPE Effect.',
-    'The four generators need no notes: press <b>Play</b> and they follow Maschine\u2019s tempo and transport. Veldwerk and Huiver run on their own as soon as they are loaded. Dreun, Diep, Rondzing, Zwaar and KROES are played from the pads, keyboard mode or a pattern.',
+    'The four generators and Kelder need no notes: press <b>Play</b> and they follow Maschine\u2019s tempo and transport. Veldwerk and Huiver run on their own as soon as they are loaded. Dreun, Diep, Rondzing, Zwaar and KROES are played from the pads, keyboard mode or a pattern.',
 ])
 story += [CondPageBreak(40 * mm), P('Things that are the same everywhere', 'h2')]
 story += bullets([
@@ -98,7 +99,7 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. The eleven instruments have been verified on the Maschine+ itself; Knijp has not been run on it yet.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself; Kelder and Knijp have not been run on it yet.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -283,6 +284,48 @@ story += [P('At each new phrase a few small operations re-apply one of the page\
             'the answer bar is derived afresh from the call, the tom shadows the sub afresh, or the open hats are redrawn. The fill and the tom\u2019s notes are redrawn now and then.')]
 story += [P('Turning Density, Sync, Interlock, Vary, Fill or Seed rebuilds the groove from the seed at the next bar line, as moving a slider does on the page. That discards the evolution so far. '
             'A project saved with Vettigheid 1.0 or 1.1 opens with default knobs.', 'note')]
+
+# ------------------------------------------------------------------ Kelder
+story += plugin('Kelder', '1.0.0', 'Drum machine', 'minimal, dub-flavoured tech house')
+story += [P('Eight drum sounds in the style of the TR-808, each with its own Euclidean sequencer, going into a tape echo and a dark chamber. It follows Maschine\u2019s tempo and transport. 118 to 126 BPM suits it best.')]
+story += bullets([
+    '<b>Start with Groove.</b> It sets nearly all knobs at once. The KickMode switch, Volume, Seed and Clock stay as they are, so a muted kick stays muted while you try grooves.',
+    '<b>Without the kick:</b> KickMode = <b>Mute</b> silences it. <b>Ghost</b> silences it too, but the other sounds keep ducking as if it were there: for a kick from another sound, or a break that keeps pumping.',
+    '<b>A sequencer has three knobs.</b> Hits: how many notes. Steps: the length of its loop in 16ths. Rotate: moves it later. The hits are spread as evenly as possible. Four hits in 16 steps is four on the floor; rotated by 2 it is the off-beat hat.',
+    '<b>Loops that don\u2019t fit the bar</b>, such as 3 hits in 7 steps, keep shifting against the kick. Reset brings them back to the start every few bars.',
+    '<b>On pages 2 to 8 a column is always the same sound:</b> kick, closed hat, open hat, shaker, rim, clap, conga, tik.',
+    '<b>By hand:</b> notes 36 to 43 play the eight sounds in that order, also the kick when it is muted.',
+])
+story += params('Page 1: groove', [
+    ['Groove', 'Dub house', 'Dub house, Basement, Hypnotic, Rolling, Tresillo, Bossa deep, Samba hats, Seven five, Twelve, Stripped, Loft, Rim in dub, Minimal tik, Broken. All but Broken have four on the floor.'],
+    ['KickMode', 'On', '<b>On</b>, <b>Mute</b> or <b>Ghost</b>, see above.'],
+    ['Density', '50 %', 'Under 50 % the least important notes disappear first; over 50 % soft ghost notes appear. The kick isn\u2019t affected.'],
+    ['Vary', '25 %', 'Small changes per four bars: a shifted rhythm, a note more or less, ghost notes, or a sound that rests. Then it returns. 0 = always the same.'],
+    ['Fill', '35 %', 'Extra notes at the end of every 4 bars, more every 8. Some rims, claps and tiks go fully into the echo. Above 50 % the kick drops out just before the new eight bars.'],
+    ['Swing', '56 %', '50 % is straight, 54 to 58 % is usual for this music, 66 % is a triplet feel.'],
+    ['Accent', '60 %', 'Difference between loud and soft notes. Hats lean on the off-beat, percussion on the 16ths around the beat.'],
+    ['Volume', '-4.0 dB', 'Output level. A limiter keeps peaks under -0.5 dB.']])
+story += params('Pages 2 to 8: the eight sounds', [
+    ['2: Level', '', 'Kick 70, closed hat 70, open hat 60, shaker 55, rim 70 %. Clap, conga and tik start at 0: turn them up to add them.'],
+    ['3: Hits', '', 'Notes per loop, 0 to 16. Kick 4, closed hat 4, open hat 1, shaker 12, rim 2, clap 2, conga 5, tik 3.'],
+    ['4: Steps', '', 'Length of the loop, 1 to 16 sixteenths. All start at 16.'],
+    ['5: Rot', '', 'Starting point, 0 to 15 steps later. Rim and clap 4 puts them on beats 2 and 4; closed hat 2 on the off-beats.'],
+    ['6: Tune', '0 st', 'An octave down or up.'],
+    ['7: Decay', '', 'Length: kick 0.1 to 4 s, hats from 20 ms, tik from 4 ms.'],
+    ['8: Echo', '', 'How much goes into the echo and the chamber. Rim 50 %, tik 40, clap and conga 35, open hat 20, closed hat 10, shaker 5, kick 0.']])
+story += params('Page 9: kick and feel', [
+    ['Punch', '+14 st', 'How far the kick starts above its pitch.'], ['Dive', '7 ms', 'How long that takes.'], ['Click', '18 %', 'The tick at the start.'],
+    ['KickDrive', '12 %', 'Overtones for the kick, without losing its low end.'], ['Duck', '35 %', 'The kick pushes the other sounds and the echo aside.'], ['DuckTime', '160 ms', 'How long they take to come back.'],
+    ['Drift', '30 %', 'Small differences in timing and loudness.'], ['Dust', '10 %', 'Hiss and crackle, only while the music plays.']])
+story += params('Page 10: dub', [
+    ['EchoTime', '3/16', 'In time with the tempo, from 1/16 to 1/2 and 1/8 triplet. Turning it bends the pitch, as with tape.'], ['Feedback', '52 %', 'How long the echo repeats. Around 100 % and above it doesn\u2019t stop by itself.'],
+    ['EchoTone', '2200 Hz', 'How dark the repeats are.'], ['EchoLevel', '50 %', 'Level of the echo.'], ['Wobble', '25 %', 'Unsteady tape speed.'],
+    ['Chamber', '30 %', 'Level of the reverb.'], ['Size', '50 %', 'Its size and length.'], ['Width', '60 %', 'How far the sounds are spread over left and right. The kick and clap stay in the middle.']])
+story += params('Page 11: bus and clock', [
+    ['Filter', 'Off', 'Left: low-pass, right: high-pass. For everything but the kick.'], ['Reso', '15 %', 'Resonance of that filter.'], ['Crunch', '0 %', 'The coarse sound of an early sampler. Not for the kick.'], ['Glue', '30 %', 'Soft saturation of everything together.'],
+    ['Choke', 'On', 'The closed hat cuts off the open one.'], ['Reset', 'Never', 'Loops that don\u2019t fit the bar start again every 1, 2, 4 or 8 bars.'], ['Seed', '1', 'Another choice of variations, fills and ghost notes, 1 to 64.'], ['Clock', 'Host', '<b>Free</b>: plays at Maschine\u2019s tempo, also while it is stopped.']])
+story += [P('The patterns follow published dub techno and tech house grids and G. Toussaint\u2019s article on Euclidean rhythms; the hats use the TR-808\u2019s oscillator and filter frequencies as published by Werner, Abel and Smith. The kick is the one from Diep. '
+            'Not yet run on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Veldwerk
 story += plugin('Veldwerk', '2.0.0', 'Ambience generator', 'synthetic stereo field recordings, no samples')
@@ -793,7 +836,7 @@ def furniture(c, doc):
     c.restoreState()
 
 doc = BaseDocTemplate('MrJeroen-plugins-manual.pdf', pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=17 * mm, bottomMargin=20 * mm,
-                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp for the Maschine+')
+                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Diep, Rondzing, Zwaar, KROES and Knijp for the Maschine+')
 doc.addPageTemplates([PageTemplate(id='p', frames=[Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id='f', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=furniture)])
 doc.build(story)
 print('built')
