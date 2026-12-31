@@ -60,10 +60,10 @@ def plugin(name, version, kind, tagline):
 story = []
 # ------------------------------------------------------------------ front page
 story += [Spacer(1, 6 * mm), P('MrJeroen plug-ins', 'title'),
-          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Gerommel, Diep, Rondzing, Gloed, Zwaar, KROES and Knijp &nbsp;\u00b7&nbsp; VST3 plug-ins for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 31 December 2026', 'sub')]
+          P('Manual for Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Gerommel, Diep, Rondzing, Gloed, Zwaar, KROES, Knijp and GerommelFX &nbsp;\u00b7&nbsp; VST3 plug-ins for the Native Instruments Maschine+ &nbsp;\u00b7&nbsp; 31 December 2026', 'sub')]
 story += [P('By <b>Jeroen van Zutphen</b> &nbsp;\u00b7&nbsp; <a href="https://www.jeroenvanzutphen.nl" color="#b4541a">www.jeroenvanzutphen.nl</a>'),
-          P('Fourteen instruments and one effect, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
-            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Kelder plays house and dub techno grooves that you set up yourself. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Gloed plays dub chords, from its own pattern or from your notes. Dreun makes kick drums, Gerommel a techno kick with its rumble, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last six with notes. Knijp is the effect: a compressor.')]
+          P('Fourteen instruments and two effects, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
+            'Four of them generate their own drum patterns and sounds and keep changing them while they play. Kelder plays house and dub techno grooves that you set up yourself. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Gloed plays dub chords, from its own pattern or from your notes. Dreun makes kick drums, Gerommel a techno kick with its rumble, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last six with notes. Knijp and GerommelFX are the effects: a compressor, and the rumble of Gerommel for any other kick.')]
 story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Slagwerk', '2.2.1', 'Evolving drum generator with classic synthesized drum-machine voices', 'No'],
     ['Lood', '2.1.1', 'Evolving generator for low, heavy, distorted grooves built around sub bass', 'No'],
@@ -80,14 +80,15 @@ story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Zwaar', '1.3.0', 'Monophonic bass synthesizer with one sound: fat, heavy, overdriven', 'Yes'],
     ['KROES', '1.2.0', 'Synthesizer with 825 factory presets in 12 categories, from kicks to pads and beds', 'Yes'],
     ['Knijp', '1.0.0', 'Effect: compressor and limiter with fourteen types, a port of FCompressor', 'Effect'],
+    ['GerommelFX', '1.0.0', 'Effect: makes a techno rumble from a kick that is already there', 'Effect'],
 ], [0.16, 0.10, 0.60, 0.14]), Spacer(1, 4), P('* Or let it play a kick on every beat by itself: Groove in Dreun, Kick Seq in Gerommel.', 'note')]
 
 story += [CondPageBreak(40 * mm), P('Install on the Maschine+', 'h2')]
 story += bullets([
-    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Kelder.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Gerommel.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Gloed.vst3</b>, <b>Zwaar.vst3</b>, <b>KROES.vst3</b> and <b>Knijp.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
+    'Copy the folders <b>Slagwerk.vst3</b>, <b>Lood.vst3</b>, <b>Storing.vst3</b>, <b>Vettigheid.vst3</b>, <b>Kelder.vst3</b>, <b>Veldwerk.vst3</b>, <b>Huiver.vst3</b>, <b>Dreun.vst3</b>, <b>Gerommel.vst3</b>, <b>Diep.vst3</b>, <b>Rondzing.vst3</b>, <b>Gloed.vst3</b>, <b>Zwaar.vst3</b>, <b>KROES.vst3</b>, <b>Knijp.vst3</b> and <b>GerommelFX.vst3</b> to <b>Native Instruments/VST</b> on the SD card. Copy each whole folder, and replace older copies.',
     'On the unit: <b>Settings &gt; ADVANCED</b>, switch <b>Custom VSTs</b> on and press <b>RESCAN</b>.',
     'Load an instrument in the <b>first slot of a sound</b>: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed after a rescan, restart the unit once.',
-    'Knijp is an effect: load it in a slot <b>after</b> the instrument, or on a group or the master, with TYPE Effect.',
+    'Knijp and GerommelFX are effects: load them in a slot <b>after</b> the instrument, or on a group or the master, with TYPE Effect.',
     'The four generators, Kelder and Gloed need no notes: press <b>Play</b> and they follow Maschine\u2019s tempo and transport. Veldwerk and Huiver run on their own as soon as they are loaded. Dreun, Gerommel, Diep, Rondzing, Zwaar and KROES are played from the pads, keyboard mode or a pattern.',
 ])
 story += [CondPageBreak(40 * mm), P('Things that are the same everywhere', 'h2')]
@@ -101,7 +102,7 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun or Gerommel. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself; Kelder, Gerommel, Gloed and Knijp have not been run on it yet.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. Eleven instruments have been verified on the Maschine+ itself; Kelder, Gerommel, GerommelFX, Gloed and Knijp have not been run on it yet.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -890,7 +891,23 @@ story += [P('FCompressor needs instructions that the Maschine+ processor doesn\u
 
 # ------------------------------------------------------------------ about the maker
 # Facts come from www.jeroenvanzutphen.nl (home, about, studio, projects and ai pages, read on 27 December 2026).
-def site(path, text): return '<a href="https://www.jeroenvanzutphen.nl/%s" color="#b4541a">%s</a>' % (path, text)
+def site(path, text): return '<a href="https://www.jeroenvanzutphen.nl/%s" color="#b4541a">%s</a>' % (path, text)# ------------------------------------------------------------------ GerommelFX
+story += plugin('GerommelFX', '1.0.0', 'Effect', 'rumble from a kick that is already there')
+story += [P('The rumble of Gerommel without its kick drum. Load it after an instrument, such as Dreun, a kick sample, or a whole drum groove, and it makes the rumble from the kick it hears.')]
+story += bullets([
+    '<b>On a kick by itself</b> it works straight away. The kick comes out as loud as it went in; very loud peaks are softly limited.',
+    '<b>On a whole drum groove</b> turn <b>Listen</b> to about 100 Hz. The rumble then comes from the kick and not from hats and claps. You still hear the groove unfiltered.',
+    '<b>Kicks that aren\u2019t on every beat:</b> set <b>Duck By</b> to Kick. With a groove, Listen matters even more then.',
+    '<b>Only the rumble:</b> set Kick to 0, for instance to record it as a separate sound.',
+])
+story += [P('Pages 1 to 3 are the same as in Gerommel, with the same presets; see that chapter. Two things differ on page 1: <b>Kick</b> is the level of the sound that comes in, and <b>Volume</b> starts at +1.9 dB. Presets leave Volume, Freeze, Duck By and page 4 alone.')]
+story += params('Page 4: input', [
+    ['Gain', '+0.0 dB', 'How loud the input goes into the rumble. More gives more distortion. What you hear of the kick itself doesn\u2019t change.'],
+    ['Listen', 'Everything', 'Low-pass in front of the rumble, from 60 Hz. About 100 Hz picks the kick out of a drum groove.'],
+    ['Bypass', 'Off', 'On: the input, untouched.']])
+story += [P('In a computer test on fifteen Kelder grooves with Duck By at Kick and Listen at 100 Hz, it found every kick; with Listen fully open it found them in only one. Not yet run on the Maschine+ itself.', 'note')]
+
+
 story += [PageBreak(), P('About the maker', 'h1'), P('Jeroen van Zutphen \u00b7 ' + site('', 'www.jeroenvanzutphen.nl'), 'tag')]
 story += [P('MrJeroen is the name Jeroen van Zutphen uses for these plug-ins. Jeroen is an architect, jazz pianist, composer and studio owner, and calls himself a harmony freak. '
             'He makes music in his own studio, the ' + site('studio/', 'Anomalous Audio Attic') + ', where beats, jazz harmony and noise are all welcome.'),
@@ -921,7 +938,7 @@ def furniture(c, doc):
     c.restoreState()
 
 doc = BaseDocTemplate('MrJeroen-plugins-manual.pdf', pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=17 * mm, bottomMargin=20 * mm,
-                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Gerommel, Diep, Rondzing, Gloed, Zwaar, KROES and Knijp for the Maschine+')
+                      title='MrJeroen plug-ins - manual', author='Jeroen van Zutphen', subject='Slagwerk, Lood, Storing, Vettigheid, Kelder, Veldwerk, Huiver, Dreun, Gerommel, Diep, Rondzing, Gloed, Zwaar, KROES, Knijp and GerommelFX for the Maschine+')
 doc.addPageTemplates([PageTemplate(id='p', frames=[Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id='f', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=furniture)])
 doc.build(story)
 print('built')

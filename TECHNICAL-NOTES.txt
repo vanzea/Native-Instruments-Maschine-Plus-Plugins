@@ -10,23 +10,25 @@ RONDZING 1.0.0 - struck, scraped and bowed wood and springs with feedback
 GLOED 1.0.0 - dub chords with their own pattern, tape echo, plate and wash
 ZWAAR 1.3.0 - overdriven bass synthesizer
 KROES 1.2.0 - synthesizer with 825 factory presets
-KNIJP 1.0.0 - effect: compressor and limiter with fourteen types         (vendor: MrJeroen)
+KNIJP 1.0.0 - effect: compressor and limiter with fourteen types
+GEROMMELFX 1.0.0 - effect: rumble from a kick that is already there      (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
-Eleven instruments are verified on the Maschine+ itself; Kelder, Gerommel, Gloed and Knijp have not
-been run on it yet.
+Eleven instruments are verified on the Maschine+ itself; Kelder, Gerommel, GerommelFX, Gloed and
+Knijp have not been run on it yet.
 VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument, such as Dreun or Gerommel.
 
 INSTALL ON MASCHINE+
   1. Copy the folders "Slagwerk.vst3", "Lood.vst3", "Storing.vst3", "Vettigheid.vst3", "Kelder.vst3",
      "Veldwerk.vst3", "Huiver.vst3", "Dreun.vst3", "Gerommel.vst3", "Diep.vst3", "Rondzing.vst3",
-     "Gloed.vst3", "Zwaar.vst3", "KROES.vst3" and "Knijp.vst3" to the SD card:
+     "Gloed.vst3", "Zwaar.vst3", "KROES.vst3", "Knijp.vst3" and "GerommelFX.vst3"
+     to the SD card:
      Native Instruments/VST/
      (replace older copies if they are there)
   2. Settings > ADVANCED: Custom VSTs on, then RESCAN.
   3. Load in the FIRST slot of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen.
-     Knijp is an effect: load it in a slot AFTER the instrument (TYPE Effect).
+     Knijp and GerommelFX are effects: load them in a slot AFTER the instrument (TYPE Effect).
   4. Press Play. The generators follow Maschine's tempo and transport and need no notes.
      Dreun, Gerommel, Diep, Rondzing, Zwaar and KROES are played with notes. Gloed has its own pattern.
      Huiver drones by itself and can follow notes.
@@ -371,6 +373,15 @@ GEROMMEL - a techno kick and the rumble it leaves between the beats. The engine 
   (tools/gerommel_reference.js); 15 minutes of random use at 22 to 192 kHz without a bad sample. Load on a
   test computer: about 2 % of one core. Not yet run on the Maschine+ itself.
   Build: ./build.sh Gerommel src/gerommel_plugin.cpp    The page: source/web/build_gerommel.sh
+
+GEROMMELFX - the rumble part of the same engine as an effect: stereo in, stereo out, no notes.
+  Pages 1 to 3 as in GEROMMEL (Kick = level of the input). Page 4: Gain, Listen, Bypass.
+  Listen is a low-pass in front of the rumble and the kick detector; use about 100 Hz on a full drum groove.
+  Checks: validator 47 of 47 tests; fed with Gerommel's own kick it differs less than -140 dB from Gerommel;
+  finds 32 of 32 kicks (one more or less allowed) in 15 of 15 Kelder grooves at Listen = 100 Hz, 1 of 15 with
+  Listen open; 12 minutes of random use, broken input included, without a bad sample. Load on a test
+  computer: about 1 % of one core. Not yet run on the Maschine+ itself.
+  Build: ./build.sh GerommelFX src/gerommelfx_plugin.cpp
 
 GLOED - dub chords: one key plays a chord, through drive, filter, tape echo, plate, wash, pump and dirt.
   Page 1: Patch, Pattern, Root, Cutoff, Resonance, Decay, Feedback, Volume
