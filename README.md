@@ -35,7 +35,7 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself, Gloed in version 1.0. They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself. They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 

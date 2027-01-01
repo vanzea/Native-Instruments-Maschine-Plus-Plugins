@@ -110,7 +110,7 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun or Gerommel. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself, Gloed in version 1.0.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -744,7 +744,7 @@ rows = [['4 and 11', '4, (7), 11', 'Browser page'], ['One', '3', 'Browser page']
     ['Bubble', '(3), 5, (7), (11), 13, (15)', 'Reggae organ: chop on 2 and 4, soft upbeats (Berklee)'], ['Between', '4, (8), 10, (14)', 'Own: nothing on the beat, only 16ths next to it'], ['Early turn', '3, 11; every second bar 3, 10', 'Own: one stab a 16th early. Needs 2 bars or more'],
     ['Every 3', '1, 4, 7, 10, 13, 16, and on', 'Own: crosses the bar line. Length 3 or 6 fits best'], ['Every 5', '1, 6, 11, 16, and on', 'Own: the same with 5 steps']]
 story += [CondPageBreak(60 * mm), P('The rhythms', 'h2'), P('Steps are 16ths, 1 to 16; the kicks of a four-on-the-floor beat are on 1, 5, 9 and 13. Soft stabs are in brackets. Own means: made for Gloed, not taken from a source or a record.'), table(['Rhythm', 'Steps', 'Where it comes from'], rows, [0.17, 0.33, 0.50]), Spacer(1, 2 * mm)]
-story += [P('Version 1.0 has been verified on the Maschine+ itself, 1.1 and 1.2 not yet. Older projects sound the same, but automation of Patch, Hits or Rhythm has to be set again.', 'note')]
+story += [P('Verified on the Maschine+ itself. Older projects sound the same, but automation of Patch, Hits or Rhythm has to be set again.', 'note')]
 
 # ------------------------------------------------------------------ Zwaar
 story += plugin('Zwaar - Bass', '1.3.2', 'Bass synthesizer', 'one sound: fat, heavy, overdriven')

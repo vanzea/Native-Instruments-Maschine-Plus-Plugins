@@ -15,7 +15,7 @@ KNIJP - COMPRESSOR 1.0.2 - effect: compressor and limiter with fourteen types
 GEROMMELFX - RUMBLE 1.0.2 - effect: rumble from a kick that is already there      (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
-All sixteen plug-ins are verified on the Maschine+ itself, Gloed in version 1.0.
+All sixteen plug-ins are verified on the Maschine+ itself.
 VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument, such as Dreun or Gerommel.
 
@@ -408,8 +408,8 @@ GLOED - dub chords: one key plays a chord, through drive, filter, tape echo, pla
   Does the job of the plug-ins Radiance and Enforcement by Vartio, which may not be copied (all rights
   reserved). None of their code is used, and the browser page that ports them is not in this package.
   Checks: validator 47 of 47 tests; 5760 generated patterns equal to the page's; 17 minutes of random use at
-  22 to 192 kHz without a bad sample. Load on a test computer: 2 to 6 % of one core. Version 1.0 is
-  verified on the Maschine+ itself, 1.1 and 1.2 not yet. Build: ./build.sh Gloed src/gloed_plugin.cpp
+  22 to 192 kHz without a bad sample. Load on a test computer: 2 to 6 % of one core. Verified on the
+  Maschine+ itself. Build: ./build.sh Gloed src/gloed_plugin.cpp
 
 KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an effect for the Maschine+:
   fourteen kinds of compressor and limiter with 76 presets. See its chapter in the manual. Source, tests
