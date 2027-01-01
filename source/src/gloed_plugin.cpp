@@ -30,11 +30,11 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace gloed;
 
-#define GLOED_VERSION "1.1.1"
+#define GLOED_VERSION "1.2.0"
 static const FUID kGloedUID (0x6A0D93F1, 0xB27C4E58, 0x9148E5AC, 0x37D2F06B);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it.
-static const uint32 kStateVersion = 2;
+static const uint32 kStateVersion = 3;
 
 static double defaultOf (int id) { static const struct T { double v[kNumParams]; T () { patchValues (0, v); for (int i = 0; i < kNumParams; i++) v[i] = toNorm (i, v[i]); } } t; return t.v[id]; }
 
@@ -171,6 +171,7 @@ public:
         if (!s.readInt32u (version) || !s.readInt32u (count)) return kResultFalse;
         if (version < 1 || version > kStateVersion || count != (uint32)kNumParams) return kResultOk;      // another layout: keep defaults
         double v[kNumParams]; for (double& x : v) { if (!s.readDouble (x)) return kResultFalse; x = x >= 0 && x <= 1 ? x : 0; }
+        if (version <= 2) v[pRhythm] = toNorm (pRhythm, std::floor (v[pRhythm] * 9 + .5));      // before 1.2 there were ten rhythms
         if (version == 1) {      // made with 1.0: ten patches, and Hits was 1 to 8 per bar and only for Generated
             v[pPatch] = toNorm (pPatch, std::floor (v[pPatch] * 9 + .5));
             const double perBar = 1 + std::floor (v[pHits] * 7 + .5); const int bars = Pattern::bars ((int)toPlain (pLength, v[pLength]));

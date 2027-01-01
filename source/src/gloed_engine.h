@@ -43,7 +43,7 @@ static const Def kDefs[kNumParams] = {
     {"Patch", 0, 19, 0, "", LIST}, {"Pattern", 0, 1, 1, "Off|On", LIST}, {"Root", 28, 64, 41, "note", INT}, {"Cutoff", 20, 20000, 340, "Hz", LOG},
     {"Resonance", 0, 100, 40, "%", LIN}, {"Decay", .05, 2, .22, "s", LOG}, {"Feedback", 0, 115, 74, "%", LIN}, {"Volume", -40, 6, -4, "dB", LIN},
 
-    {"Rhythm", 0, 9, 1, "Generated|4 and 11|One|Off-beats|One late|Tresillo|Sixteenths|Two four|Answer|Rolling", LIST}, {"Length", 0, 5, 0, "1 bar|2 bars|3 bars|4 bars|6 bars|8 bars", LIST},
+    {"Rhythm", 0, 18, 1, "Generated|4 and 11|One|Off-beats|One late|Tresillo|Sixteenths|Two four|Answer|Rolling|3 and 11|3 11 15|7 and 15|3-3-2|Bubble|Between|Early turn|Every 3|Every 5", LIST}, {"Length", 0, 5, 0, "1 bar|2 bars|3 bars|4 bars|6 bars|8 bars", LIST},
     {"Hits", 0, 32, 0, "", INT}, {"Syncopate", 0, 100, 60, "%", LIN}, {"Variation", 0, 100, 0, "%", LIN}, {"Evolve", 0, 100, 0, "%", LIN}, {"Gate", .1, 8, .7, "steps", LOG}, {"Seed", 1, 99, 1, "", INT},
 
     {"Chord", 0, 9, 3, "Single|Minor|Minor 7|Minor 9|Sus4 add9|Fifth|Minor 11|Major 7|Sus2|Learned", LIST}, {"Inversion", 0, 3, 0, "", INT}, {"Blend", 0, 100, 20, "%", LIN}, {"Detune", 0, 40, 11, "ct", LIN},
@@ -142,15 +142,16 @@ public:
     void write (const double* p) {
         Hit base[16]; int n = 0; const int seed = (int)p[pSeed], rhythm = (int)p[pRhythm]; const double vary = p[pVary] / 100;
         // Hits counts the stabs of the whole pattern. 0 is Auto: a fixed rhythm as written, or three per bar.
-        const int nb = bars ((int)p[pLength]), hits = (int)p[pHits]; int total = hits;
+        const int nb = bars ((int)p[pLength]), hits = (int)p[pHits]; int total = hits; bool every = false;      // every: nothing left out
         if (rhythm == 0) { if (hits == 0) total = 3 * nb; total = std::min (total, 16 * nb); n = motif ((total + nb - 1) / nb, p[pSync] / 100, seed, base); }
-        else { n = fixed (rhythm, base); total = hits == 0 ? n * nb : std::min (hits, n * nb); }
-        // which stabs of the bar go first when there are fewer: the soft ones, and then from the end
-        int rank[16]; for (int i = 0; i < n; i++) { rank[i] = 0; for (int k = 0; k < n; k++) if (k != i && (base[k].vel > base[i].vel || (base[k].vel == base[i].vel && k < i))) rank[i]++; }
+        else { int all = 0; for (int b = 0; b < nb; b++) all += fixed (rhythm, b, base); total = hits == 0 ? all : std::min (hits, all); every = total == all; }
         length = nb * 16; for (double& s : steps) s = 0;
         for (int b = 0; b < nb; b++) {
+            if (rhythm != 0) n = fixed (rhythm, b, base);      // some rhythms are longer than a bar
+            // which stabs of the bar go first when there are fewer: the soft ones, and then from the end
+            int rank[16]; for (int i = 0; i < n; i++) { rank[i] = 0; for (int k = 0; k < n; k++) if (k != i && (base[k].vel > base[i].vel || (base[k].vel == base[i].vel && k < i))) rank[i]++; }
             // share the stabs out evenly; the first bar always gets one
-            const int here = total / nb + (b * (total % nb) % nb < total % nb);
+            const int here = every ? n : total / nb + (b * (total % nb) % nb < total % nb);
             bool taken[16] = {}; for (int i = 0; i < n; i++) if (rank[i] < here) taken[base[i].at] = true;
             // the first bar is the anchor, the last one strays most
             const double chance = b ? std::pow (vary, b == nb - 1 ? .6 : 1.2) : 0;
@@ -200,9 +201,23 @@ private:
         for (int i = 0; i < n; i++) for (int k : order[want[i]]) { const int p = place (k, taken, -1, [&] (int q) { return draw (seed, 11, q); }); if (p < 0) continue; taken[p] = true; out[c++] = {p, i && draw (seed, 13, i) < .35 ? .55 : .9}; break; }
         return c;
     }
-    static int fixed (int r, Hit* out) {      // X = full, o = soft
-        static const char* const t[10] = {"", "...X..o...X.....", "..X.............", "..X...X...X...X.", "X......o........", "X..X..X.........", "..X..oX...X..oX.", "....X.......X...", "...X.........oX.", "..Xo..X..oX...Xo"};
-        int n = 0; for (int i = 0; i < 16; i++) if (t[r][i] != '.') out[n++] = {i, t[r][i] == 'X' ? .9 : .55};
+    // The fixed rhythms. X = full, o = soft. b is the bar, for the rhythms that are longer than one.
+    //   1 to 9    the first set: 1, 2, 4 and 6 are from the browser page, the others from general knowledge
+    //   10 to 18  added in 1.2 after reading up on where chords go in dub techno and its relatives
+    //     10, 11  Step Atlas, "Dub Techno": groove A (3, 11) and variation B, with a third stab on 15
+    //     12      Lessons in Live: the "and" of 2 and of 4
+    //     13      Soda Music: the 3-3-2 figure twice in a bar
+    //     14      Berklee, "Bubblin'": reggae organ, chop on 2 and 4, soft upbeats around it
+    //     15      own, after Attack Magazine: no stabs on the beats, weight on the 16ths next to them
+    //     16      own, after Name on the Beat: the last stab of every second bar comes a 16th early
+    //     17, 18  own, after Lessons in Live: a cycle of 3 or 5 steps that shifts against the bar
+    static int fixed (int r, int b, Hit* out) {
+        static const char* const t[17] = {"", "...X..o...X.....", "..X.............", "..X...X...X...X.", "X......o........", "X..X..X.........", "..X..oX...X..oX.", "....X.......X...", "...X.........oX.", "..Xo..X..oX...Xo",
+            "..X.......X.....", "..X.......X...X.", "......X.......X.", "X..X..X.X..X..X.", "..o.X.o...o.X.o.", "...X...o.X...o..", "..X.......X....."};
+        int n = 0;
+        if (r >= 17) { const int every = r == 17 ? 3 : 5; for (int i = 0; i < 16; i++) if ((b * 16 + i) % every == 0) out[n++] = {i, .9}; return n; }
+        const char* const x = r == 16 && b % 2 == 1 ? "..X......X......" : t[r];
+        for (int i = 0; i < 16; i++) if (x[i] != '.') out[n++] = {i, x[i] == 'X' ? .9 : .55};
         return n;
     }
     int last[7] = {}; Rng rng;

@@ -19,7 +19,7 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 | **Gerommel - Rumble** | 1.0.2 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
 | **Diep - 808 Bass** | 1.0.2 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
 | **Rondzing - Feedback** | 1.0.2 | Struck, scraped and bowed wood and springs with feedback | Yes |
-| **Gloed - Dub Chords** | 1.1.1 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
+| **Gloed - Dub Chords** | 1.2.0 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
 | **Zwaar - Bass** | 1.3.2 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
 | **KROES - Synth** | 1.2.2 | Synthesizer with 825 factory presets in 12 categories | Yes |
 | **Knijp - Compressor** | 1.0.2 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |

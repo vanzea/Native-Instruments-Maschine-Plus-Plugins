@@ -8,7 +8,7 @@ DREUN - KICK 1.0.2 - kick drum synthesizer
 GEROMMEL - RUMBLE 1.0.2 - techno rumble kick
 DIEP - 808 BASS 1.0.2 - bass synthesizer after the TR-808 bass drum
 RONDZING - FEEDBACK 1.0.2 - struck, scraped and bowed wood and springs with feedback
-GLOED - DUB CHORDS 1.1.1 - dub chords with their own pattern, tape echo, plate and wash
+GLOED - DUB CHORDS 1.2.0 - dub chords with their own pattern, tape echo, plate and wash
 ZWAAR - BASS 1.3.2 - overdriven bass synthesizer
 KROES - SYNTH 1.2.2 - synthesizer with 825 factory presets
 KNIJP - COMPRESSOR 1.0.2 - effect: compressor and limiter with fourteen types
@@ -396,11 +396,20 @@ GLOED - dub chords: one key plays a chord, through drive, filter, tape echo, pla
   Iron door, Last train, Undertow, Smoke, Dead calm). Hits counts the stabs of the whole
   pattern, for every rhythm; 0 = Auto. Settings saved with 1.0 are converted and sound the same (tested);
   automation of Patch and Hits is not, as their ranges have changed.
+  1.2: nine rhythms added after the first nine; steps in the manual. Sources for where chords go:
+    Step Atlas, Dub Techno: https://stepatlas.eu/en/techno/dub/  (3 and 11; 3 11 15)
+    Lessons in Live: https://www.lessonsinlive.com/blog/how-to-make-house-chord-stabs/  (7 and 15; idea of Every 3, Every 5)
+    Soda Music: https://sodamusic.tech/blog/tech-house-chords-progressions-stabs-guide  (3-3-2)
+    Berklee, Bubblin': https://www.berklee.edu/news/bubblin  (Bubble)
+    Attack Magazine: https://www.attackmagazine.com/?p=111276  (idea of Between)
+    Name on the Beat: https://nameonthebeat.com/en/blogs/alles-over-beats/techno-chord-progressions  (idea of Early turn)
+  None is transcribed from a record. Settings saved with 1.0 and 1.1 are converted and sound the same (tested);
+  automation of Rhythm is not.
   Does the job of the plug-ins Radiance and Enforcement by Vartio, which may not be copied (all rights
   reserved). None of their code is used, and the browser page that ports them is not in this package.
   Checks: validator 47 of 47 tests; 5760 generated patterns equal to the page's; 17 minutes of random use at
   22 to 192 kHz without a bad sample. Load on a test computer: 2 to 6 % of one core. Version 1.0 is
-  verified on the Maschine+ itself, 1.1 not yet. Build: ./build.sh Gloed src/gloed_plugin.cpp
+  verified on the Maschine+ itself, 1.1 and 1.2 not yet. Build: ./build.sh Gloed src/gloed_plugin.cpp
 
 KNIJP - FCompressor by Sean Funk (https://github.com/Snipet/FCompressor) as an effect for the Maschine+:
   fourteen kinds of compressor and limiter with 76 presets. See its chapter in the manual. Source, tests

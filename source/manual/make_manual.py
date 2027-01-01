@@ -83,7 +83,7 @@ story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Gerommel - Rumble', '1.0.2', 'Techno rumble kick: a kick drum and the rolling low end it leaves behind', 'Yes *'],
     ['Diep - 808 Bass', '1.0.2', 'Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows', 'Yes'],
     ['Rondzing - Feedback', '1.0.2', 'Struck, scraped, bowed wood and springs with feedback, a port of the Rondzing browser page', 'Yes'],
-    ['Gloed - Dub Chords', '1.1.1', 'Dub chords with their own pattern, into tape echo, plate and wash', 'No, but it can'],
+    ['Gloed - Dub Chords', '1.2.0', 'Dub chords with their own pattern, into tape echo, plate and wash', 'No, but it can'],
     ['Zwaar - Bass', '1.3.2', 'Monophonic bass synthesizer with one sound: fat, heavy, overdriven', 'Yes'],
     ['KROES - Synth', '1.2.2', 'Synthesizer with 825 factory presets in 12 categories, from kicks to pads and beds', 'Yes'],
     ['Knijp - Compressor', '1.0.2', 'Effect: compressor and limiter with fourteen types, a port of FCompressor', 'Effect'],
@@ -704,7 +704,7 @@ story += [P('A keyboard\u2019s wheel, pitch bend and pedal are linked to Wheel, 
             'The page describes itself as an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa, not affiliated with it.', 'note')]
 
 # ------------------------------------------------------------------ Gloed
-story += plugin('Gloed - Dub Chords', '1.1.1', 'Dub chord synthesizer', 'stabs, echo and glow')
+story += plugin('Gloed - Dub Chords', '1.2.0', 'Dub chord synthesizer', 'stabs, echo and glow')
 story += [P('One key plays a whole chord, which goes through drive, a moving filter, a tape echo, a plate and a slow wash. By itself it plays a pattern of stabs in Maschine\u2019s tempo. The name is Dutch for glow.')]
 story += bullets([
     '<b>Start with Patch.</b> It sets nearly all knobs. Pattern, Root, Volume, Seed and Clock stay as they are.',
@@ -717,10 +717,11 @@ story += params('Page 1: main', [
     ['Pattern', 'On', 'The built-in pattern, on or off.'], ['Root', 'F1', 'The note the pattern plays, E0 to E3.'], ['Cutoff', '340 Hz', 'The filter: the knob to move while playing.'], ['Resonance', '40 %', 'Peak at the cutoff.'],
     ['Decay', '220 ms', 'Length of the stab.'], ['Feedback', '74 %', 'How long the echo repeats.'], ['Volume', '-4.0 dB', 'Output level. A limiter keeps peaks under -0.5 dB.']])
 story += params('Page 2: pattern', [
-    ['Rhythm', '4 and 11', '<b>Generated</b> makes one from the knobs below. The others are fixed, and Hits can only thin them out: 4 and 11, One, Off-beats, One late, Tresillo, Sixteenths, Two four, Answer, Rolling.'],
+    ['Rhythm', '4 and 11', '<b>Generated</b> makes one from the knobs below. The others are fixed, and Hits can only thin them out: 4 and 11, One, Off-beats, One late, Tresillo, Sixteenths, Two four, Answer, Rolling, 3 and 11, 3 11 15, 7 and 15, 3-3-2, Bubble, Between, Early turn, Every 3, Every 5. See the table at the end.'],
     ['Length', '1 bar', '1, 2, 3, 4, 6 or 8 bars. It also plays in full when Maschine loops one bar.'], ['Hits', 'Auto', 'Stabs in the <b>whole pattern</b>, 1 to 32, for every rhythm: with Length at 8 bars, 1 gives one stab in 8 bars. They are spread over the bars. <b>Auto</b>: the rhythm as it is, or three per bar for Generated.'], ['Syncopate', '60 %', 'For Generated: moves stabs from the beat to the steps between.'],
     ['Variation', '0 %', 'With more than one bar: how much the later bars differ from the first.'], ['Evolve', '0 %', 'Each time the pattern has come round, some stabs move.'],
     ['Gate', '0.7 steps', 'How long the key is held, in 16ths.'], ['Seed', '1', 'Another pattern, 1 to 99.']])
+story += [P('Gloed does the job of the Radiance browser page, but it is a new instrument and doesn\u2019t sound identical. The page\u2019s sound comes from the plug-ins Radiance and Enforcement by Vartio, whose terms don\u2019t allow copying; none of their code is used. The generated patterns are the same as on the page, and the first five patches start from its settings.', 'note')]
 story += params('Page 3: chord and envelope', [
     ['Chord', 'Minor 9', 'Single, Minor, Minor 7, Minor 9, Sus4 add9, Fifth, Minor 11, Major 7, Sus2, Learned.'], ['Inversion', '0', 'Moves the lowest notes up an octave, 0 to 3.'],
     ['Blend', '20 %', 'From sawtooth to square.'], ['Detune', '11 ct', 'Width and beating between the oscillators.'], ['Sub', '30 %', 'A sine an octave below every note.'],
@@ -737,7 +738,13 @@ story += params('Page 6: space and pump', [
 story += params('Page 7: dirt and tools', [
     ['Hiss', '30 %', 'Noise, only while the music plays.'], ['Crackle', '25 %', 'Vinyl ticks, only while the music plays.'], ['Level', '-2.0 dB', 'Makes the patches equally loud. Use Volume for your mix.'], ['Dry', '100 %', 'The chord itself. At 0 only echo and space are left.'],
     ['Width', '100 %', 'Stereo width; 0 is mono.'], ['Learn', 'Off', 'See above.'], ['Clear', '-', 'See above.'], ['Clock', 'Host', '<b>Free</b>: plays at Maschine\u2019s tempo, also while it is stopped.']])
-story += [P('Gloed does the job of the Radiance browser page, but it is a new instrument and doesn\u2019t sound identical. The page\u2019s sound comes from the plug-ins Radiance and Enforcement by Vartio, whose terms don\u2019t allow copying; none of their code is used. The generated patterns are the same as on the page, and the first five patches start from its settings. Version 1.0 has been verified on the Maschine+ itself; 1.1, with ten more patches and the new Hits, not yet. Projects saved with 1.0 sound the same in 1.1, but if a project automates Patch or Hits, set those movements again.', 'note')]
+rows = [['4 and 11', '4, (7), 11', 'Browser page'], ['One', '3', 'Browser page'], ['Off-beats', '3, 7, 11, 15', 'Between the kicks; the reggae skank'], ['One late', '1, (8)', 'Browser page'], ['Tresillo', '1, 4, 7', 'The 3-3-2 figure, once'],
+    ['Sixteenths', '3, (6), 7, 11, (14), 15', 'Browser page'], ['Two four', '5, 13', 'With the clap'], ['Answer', '4, (14), 15', 'Own'], ['Rolling', '3, (4), 7, (10), 11, 15, (16)', 'Own'],
+    ['3 and 11', '3, 11', 'Step Atlas: dub techno, groove A'], ['3 11 15', '3, 11, 15', 'Step Atlas: dub techno, variation B'], ['7 and 15', '7, 15', 'The \u201cand\u201d of 2 and 4 (Lessons in Live)'], ['3-3-2', '1, 4, 7, 9, 12, 15', 'Tech house (Soda Music)'],
+    ['Bubble', '(3), 5, (7), (11), 13, (15)', 'Reggae organ: chop on 2 and 4, soft upbeats (Berklee)'], ['Between', '4, (8), 10, (14)', 'Own: nothing on the beat, only 16ths next to it'], ['Early turn', '3, 11; every second bar 3, 10', 'Own: one stab a 16th early. Needs 2 bars or more'],
+    ['Every 3', '1, 4, 7, 10, 13, 16, and on', 'Own: crosses the bar line. Length 3 or 6 fits best'], ['Every 5', '1, 6, 11, 16, and on', 'Own: the same with 5 steps']]
+story += [CondPageBreak(60 * mm), P('The rhythms', 'h2'), P('Steps are 16ths, 1 to 16; the kicks of a four-on-the-floor beat are on 1, 5, 9 and 13. Soft stabs are in brackets. Own means: made for Gloed, not taken from a source or a record.'), table(['Rhythm', 'Steps', 'Where it comes from'], rows, [0.17, 0.33, 0.50]), Spacer(1, 2 * mm)]
+story += [P('Version 1.0 has been verified on the Maschine+ itself, 1.1 and 1.2 not yet. Older projects sound the same, but automation of Patch, Hits or Rhythm has to be set again.', 'note')]
 
 # ------------------------------------------------------------------ Zwaar
 story += plugin('Zwaar - Bass', '1.3.2', 'Bass synthesizer', 'one sound: fat, heavy, overdriven')

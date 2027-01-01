@@ -47,12 +47,23 @@ int main (int argc, char** argv) {
         auto o = VST3::Hosting::Module::create (argv[2], error); bool ok = o != nullptr; double worst = -999;
         struct Case { double patch, rhythm, length, hits; const char* want; }; static const Case cs[] = {{1, 1, 0, 3, "Auto"}, {5, 0, 0, 5, "5"}, {7, 0, 2, 4, "12"}, {9, 0, 5, 1, "8"}, {3, 9, 3, 8, "Auto"}};
         for (const Case& c : cs) {
-            Inst a (o, h); a.ctx.state &= ~ProcessContext::kPlaying; a.both (pPatch, c.patch / 9); a.run (); a.both (pRhythm, toNorm (pRhythm, c.rhythm)); a.both (pLength, toNorm (pLength, c.length)); a.both (pHits, (c.hits - 1) / 7); a.both (pVary, .4); a.both (pHiss, 0); a.both (pCrackle, 0); a.run ();
+            Inst a (o, h); a.ctx.state &= ~ProcessContext::kPlaying; a.both (pPatch, c.patch / 9); a.run (); a.both (pRhythm, c.rhythm / 9); a.both (pLength, toNorm (pLength, c.length)); a.both (pHits, (c.hits - 1) / 7); a.both (pVary, .4); a.both (pHiss, 0); a.both (pCrackle, 0); a.run ();
             MemoryStream st; a.comp->getState (&st); Inst b (m, h); b.ctx.state &= ~ProcessContext::kPlaying; st.seek (0, IBStream::kIBSeekSet, nullptr); b.comp->setState (&st); b.run (); b.run ();
-            const bool right = b.show (pPatch) == kPatches[(int)c.patch].name && b.show (pHits) == c.want && std::fabs (b.ctrl->getParamNormalized (pCutoff) - a.ctrl->getParamNormalized (pCutoff)) < 1e-9; if (!right) printf ("  patch %s, hits %s, wanted %s\n", b.show (pPatch).c_str (), b.show (pHits).c_str (), c.want); ok &= right;
+            const bool right = b.show (pPatch) == kPatches[(int)c.patch].name && b.show (pHits) == c.want && toPlain (pRhythm, b.ctrl->getParamNormalized (pRhythm)) == c.rhythm && std::fabs (b.ctrl->getParamNormalized (pCutoff) - a.ctrl->getParamNormalized (pCutoff)) < 1e-9; if (!right) printf ("  patch %s, hits %s, wanted %s\n", b.show (pPatch).c_str (), b.show (pHits).c_str (), c.want); ok &= right;
             a.ppq = b.ppq = 0; a.ctx.state |= ProcessContext::kPlaying; b.ctx.state |= ProcessContext::kPlaying; double er = 0, s = 1e-20; for (int k = 0; k < 6000; k++) { a.run (); b.run (); for (int i = 0; i < 128; i++) { const double x = a.data.outputs[0].channelBuffers32[0][i], y = b.data.outputs[0].channelBuffers32[0][i]; er += (x - y) * (x - y); s += x * x; } } worst = std::max (worst, 10 * std::log10 (er / s + 1e-20));
         }
         printf ("  largest difference in sound %.0f dB\n", worst); check (ok && worst < -60, "projects saved with version 1.0 open with the same patch, pattern and sound");
+    }
+    if (argc > 3) { // settings saved by version 1.1 (third argument: that build) must open the same
+        auto o = VST3::Hosting::Module::create (argv[3], error); bool ok = o != nullptr; double worst = -999;
+        struct Case { double patch, rhythm, length, hits; const char* want; }; static const Case cs[] = {{0, 1, 5, 1, "1"}, {12, 0, 0, 5, "5"}, {19, 6, 2, 7, "7"}, {9, 0, 5, 32, "32"}, {3, 9, 3, 0, "Auto"}};
+        for (const Case& c : cs) {
+            Inst a (o, h); a.ctx.state &= ~ProcessContext::kPlaying; a.both (pPatch, c.patch / 19); a.run (); a.both (pRhythm, c.rhythm / 9); a.both (pLength, toNorm (pLength, c.length)); a.both (pHits, c.hits / 32); a.both (pVary, .4); a.both (pHiss, 0); a.both (pCrackle, 0); a.run ();
+            MemoryStream st; a.comp->getState (&st); Inst b (m, h); b.ctx.state &= ~ProcessContext::kPlaying; st.seek (0, IBStream::kIBSeekSet, nullptr); b.comp->setState (&st); b.run (); b.run ();
+            const bool right = b.show (pPatch) == kPatches[(int)c.patch].name && b.show (pHits) == c.want && toPlain (pRhythm, b.ctrl->getParamNormalized (pRhythm)) == c.rhythm && std::fabs (b.ctrl->getParamNormalized (pCutoff) - a.ctrl->getParamNormalized (pCutoff)) < 1e-9; if (!right) printf ("  patch %s, hits %s, wanted %s\n", b.show (pPatch).c_str (), b.show (pHits).c_str (), c.want); ok &= right;
+            a.ppq = b.ppq = 0; a.ctx.state |= ProcessContext::kPlaying; b.ctx.state |= ProcessContext::kPlaying; double er = 0, s = 1e-20; for (int k = 0; k < 6000; k++) { a.run (); b.run (); for (int i = 0; i < 128; i++) { const double x = a.data.outputs[0].channelBuffers32[0][i], y = b.data.outputs[0].channelBuffers32[0][i]; er += (x - y) * (x - y); s += x * x; } } worst = std::max (worst, 10 * std::log10 (er / s + 1e-20));
+        }
+        printf ("  largest difference in sound %.0f dB\n", worst); check (ok && worst < -60, "projects saved with version 1.1 open with the same patch, pattern and sound");
     }
     printf ("%s\n", bad ? "FAILED" : "all passed"); return bad;
 }
