@@ -27,13 +27,14 @@
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 
 // The SDK is built with RELEASE defined (its debug code off); its headers are read by now, and the engine has an
 // envelope stage of that name.
 #undef RELEASE
 #include "kroes_layout.h"
 
-#define KROES_VERSION "1.2.2"
+#define KROES_VERSION "1.3.0"
 
 // the factory library (resources/library.json), built into the plug-in by build.sh
 extern "C" const char kroes_library_json[];
@@ -291,7 +292,7 @@ class Plugin : public SingleComponentEffect, public IMidiMapping {
       case kPitchBend: id = kl::P_BEND; return kResultTrue;
       case kCtrlSustainOnOff: id = kl::P_SUSTAIN; return kResultTrue;
       case kAfterTouch: id = kl::P_PRESSURE; return kResultTrue;
-      default: return kResultFalse;
+      default: return midicc::find(parameters, busIndex, cc, id);   // the other knobs, by their place: see midi_cc.h
     }
   }
 

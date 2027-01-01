@@ -1,5 +1,6 @@
 // Storing - evolving drum generator, VST3 instrument (headless: no editor window).
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstevents.h"
@@ -18,7 +19,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define STORING_VERSION "1.0.3"
+#define STORING_VERSION "1.1.0"
 static const FUID kStoringUID (0x3B90D7A4, 0x62E14C58, 0x8F0A7D23, 0x41C6B9E5);
 
 // Parameter ids. Their order is the order in which the host shows them: Maschine puts eight on a
@@ -38,7 +39,7 @@ static const double kDefaults[kNumParams] = {
 // Written at the start of the saved state. A state saved with another layout is ignored.
 static const uint32 kStateVersion = 1;
 
-class Storing : public SingleComponentEffect
+class Storing : public SingleComponentEffect, public IMidiMapping
 {
 public:
     // The factory at the bottom of the file calls this to make an instance.
@@ -99,6 +100,14 @@ public:
             if (Parameter* p = parameters.getParameter (i)) { p->getInfo ().defaultNormalizedValue = kDefaults[i]; p->setNormalized (kDefaults[i]); }
         return kResultOk;
     }
+
+    // MIDI controllers move the knobs: page 1 is CC 12 to 19, and so on. The whole list is in midi_cc.h.
+    tresult PLUGIN_API getMidiControllerAssignment (int32 bus, int16, CtrlNumber cc, ParamID& id) SMTG_OVERRIDE { return midicc::find (parameters, bus, cc, id); }
+    OBJ_METHODS (Storing, SingleComponentEffect)
+    DEFINE_INTERFACES
+        DEF_INTERFACE (IMidiMapping)
+    END_DEFINE_INTERFACES (SingleComponentEffect)
+    REFCOUNT_METHODS (SingleComponentEffect)
 
     // Only "no input, one stereo output" is supported.
     tresult PLUGIN_API setBusArrangements (SpeakerArrangement*, int32 numIns, SpeakerArrangement* outputs, int32 numOuts) SMTG_OVERRIDE

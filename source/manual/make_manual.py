@@ -10,6 +10,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 # The Knijp chapter: next to this folder in the package, or in the workspace
+import re
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '../knijp/manual'), os.path.join(HERE, '../dist/source/knijp/manual')]
@@ -58,11 +59,26 @@ def table(head, rows, widths, bold_first=True):
     t.setStyle(TableStyle(style))
     return t
 
+# MIDI controllers: the first CC of each of the ten groups, and the two plug-ins whose last two groups are other pages
+CC_FIRST = [12, 20, 40, 48, 56, 70, 78, 86, 102, 110]
+CC_LAST = {'Kelder - Dub Drums': (16, 17), 'Dreun - Kick': (12, 13)}
+CC_NONE = ('Knijp - Compressor', 'GerommelFX - Rumble')
+current = ''                     # the plug-in whose chapter is being written
+def cc_of(title):
+    """' CC 12-19' for a heading that starts with 'Page 1', or nothing if that page has no controllers."""
+    m = re.match(r'Page (\d+)\b', title)
+    if not m or current in CC_NONE or not current: return ''
+    page = int(m.group(1)); pages = list(range(1, 9)) + list(CC_LAST.get(current, (9, 10)))
+    if page not in pages or (current == 'KROES - Synth' and page > 3): return ''
+    a = CC_FIRST[pages.index(page)]
+    return ' <font size="8.5" color="#8a8378">&nbsp;CC %d\u2013%d</font>' % (a, a + 7)
+
 def params(title, rows):
     """A parameter page: Knob | Default | What it does."""
-    return [CondPageBreak(38 * mm), P(title, 'h2'), table(['Knob', 'Default', 'What it does'], rows, [0.15, 0.13, 0.72])]
+    return [CondPageBreak(38 * mm), P(title + cc_of(title), 'h2'), table(['Knob', 'Default', 'What it does'], rows, [0.15, 0.13, 0.72])]
 
 def plugin(name, version, kind, tagline):
+    global current; current = name
     return [PageBreak(), P(name, 'h1'), P('%s &nbsp;\u00b7&nbsp; version %s &nbsp;\u00b7&nbsp; %s' % (kind, version, tagline), 'tag')]
 
 story = []
@@ -73,20 +89,20 @@ story += [P('By <b>Jeroen van Zutphen</b> &nbsp;\u00b7&nbsp; <a href="https://ww
           P('Fourteen instruments and two effects, without a window of their own: everything is done with the knobs under the Maschine+ displays, eight per page. '
             'Four of them generate their own drum patterns and sounds and keep changing them while they play. Kelder plays house and dub techno grooves that you set up yourself. Veldwerk generates ambience that sounds like a field recording. Huiver makes drones from feedback. Gloed plays dub chords, from its own pattern or from your notes. Dreun makes kick drums, Gerommel a techno kick with its rumble, and Diep, Rondzing, Zwaar and KROES are synthesizers; you play these last six with notes. The effects are Knijp, a compressor, and GerommelFX, a rumble for any kick.')]
 story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
-    ['Slagwerk - Drums', '2.2.3', 'Evolving drum generator with classic synthesized drum-machine voices', 'No'],
-    ['Lood - Sub Drums', '2.1.3', 'Evolving generator for low, heavy, distorted grooves built around sub bass', 'No'],
-    ['Storing - Glitch', '1.0.3', 'Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum', 'No'],
-    ['Vettigheid - Breakbeat', '1.2.3', 'Half-time broken-beat groove generator, a port of the Vettigheid browser page', 'No'],
-    ['Kelder - Dub Drums', '1.2.0', 'Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo', 'No'],
-    ['Veldwerk - Ambience', '2.0.2', 'Synthetic stereo field recordings: forest, rain, pond, beach, polder, city', 'No'],
-    ['Huiver - Drone', '1.0.2', 'Feedback drone synthesizer, a port of the open-source Audrey II', 'No, but it can'],
-    ['Dreun - Kick', '1.0.2', 'Kick drum synthesizer, a port of the Open Kick Groove browser page', 'Yes *'],
-    ['Gerommel - Rumble', '1.0.2', 'Techno rumble kick: a kick drum and the rolling low end it leaves behind', 'Yes *'],
-    ['Diep - 808 Bass', '1.0.2', 'Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows', 'Yes'],
-    ['Rondzing - Feedback', '1.0.2', 'Struck, scraped, bowed wood and springs with feedback, a port of the Rondzing browser page', 'Yes'],
-    ['Gloed - Dub Chords', '1.2.0', 'Dub chords with their own pattern, into tape echo, plate and wash', 'No, but it can'],
-    ['Zwaar - Bass', '1.3.2', 'Monophonic bass synthesizer with one sound: fat, heavy, overdriven', 'Yes'],
-    ['KROES - Synth', '1.2.2', 'Synthesizer with 825 factory presets in 12 categories, from kicks to pads and beds', 'Yes'],
+    ['Slagwerk - Drums', '2.3.0', 'Evolving drum generator with classic synthesized drum-machine voices', 'No'],
+    ['Lood - Sub Drums', '2.2.0', 'Evolving generator for low, heavy, distorted grooves built around sub bass', 'No'],
+    ['Storing - Glitch', '1.1.0', 'Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum', 'No'],
+    ['Vettigheid - Breakbeat', '1.3.0', 'Half-time broken-beat groove generator, a port of the Vettigheid browser page', 'No'],
+    ['Kelder - Dub Drums', '1.3.0', 'Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo', 'No'],
+    ['Veldwerk - Ambience', '2.1.0', 'Synthetic stereo field recordings: forest, rain, pond, beach, polder, city', 'No'],
+    ['Huiver - Drone', '1.1.0', 'Feedback drone synthesizer, a port of the open-source Audrey II', 'No, but it can'],
+    ['Dreun - Kick', '1.1.0', 'Kick drum synthesizer, a port of the Open Kick Groove browser page', 'Yes *'],
+    ['Gerommel - Rumble', '1.1.0', 'Techno rumble kick: a kick drum and the rolling low end it leaves behind', 'Yes *'],
+    ['Diep - 808 Bass', '1.1.0', 'Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows', 'Yes'],
+    ['Rondzing - Feedback', '1.1.0', 'Struck, scraped, bowed wood and springs with feedback, a port of the Rondzing browser page', 'Yes'],
+    ['Gloed - Dub Chords', '1.3.0', 'Dub chords with their own pattern, into tape echo, plate and wash', 'No, but it can'],
+    ['Zwaar - Bass', '1.4.0', 'Monophonic bass synthesizer with one sound: fat, heavy, overdriven', 'Yes'],
+    ['KROES - Synth', '1.3.0', 'Synthesizer with 825 factory presets in 12 categories, from kicks to pads and beds', 'Yes'],
     ['Knijp - Compressor', '1.0.2', 'Effect: compressor and limiter with fourteen types, a port of FCompressor', 'Effect'],
     ['GerommelFX - Rumble', '1.0.2', 'Effect: makes a techno rumble from a kick that is already there', 'Effect'],
 ], [0.16, 0.10, 0.60, 0.14]), Spacer(1, 4), P('* Or let it play a kick on every beat by itself: Groove in Dreun, Kick Seq in Gerommel.', 'note')]
@@ -111,7 +127,20 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun or Gerommel. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself, Kelder in version 1.1.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself, before the MIDI controllers were added (Kelder in version 1.1). Of the controllers, only the wheel has been tried there, with Rondzing.', 'note')]
+
+# ------------------------------------------------------------------ MIDI controllers
+story += [CondPageBreak(110 * mm), P('Knobs by MIDI', 'h2')]
+story += [P('The knobs of the fourteen instruments can be moved by MIDI controllers (CC), on any channel that reaches the sound. The place of a knob decides its number, so the list is the same for every instrument. The headings in this manual give the numbers per page.')]
+story += [table(['Page'] + ['Knob %d' % k for k in range(1, 9)], [[str(i + 1) if i < 8 else '%d *' % (i + 1)] + [str(a + k) for k in range(8)] for i, a in enumerate(CC_FIRST)], [.12] + [.11] * 8), Spacer(1, 4)]
+story += [P('* Kelder and Dreun have more pages. There CC 102 to 109 is page 16 of Kelder (echo) and page 12 of Dreun (EQ), and 110 to 117 is page 17 of Kelder (filter and bus) and page 13 of Dreun (filter and drive). Their other pages from 9 on have no CC.', 'note')]
+story += bullets([
+    '<b>A controller runs over the whole range of its knob.</b> 0 is fully left, 127 fully right. Knobs with a list, such as Groove or Preset, step through it.',
+    '<b>Values jump.</b> A knob takes over the position of the controller as soon as that moves.',
+    '<b>Keyboard controls.</b> In Rondzing and KROES the modulation wheel (CC 1), the sustain pedal (CC 64) and pitch bend work too, and in KROES also aftertouch.',
+    '<b>Without CC:</b> unused knobs, page 4 of KROES, and the effects Knijp and GerommelFX.',
+    '<b>Check your controller.</b> If it already sends some of these numbers to a sound with one of these plug-ins, it now moves knobs there.',
+])
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -138,7 +167,7 @@ story += bullets([
 ])
 
 # ------------------------------------------------------------------ Slagwerk
-story += plugin('Slagwerk - Drums', '2.2.3', 'Drum generator', 'classic synthesized drum-machine voices')
+story += plugin('Slagwerk - Drums', '2.3.0', 'Drum generator', 'classic synthesized drum-machine voices')
 story += [P('Six voices in the tradition of the analogue drum machines, each built from oscillators, noise, filters and envelopes. There is no snare and no pitched percussion: the clap carries the backbeat, and fills are clicks building into a clap roll.')]
 story += [table(['Voice', 'Sound', 'MIDI note'], [
     ['Kick', 'Pitch-swept sine with a short click. Level 0 by default.', '36'],
@@ -172,7 +201,7 @@ story += params('Page 3: levels', [
 story += [P('A project saved with Slagwerk before 2.2.0 opens with default knobs, because voices were removed.', 'note')]
 
 # ------------------------------------------------------------------ Lood
-story += plugin('Lood - Sub Drums', '2.1.3', 'Groove generator', 'low, heavy, distorted, built around sub bass')
+story += plugin('Lood - Sub Drums', '2.2.0', 'Groove generator', 'low, heavy, distorted, built around sub bass')
 story += [P('Eight voices for slow, heavy music; it works best between about 65 and 95 BPM. It has no kick. The Sine tone is kept completely clean; everything else goes through the distortion. '
             'While the Sine tone sounds it pushes Sub and Growl down, so the basses do not fight.')]
 story += [table(['Voice', 'Sound', 'MIDI note'], [
@@ -214,7 +243,7 @@ story += params('Page 4: output', [
 ])
 
 # ------------------------------------------------------------------ Storing
-story += plugin('Storing - Glitch', '1.0.3', 'Glitch generator', 'ticks, crackle, CD skips, cable hum')
+story += plugin('Storing - Glitch', '1.1.0', 'Glitch generator', 'ticks, crackle, CD skips, cable hum')
 story += [P('Eight glitch voices with hard edges instead of smooth envelopes. No kick, no snare, nothing tuned. Every hit picks one of four variants of its sound; Chaos swaps variants more often. '
             'Two voices are not strictly unpitched: Plug has a 50 Hz hum, and Skip buzzes at its repeat rate, as a real CD skip does.')]
 story += [table(['Voice', 'Sound', 'MIDI note'], [
@@ -249,7 +278,7 @@ story += params('Page 3: levels', [
 ])
 
 # ------------------------------------------------------------------ Vettigheid
-story += plugin('Vettigheid - Breakbeat', '1.2.3', 'Groove generator', 'half-time broken beat, ported from the Vettigheid browser page')
+story += plugin('Vettigheid - Breakbeat', '1.3.0', 'Groove generator', 'half-time broken beat, ported from the Vettigheid browser page')
 story += [P('A port of the browser page "Vettigheid generator". It builds a 4-bar loop (call, answer, call, answer with fill) from seven rules that were derived from an analysed loop at 122 BPM. '
             'The pattern code is the page\u2019s, ported line by line: a seed gives the same groove here as on the page. The seven drums are rebuilt from the page\u2019s synthesis settings. '
             'Output is mono, as on the page. It does not use the shared macros.')]
@@ -298,7 +327,7 @@ story += [P('Turning Density, Sync, Interlock, Vary, Fill or Seed rebuilds the g
             'A project saved with Vettigheid 1.0 or 1.1 opens with default knobs.', 'note')]
 
 # ------------------------------------------------------------------ Kelder
-story += plugin('Kelder - Dub Drums', '1.2.0', 'Drum machine', 'minimal, dub-flavoured tech house')
+story += plugin('Kelder - Dub Drums', '1.3.0', 'Drum machine', 'minimal, dub-flavoured tech house')
 story += [P('Eight drum sounds in the style of the TR-808, each with its own Euclidean sequencer, going into a tape echo and a dark chamber. It follows Maschine\u2019s tempo and transport. 118 to 126 BPM suits it best.')]
 story += bullets([
     '<b>Start with Groove.</b> It sets nearly all knobs at once. The KickMode switch, Volume, Seed and Clock stay as they are, so a muted kick stays muted while you try grooves.',
@@ -329,7 +358,7 @@ story += params('Page 3: kick, dirt and rumble', [
     ['KickDrive', '12 %', 'Overtones, without losing the low end.'], ['DriveType', 'Warm', 'Warm, Hard, Fold, Octave or Crush.'], ['DriveTone', '1800 Hz', 'Cuts the overtones above this.'],
     ['Squash', '70 %', 'How much KickDrive also makes the kick fuller and longer.'], ['Bias', '+25', 'Lopsided distortion: other overtones.'],
     ['Rumble', '0 %', 'The low, rolling echo of the kick between the beats, as in dub techno. It makes room for each new kick.'], ['RumbTime', '700 ms', 'How long it rolls on.'], ['RumbTone', '110 Hz', 'How dark it is.']])
-story += params('Pages 4 to 14: the eight sounds', [
+story += params('Pages 4 to 14: the eight sounds <font size="8.5" color="#8a8378">&nbsp;pages 4 to 8: CC 48\u201393</font>', [
     ['4: Level', '', 'Kick 70, closed hat 70, open hat 60, shaker 55, rim 70 %. Clap, conga and tik start at 0: turn them up to add them.'],
     ['5: Hits', '', 'Notes per loop, 0 to 16. Kick 4, closed hat 4, open hat 1, shaker 12, rim 2, clap 2, conga 5, tik 3.'],
     ['6: Steps', '', 'Length of the loop, 1 to 16 sixteenths. All start at 16.'],
@@ -398,10 +427,10 @@ story += [table(['', 'Rim', 'Clap', 'Conga', 'Tik'], [
 story += [Spacer(1, 6)]
 story += [P('The patterns follow published dub techno and tech house grids and G. Toussaint\u2019s article on Euclidean rhythms; the hats use the TR-808\u2019s oscillator and filter frequencies as published by Werner, Abel and Smith. The kick is the one from Diep. '
             'The fixed patterns of kick, closed and open hat, four of the clap, and the places where phrases change come from the WaivOps drum loop collections by Patchbanks (CC BY 4.0), as measured for Jeroen\u2019s Endless Set; changed: a small selection, rounded. The others were made for Kelder. '
-            'Version 1.1 has been verified on the Maschine+ itself; 1.2 not yet.', 'note')]
+            'Version 1.1 has been verified on the Maschine+ itself; the later ones not yet.', 'note')]
 
 # ------------------------------------------------------------------ Veldwerk
-story += plugin('Veldwerk - Ambience', '2.0.2', 'Ambience generator', 'synthetic stereo field recordings, no samples')
+story += plugin('Veldwerk - Ambience', '2.1.0', 'Ambience generator', 'synthetic stereo field recordings, no samples')
 story += [P('Veldwerk makes stereo ambience that sounds like a field recording. Nothing is sampled: every source is computed. A scene is a set of sources placed around a virtual pair of microphones, '
             'driven by slow random weather and behaviour. It needs no notes and no transport: it runs as soon as it is loaded. It started from two browser pages, '
             '"Synthetic field recorder" and "Fieldwork".')]
@@ -492,7 +521,7 @@ story += [P('The model is a stand-in for ears, not a replacement. A high score m
             'It has been verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Huiver
-story += plugin('Huiver - Drone', '1.0.2', 'Drone synthesizer', 'a port of Audrey II, the open-source "droning horroscape generator"')
+story += plugin('Huiver - Drone', '1.1.0', 'Drone synthesizer', 'a port of Audrey II, the open-source "droning horroscape generator"')
 story += [P('Huiver is a string that is never plucked. It gets noise far too soft to hear, and its sound goes through an overdrive, two filters and a reverb and then back into the string. When Feedback is high enough, '
             'this loop starts to sing by itself. Which tone it finds depends on every knob in the loop, so turning one makes the drone slide, jump or break up. The sound engine is that of the '
             '<a href="https://github.com/Synthux-Academy/Audrey-II" color="#b4541a">Audrey II</a> hardware by Synthux Academy (concept and firmware by Nick Donaldson).')]
@@ -537,7 +566,7 @@ story += [CondPageBreak(60 * mm), P('Starting points', 'h2'), P('Found by trying
 story += [P('Audrey II is published under the MIT licence; the reverb falls under the LGPL 2.1. Credits and texts are in the folder "licences". Huiver is not made or endorsed by Synthux Academy.', 'note')]
 
 # ------------------------------------------------------------------ Dreun
-story += plugin('Dreun - Kick', '1.0.2', 'Kick drum synthesizer', 'ported from the Open Kick Groove browser page')
+story += plugin('Dreun - Kick', '1.1.0', 'Kick drum synthesizer', 'ported from the Open Kick Groove browser page')
 story += [P('Dreun makes one kick drum at a time, from two sine oscillators, two noise sources and a drum shell, followed by EQ and drive. It is a port of the browser page "Open Kick Groove": '
             'the same settings give the same kick, so you can design a kick on the page and copy the numbers. Knobs have the page\u2019s ranges and units.')]
 story += bullets([
@@ -625,7 +654,7 @@ story += params('Page 13: filter and drive', [
 ])
 
 # ------------------------------------------------------------------ Gerommel
-story += plugin('Gerommel - Rumble', '1.0.2', 'Rumble kick', 'techno kick with a rolling low end')
+story += plugin('Gerommel - Rumble', '1.1.0', 'Rumble kick', 'techno kick with a rolling low end')
 story += [P('A kick drum plus the rumble that rolls on between the beats. The kick is repeated on fixed parts of the beat, blurred, driven, filtered, and pushed aside whenever the kick returns. It sounds exactly like the Gerommel browser page: the plug-in uses the same engine.')]
 story += bullets([
     '<b>Play it with notes</b>, on the beat, or set <b>Kick Seq</b> to 4 on floor. Every note is a kick; how long you hold it makes no difference.',
@@ -652,7 +681,7 @@ story += params('Page 4: the kick', [
 story += [P('The idea comes from xRumbleVersio by Nicolas Boureau, a firmware for the Noise Engineering Versio. The engine is newly written and contains none of its code. Verified on the Maschine+ itself.', 'note')]
 
 # ------------------------------------------------------------------ Diep
-story += plugin('Diep - 808 Bass', '1.0.2', 'Bass synthesizer', 'the 808 kick as a playable bass')
+story += plugin('Diep - 808 Bass', '1.1.0', 'Bass synthesizer', 'the 808 kick as a playable bass')
 story += [P('The kick of the TR-808 is one resonator that is hit by a very short pulse and then rings as a nearly pure sine. Diep is a playable version of that idea. Let it ring as long as a key is held and it is a sine bass; '
             'add Punch and Click and it is a kick; anything in between is possible. It plays one note at a time.')]
 story += bullets([
@@ -695,7 +724,7 @@ story += params('Page 3: the dirt', [
 story += params('Page 4', [['Tune', '0 st', 'Transpose, two octaves up or down.']])
 
 # ------------------------------------------------------------------ Rondzing
-story += plugin('Rondzing - Feedback', '1.0.2', 'Physical-modelling synthesizer', 'ported from the Rondzing feedback synth browser page')
+story += plugin('Rondzing - Feedback', '1.1.0', 'Physical-modelling synthesizer', 'ported from the Rondzing feedback synth browser page')
 story += [P('Rondzing hits, scrapes, bows or blasts a wooden bar or a steel spring. The sound then goes through a spring tank that feeds back into itself, a contact microphone with saturation, and a reverb chamber. '
             'It makes drums, basses, creaks and drones. The same settings sound the same as on the page, so you can design a sound there and copy the values.')]
 story += bullets([
@@ -742,11 +771,11 @@ story += params('Page 4: playing', [
     ['Sustain', 'Off', 'On: notes are held as with a pedal.'],
     ['Linger', 'On', 'Off: a scrape stops after its note instead of going on.'],
 ])
-story += [P('A keyboard\u2019s wheel, pitch bend and pedal are linked to Wheel, Bend and Sustain, if the Maschine+ passes them on; that has not been tried. '
+story += [P('A keyboard\u2019s wheel, pitch bend and pedal are linked to Wheel, Bend and Sustain, and the wheel works on the Maschine+. '
             'The page describes itself as an independent rebuild of the sound engine of ACOPLE Lite by Lihuel Sosa, not affiliated with it.', 'note')]
 
 # ------------------------------------------------------------------ Gloed
-story += plugin('Gloed - Dub Chords', '1.2.0', 'Dub chord synthesizer', 'stabs, echo and glow')
+story += plugin('Gloed - Dub Chords', '1.3.0', 'Dub chord synthesizer', 'stabs, echo and glow')
 story += [P('One key plays a whole chord, which goes through drive, a moving filter, a tape echo, a plate and a slow wash. By itself it plays a pattern of stabs in Maschine\u2019s tempo. The name is Dutch for glow.')]
 story += bullets([
     '<b>Start with Patch.</b> It sets nearly all knobs. Pattern, Root, Volume, Seed and Clock stay as they are.',
@@ -789,7 +818,7 @@ story += [CondPageBreak(60 * mm), P('The rhythms', 'h2'), P('Steps are 16ths, 1 
 story += [P('Verified on the Maschine+ itself. Older projects sound the same, but automation of Patch, Hits or Rhythm has to be set again.', 'note')]
 
 # ------------------------------------------------------------------ Zwaar
-story += plugin('Zwaar - Bass', '1.3.2', 'Bass synthesizer', 'one sound: fat, heavy, overdriven')
+story += plugin('Zwaar - Bass', '1.4.0', 'Bass synthesizer', 'one sound: fat, heavy, overdriven')
 story += [P('Zwaar is not a generator: play it with notes, like any other instrument. It is monophonic. The last key pressed sounds, overlapping notes glide into each other, and letting go of a key returns to the one still held. '
             'It plays best in the lowest two octaves. Velocity matters: play hard for more grit, soft for a rounder note.')]
 story += [P('How the sound is made', 'h2')]
@@ -833,7 +862,7 @@ story += bullets([
 ])
 
 # ------------------------------------------------------------------ KROES
-story += plugin('KROES - Synth', '1.2.2', 'Synthesizer', '825 factory presets, played with notes')
+story += plugin('KROES - Synth', '1.3.0', 'Synthesizer', '825 factory presets, played with notes')
 story += [P('The KROES synth as a VST3 instrument, with all 825 factory presets built in. Play it with notes on any MIDI channel, with velocity; mod wheel, pitch bend, sustain and aftertouch work too. '
             'It was built and tested separately from the other plug-ins in this set; its own README, test results and source are included in the package.')]
 story += params('Page 1: sound', [

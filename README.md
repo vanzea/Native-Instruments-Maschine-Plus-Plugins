@@ -8,20 +8,20 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 | Plug-in | Version | What it is | Needs notes? |
 |---|---|---|---|
-| **Slagwerk - Drums** | 2.2.3 | Evolving drum generator with classic synthesized drum-machine voices | No |
-| **Lood - Sub Drums** | 2.1.3 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
-| **Storing - Glitch** | 1.0.3 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
-| **Vettigheid - Breakbeat** | 1.2.3 | Half-time broken-beat groove generator | No |
-| **Kelder - Dub Drums** | 1.2.0 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
-| **Veldwerk - Ambience** | 2.0.2 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
-| **Huiver - Drone** | 1.0.2 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
-| **Dreun - Kick** | 1.0.2 | Kick drum synthesizer | Yes, or use its Groove knob |
-| **Gerommel - Rumble** | 1.0.2 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
-| **Diep - 808 Bass** | 1.0.2 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
-| **Rondzing - Feedback** | 1.0.2 | Struck, scraped and bowed wood and springs with feedback | Yes |
-| **Gloed - Dub Chords** | 1.2.0 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
-| **Zwaar - Bass** | 1.3.2 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
-| **KROES - Synth** | 1.2.2 | Synthesizer with 825 factory presets in 12 categories | Yes |
+| **Slagwerk - Drums** | 2.3.0 | Evolving drum generator with classic synthesized drum-machine voices | No |
+| **Lood - Sub Drums** | 2.2.0 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
+| **Storing - Glitch** | 1.1.0 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
+| **Vettigheid - Breakbeat** | 1.3.0 | Half-time broken-beat groove generator | No |
+| **Kelder - Dub Drums** | 1.3.0 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
+| **Veldwerk - Ambience** | 2.1.0 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
+| **Huiver - Drone** | 1.1.0 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
+| **Dreun - Kick** | 1.1.0 | Kick drum synthesizer | Yes, or use its Groove knob |
+| **Gerommel - Rumble** | 1.1.0 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
+| **Diep - 808 Bass** | 1.1.0 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
+| **Rondzing - Feedback** | 1.1.0 | Struck, scraped and bowed wood and springs with feedback | Yes |
+| **Gloed - Dub Chords** | 1.3.0 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
+| **Zwaar - Bass** | 1.4.0 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
+| **KROES - Synth** | 1.3.0 | Synthesizer with 825 factory presets in 12 categories | Yes |
 | **Knijp - Compressor** | 1.0.2 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |
 | **GerommelFX - Rumble** | 1.0.2 | Effect: makes a techno rumble from a kick that is already there | Effect |
 
@@ -33,9 +33,19 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 4. Load an instrument in the **first slot** of a sound: TYPE Instrument, FORMAT VST3, VENDOR MrJeroen. If the vendor is not listed, restart the unit once.
 5. Knijp and GerommelFX are effects: load them in a slot after the instrument, or on a group or the master.
 
+## Knobs by MIDI
+
+The knobs of the fourteen instruments can be moved by MIDI controllers, on any channel. The place of a knob decides its number, the same for every instrument:
+
+| Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CC | 12-19 | 20-27 | 40-47 | 48-55 | 56-63 | 70-77 | 78-85 | 86-93 | 102-109 | 110-117 |
+
+In Kelder the last two groups are pages 16 and 17, in Dreun pages 12 and 13. Rondzing and KROES also follow the modulation wheel, sustain pedal and pitch bend. The effects have no controllers.
+
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself (Kelder in version 1.1; 1.2 not yet). They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself before the MIDI controllers were added (Kelder in version 1.1). Of the controllers, only the wheel has been tried there, with Rondzing. They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 

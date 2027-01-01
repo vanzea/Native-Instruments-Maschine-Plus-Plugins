@@ -1,5 +1,6 @@
 // Vettigheid - half-time broken-beat groove generator, VST3 instrument (headless: no editor window).
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstevents.h"
@@ -19,7 +20,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define VETTIGHEID_VERSION "1.2.3"
+#define VETTIGHEID_VERSION "1.3.0"
 static const FUID kVettigheidUID (0xA6E41F37, 0x2C9B48D0, 0x95D3E17A, 0x6B08F2C4);
 
 // Parameter ids. Their order is the order in which the host shows them: Maschine puts eight on a
@@ -48,7 +49,7 @@ static const int kRootNotes = 25;        // C1..C3
 static const int kLevelVoice[vettig::NV] = {vettig::SUB, vettig::TOM, vettig::CLAP, vettig::TICK, vettig::RIM, vettig::HAT, vettig::GHOST};
 static const int kReturnBars[5] = {0, 8, 16, 32, 64};
 
-class Vettigheid : public SingleComponentEffect
+class Vettigheid : public SingleComponentEffect, public IMidiMapping
 {
 public:
     // The factory at the bottom of the file calls this to make an instance.
@@ -133,6 +134,14 @@ public:
             if (Parameter* p = parameters.getParameter (i)) { p->getInfo ().defaultNormalizedValue = kDefaults[i]; p->setNormalized (kDefaults[i]); }
         return kResultOk;
     }
+
+    // MIDI controllers move the knobs: page 1 is CC 12 to 19, and so on. The whole list is in midi_cc.h.
+    tresult PLUGIN_API getMidiControllerAssignment (int32 bus, int16, CtrlNumber cc, ParamID& id) SMTG_OVERRIDE { return midicc::find (parameters, bus, cc, id); }
+    OBJ_METHODS (Vettigheid, SingleComponentEffect)
+    DEFINE_INTERFACES
+        DEF_INTERFACE (IMidiMapping)
+    END_DEFINE_INTERFACES (SingleComponentEffect)
+    REFCOUNT_METHODS (SingleComponentEffect)
 
     // Only "no input, one stereo output" is supported.
     tresult PLUGIN_API setBusArrangements (SpeakerArrangement*, int32 numIns, SpeakerArrangement* outputs, int32 numOuts) SMTG_OVERRIDE

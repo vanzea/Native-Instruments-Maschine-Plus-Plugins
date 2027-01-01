@@ -1,21 +1,21 @@
-SLAGWERK - DRUMS 2.2.3, LOOD - SUB DRUMS 2.1.3, STORING - GLITCH 1.0.3 -
+SLAGWERK - DRUMS 2.3.0, LOOD - SUB DRUMS 2.2.0, STORING - GLITCH 1.1.0 -
     evolving drum generators
-VETTIGHEID - BREAKBEAT 1.2.3 - half-time broken-beat groove generator
-KELDER - DUB DRUMS 1.2.0 - drum machine for minimal, dub-flavoured tech house
-VELDWERK - AMBIENCE 2.0.2 - synthetic stereo field recordings
-HUIVER - DRONE 1.0.2 - feedback drone synthesizer, a port of Audrey II
-DREUN - KICK 1.0.2 - kick drum synthesizer
-GEROMMEL - RUMBLE 1.0.2 - techno rumble kick
-DIEP - 808 BASS 1.0.2 - bass synthesizer after the TR-808 bass drum
-RONDZING - FEEDBACK 1.0.2 - struck, scraped and bowed wood and springs with feedback
-GLOED - DUB CHORDS 1.2.0 - dub chords with their own pattern, tape echo, plate and wash
-ZWAAR - BASS 1.3.2 - overdriven bass synthesizer
-KROES - SYNTH 1.2.2 - synthesizer with 825 factory presets
+VETTIGHEID - BREAKBEAT 1.3.0 - half-time broken-beat groove generator
+KELDER - DUB DRUMS 1.3.0 - drum machine for minimal, dub-flavoured tech house
+VELDWERK - AMBIENCE 2.1.0 - synthetic stereo field recordings
+HUIVER - DRONE 1.1.0 - feedback drone synthesizer, a port of Audrey II
+DREUN - KICK 1.1.0 - kick drum synthesizer
+GEROMMEL - RUMBLE 1.1.0 - techno rumble kick
+DIEP - 808 BASS 1.1.0 - bass synthesizer after the TR-808 bass drum
+RONDZING - FEEDBACK 1.1.0 - struck, scraped and bowed wood and springs with feedback
+GLOED - DUB CHORDS 1.3.0 - dub chords with their own pattern, tape echo, plate and wash
+ZWAAR - BASS 1.4.0 - overdriven bass synthesizer
+KROES - SYNTH 1.3.0 - synthesizer with 825 factory presets
 KNIJP - COMPRESSOR 1.0.2 - effect: compressor and limiter with fourteen types
 GEROMMELFX - RUMBLE 1.0.2 - effect: rumble from a kick that is already there      (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
-All sixteen plug-ins are verified on the Maschine+ itself (Kelder: version 1.1).
+All sixteen plug-ins are verified on the Maschine+ itself, before the MIDI controllers were added (Kelder: version 1.1).
 VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument, such as Dreun or Gerommel.
 
@@ -34,6 +34,15 @@ INSTALL ON MASCHINE+
   4. Press Play. The generators follow Maschine's tempo and transport and need no notes.
      Dreun, Gerommel, Diep, Rondzing, Zwaar and KROES are played with notes. Gloed has its own pattern.
      Huiver drones by itself and can follow notes.
+
+MIDI CONTROLLERS (all instruments, not Knijp and GerommelFX; source/src/midi_cc.h)
+  The plug-ins tell the host which parameter belongs to which CC (IMidiMapping); the host moves the parameter. Any channel.
+  Page 1: CC 12-19   2: 20-27   3: 40-47   4: 48-55   5: 56-63   6: 70-77   7: 78-85   8: 86-93   9: 102-109   10: 110-117
+  Kelder: 102-109 = page 16, 110-117 = page 17. Dreun: 102-109 = page 12, 110-117 = page 13.
+  Not used: 0-11, 28-39, 64-69, 94-101 and 118 up, which keyboards use for other things. Unused knobs and values that
+  can't be automated (KROES page 4) have none. Rondzing and KROES also take CC 1, CC 64 and pitch bend, KROES aftertouch.
+  Tested with src/host_cc.cpp: every CC moves the knob at its place, and nothing else is taken. Sound and saved projects
+  are the same as in the versions before (src/host_compare.cpp). On the Maschine+ only Rondzing's wheel has been tried.
 
 SHARED MACROS (page 1 of both)
   Density   how many hits
@@ -368,7 +377,7 @@ KELDER - a drum machine for minimal, dub-flavoured tech house. Eight sounds in t
   Checks: Steinberg validator 47 of 47 tests; all Euclidean patterns up to 16 steps; all
   96 fixed patterns; 25 minutes of random
   use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.8 % of one core. Version
-  1.1 verified on the Maschine+ itself, 1.2 not yet. Build: ./build.sh Kelder src/kelder_plugin.cpp
+  1.1 verified on the Maschine+ itself, the later ones not yet. Build: ./build.sh Kelder src/kelder_plugin.cpp
 
 GEROMMEL - a techno kick and the rumble it leaves between the beats. The engine is that of the Gerommel browser
   page, unchanged; gerommel_player.h adds notes, tempo and Kick Seq. Needs notes, or Kick Seq = 4 on floor.

@@ -7,6 +7,7 @@
 // It uses SingleComponentEffect, the SDK class that puts the audio processor and the parameter
 // controller into one object.
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstevents.h"
@@ -17,7 +18,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define ZWAAR_VERSION "1.3.2"
+#define ZWAAR_VERSION "1.4.0"
 static const FUID kZwaarUID (0x9D27E4B1, 0x5A3C4E86, 0xB1F09C62, 0x7E4A30D8);
 
 // Parameter ids, in the order the host shows them (Maschine: eight per page). An id must never
@@ -35,7 +36,7 @@ static const double kDefaults[kNumParams] = {
     0.5, 0.15, 0.2, 1.0, 0.0};
 static const uint32 kStateVersion = 1;
 
-class Zwaar : public SingleComponentEffect
+class Zwaar : public SingleComponentEffect, public IMidiMapping
 {
 public:
     // The factory at the bottom of the file calls this to make an instance.
@@ -79,6 +80,14 @@ public:
             if (Parameter* p = parameters.getParameter (i)) { p->getInfo ().defaultNormalizedValue = kDefaults[i]; p->setNormalized (kDefaults[i]); }
         return kResultOk;
     }
+
+    // MIDI controllers move the knobs: page 1 is CC 12 to 19, and so on. The whole list is in midi_cc.h.
+    tresult PLUGIN_API getMidiControllerAssignment (int32 bus, int16, CtrlNumber cc, ParamID& id) SMTG_OVERRIDE { return midicc::find (parameters, bus, cc, id); }
+    OBJ_METHODS (Zwaar, SingleComponentEffect)
+    DEFINE_INTERFACES
+        DEF_INTERFACE (IMidiMapping)
+    END_DEFINE_INTERFACES (SingleComponentEffect)
+    REFCOUNT_METHODS (SingleComponentEffect)
 
     // Only "no input, one stereo output" is supported; 32-bit float audio only.
     tresult PLUGIN_API setBusArrangements (SpeakerArrangement*, int32 numIns, SpeakerArrangement* outputs, int32 numOuts) SMTG_OVERRIDE

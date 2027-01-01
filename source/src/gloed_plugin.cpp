@@ -10,6 +10,7 @@
 // Patch sets most other knobs. It leaves alone what belongs to your song or to the moment: Pattern, Root,
 // Volume, Seed, Learn, Clear and Clock.
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/ustring.h"
@@ -30,7 +31,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace gloed;
 
-#define GLOED_VERSION "1.2.0"
+#define GLOED_VERSION "1.3.0"
 static const FUID kGloedUID (0x6A0D93F1, 0xB27C4E58, 0x9148E5AC, 0x37D2F06B);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it.
@@ -74,7 +75,7 @@ public:
     bool fromString (const TChar*, ParamValue&) const SMTG_OVERRIDE { return false; }      // typing a value isn't supported
 };
 
-class Gloed : public SingleComponentEffect
+class Gloed : public SingleComponentEffect, public IMidiMapping
 {
 public:
     // The factory at the bottom of the file calls this to make an instance.
@@ -95,6 +96,14 @@ public:
         for (int i = 0; i < kNumParams; i++) parameters.addParameter (new Knob (i));
         return kResultOk;
     }
+    // MIDI controllers move the knobs: page 1 is CC 12 to 19, and so on. The whole list is in midi_cc.h.
+    tresult PLUGIN_API getMidiControllerAssignment (int32 bus, int16, CtrlNumber cc, ParamID& id) SMTG_OVERRIDE { return midicc::find (parameters, bus, cc, id); }
+    OBJ_METHODS (Gloed, SingleComponentEffect)
+    DEFINE_INTERFACES
+        DEF_INTERFACE (IMidiMapping)
+    END_DEFINE_INTERFACES (SingleComponentEffect)
+    REFCOUNT_METHODS (SingleComponentEffect)
+
     // Only "no input, one stereo output" is supported; 32-bit float audio only.
     tresult PLUGIN_API setBusArrangements (SpeakerArrangement*, int32 numIns, SpeakerArrangement* outputs, int32 numOuts) SMTG_OVERRIDE
     {

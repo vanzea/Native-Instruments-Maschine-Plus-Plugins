@@ -7,6 +7,7 @@
 // and saves and restores the settings with the project. It uses SingleComponentEffect, the SDK class
 // that puts the audio processor and the parameter controller into one object.
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/ustring.h"
@@ -19,7 +20,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define HUIVER_VERSION "1.0.2"
+#define HUIVER_VERSION "1.1.0"
 static const FUID kHuiverUID (0x5B0E93A7, 0xD4614C2F, 0xA37819E6, 0x0CF25D84);
 
 // Parameter ids, in the order the host shows them (Maschine: eight per page). An id must never
@@ -83,7 +84,7 @@ public:
     }
 };
 
-class Huiver : public SingleComponentEffect
+class Huiver : public SingleComponentEffect, public IMidiMapping
 {
 public:
     // The factory at the bottom of the file calls this to make an instance.
@@ -120,6 +121,14 @@ public:
         }
         return kResultOk;
     }
+
+    // MIDI controllers move the knobs: page 1 is CC 12 to 19, and so on. The whole list is in midi_cc.h.
+    tresult PLUGIN_API getMidiControllerAssignment (int32 bus, int16, CtrlNumber cc, ParamID& id) SMTG_OVERRIDE { return midicc::find (parameters, bus, cc, id); }
+    OBJ_METHODS (Huiver, SingleComponentEffect)
+    DEFINE_INTERFACES
+        DEF_INTERFACE (IMidiMapping)
+    END_DEFINE_INTERFACES (SingleComponentEffect)
+    REFCOUNT_METHODS (SingleComponentEffect)
 
     // Only "no input, one stereo output" is supported; 32-bit float audio only.
     tresult PLUGIN_API setBusArrangements (SpeakerArrangement*, int32 numIns, SpeakerArrangement* outputs, int32 numOuts) SMTG_OVERRIDE

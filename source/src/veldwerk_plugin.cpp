@@ -7,6 +7,7 @@
 // and restores the settings with the project. It uses SingleComponentEffect, the SDK class that puts
 // the audio processor and the parameter controller into one object.
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstevents.h"
@@ -19,7 +20,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define VELDWERK_VERSION "2.0.2"
+#define VELDWERK_VERSION "2.1.0"
 static const FUID kVeldwerkUID (0x4F1C8A62, 0xD3B54E07, 0x9A6E21F8, 0x37C0B95D);
 
 // Parameter ids, in the order the host shows them (Maschine: eight per page). An id must never
@@ -78,7 +79,7 @@ private:
     Mode mode;
 };
 
-class Veldwerk : public SingleComponentEffect
+class Veldwerk : public SingleComponentEffect, public IMidiMapping
 {
 public:
     // The factory at the bottom of the file calls this to make an instance.
@@ -135,6 +136,14 @@ public:
             if (Parameter* p = parameters.getParameter (i)) { p->getInfo ().defaultNormalizedValue = kDefaults[i]; p->setNormalized (kDefaults[i]); }
         return kResultOk;
     }
+
+    // MIDI controllers move the knobs: page 1 is CC 12 to 19, and so on. The whole list is in midi_cc.h.
+    tresult PLUGIN_API getMidiControllerAssignment (int32 bus, int16, CtrlNumber cc, ParamID& id) SMTG_OVERRIDE { return midicc::find (parameters, bus, cc, id); }
+    OBJ_METHODS (Veldwerk, SingleComponentEffect)
+    DEFINE_INTERFACES
+        DEF_INTERFACE (IMidiMapping)
+    END_DEFINE_INTERFACES (SingleComponentEffect)
+    REFCOUNT_METHODS (SingleComponentEffect)
 
     // Only "no input, one stereo output" is supported; 32-bit float audio only.
     tresult PLUGIN_API setBusArrangements (SpeakerArrangement*, int32 numIns, SpeakerArrangement* outputs, int32 numOuts) SMTG_OVERRIDE

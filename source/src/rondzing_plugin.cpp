@@ -18,6 +18,7 @@
 // (IMidiMapping). So the modulation wheel, pitch bend and sustain pedal are ordinary knobs here, and a
 // host that supports the mapping lets a keyboard move them.
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/ustring.h"
@@ -37,7 +38,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace rondzing;
 
-#define RONDZING_VERSION "1.0.2"
+#define RONDZING_VERSION "1.1.0"
 static const FUID kRondzingUID (0x2D7C5EB1, 0x8F034A96, 0xB1E260D8, 0x5A9C37F4);
 
 // Parameter ids: 0..21 are the engine's (rondzing::Id), the rest is added here. An id must never
@@ -134,7 +135,7 @@ public:
             case kCtrlModWheel: id = kWheel; return kResultTrue;
             case kPitchBend: id = kBend; return kResultTrue;
             case kCtrlSustainOnOff: id = kSustain; return kResultTrue;
-            default: return kResultFalse;
+            default: return midicc::find (parameters, bus, cc, id);      // the other knobs: see midi_cc.h
         }
     }
     OBJ_METHODS (Rondzing, SingleComponentEffect)

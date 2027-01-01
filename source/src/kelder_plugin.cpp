@@ -10,6 +10,7 @@
 // Groove works like a preset: it sets nearly all other knobs. It leaves alone what you'd want to keep while
 // trying grooves: the Kick switch, Volume, Seed and Clock.
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
+#include "midi_cc.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/base/ustring.h"
@@ -30,7 +31,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace kelder;
 
-#define KELDER_VERSION "1.2.0"
+#define KELDER_VERSION "1.3.0"
 static const FUID kKelderUID (0x4B9E21D7, 0xC0534F6A, 0x87A1D3E4, 0x2F6B5C90);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it: new ones go at the end of the list. kOrder decides how the host shows them.
@@ -71,7 +72,7 @@ public:
     bool fromString (const TChar*, ParamValue&) const SMTG_OVERRIDE { return false; }      // typing a value isn't supported
 };
 
-class Kelder : public SingleComponentEffect
+class Kelder : public SingleComponentEffect, public IMidiMapping
 {
 public:
     // The factory at the bottom of the file calls this to make an instance.
@@ -92,6 +93,14 @@ public:
         for (int id : kOrder) parameters.addParameter (new Knob (id));
         return kResultOk;
     }
+    // MIDI controllers move the knobs: page 1 is CC 12 to 19, and so on to page 8; CC 102 to 117 are pages 16 and 17. See midi_cc.h.
+    tresult PLUGIN_API getMidiControllerAssignment (int32 bus, int16, CtrlNumber cc, ParamID& id) SMTG_OVERRIDE { return midicc::find (parameters, bus, cc, id, 16, 17); }
+    OBJ_METHODS (Kelder, SingleComponentEffect)
+    DEFINE_INTERFACES
+        DEF_INTERFACE (IMidiMapping)
+    END_DEFINE_INTERFACES (SingleComponentEffect)
+    REFCOUNT_METHODS (SingleComponentEffect)
+
     // Only "no input, one stereo output" is supported; 32-bit float audio only.
     tresult PLUGIN_API setBusArrangements (SpeakerArrangement*, int32 numIns, SpeakerArrangement* outputs, int32 numOuts) SMTG_OVERRIDE
     {
