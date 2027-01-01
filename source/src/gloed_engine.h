@@ -40,11 +40,11 @@ enum Id {
 enum Curve { LIN, LOG, INT, LIST };
 struct Def { const char* name; double lo, hi, def; const char* unit; Curve curve; };
 static const Def kDefs[kNumParams] = {
-    {"Patch", 0, 9, 0, "", LIST}, {"Pattern", 0, 1, 1, "Off|On", LIST}, {"Root", 28, 64, 41, "note", INT}, {"Cutoff", 20, 20000, 340, "Hz", LOG},
+    {"Patch", 0, 19, 0, "", LIST}, {"Pattern", 0, 1, 1, "Off|On", LIST}, {"Root", 28, 64, 41, "note", INT}, {"Cutoff", 20, 20000, 340, "Hz", LOG},
     {"Resonance", 0, 100, 40, "%", LIN}, {"Decay", .05, 2, .22, "s", LOG}, {"Feedback", 0, 115, 74, "%", LIN}, {"Volume", -40, 6, -4, "dB", LIN},
 
-    {"Rhythm", 0, 9, 1, "Generated|3 and 11|One|Off-beats|One late|Tresillo|Sixteenths|Two four|Answer|Rolling", LIST}, {"Length", 0, 5, 0, "1 bar|2 bars|3 bars|4 bars|6 bars|8 bars", LIST},
-    {"Hits", 1, 8, 3, "", INT}, {"Syncopate", 0, 100, 60, "%", LIN}, {"Variation", 0, 100, 0, "%", LIN}, {"Evolve", 0, 100, 0, "%", LIN}, {"Gate", .1, 8, .7, "steps", LOG}, {"Seed", 1, 99, 1, "", INT},
+    {"Rhythm", 0, 9, 1, "Generated|4 and 11|One|Off-beats|One late|Tresillo|Sixteenths|Two four|Answer|Rolling", LIST}, {"Length", 0, 5, 0, "1 bar|2 bars|3 bars|4 bars|6 bars|8 bars", LIST},
+    {"Hits", 0, 32, 0, "", INT}, {"Syncopate", 0, 100, 60, "%", LIN}, {"Variation", 0, 100, 0, "%", LIN}, {"Evolve", 0, 100, 0, "%", LIN}, {"Gate", .1, 8, .7, "steps", LOG}, {"Seed", 1, 99, 1, "", INT},
 
     {"Chord", 0, 9, 3, "Single|Minor|Minor 7|Minor 9|Sus4 add9|Fifth|Minor 11|Major 7|Sus2|Learned", LIST}, {"Inversion", 0, 3, 0, "", INT}, {"Blend", 0, 100, 20, "%", LIN}, {"Detune", 0, 40, 11, "ct", LIN},
     {"Sub", 0, 100, 30, "%", LIN}, {"Attack", .0005, .2, .002, "s", LOG}, {"Sustain", 0, 100, 8, "%", LIN}, {"Release", .02, 3, .18, "s", LOG},
@@ -73,7 +73,7 @@ inline double toNorm (int id, double v) { const Def& d = kDefs[id]; return d.cur
 // your song: Pattern, Root, Volume, Clock, and the tools of page 7.
 struct Change { int id; double v; };
 struct Patch { const char* name; Change c[44]; };      // a list ends at {-1, 0}
-static const int kNumPatches = 10;
+static const int kNumPatches = 20;
 static const Patch kPatches[kNumPatches] = {
     {"Low stab", {{-1, 0}}},
     {"Long weather", {{pLevel, 5}, {pRhythm, 2}, {pGate, 1.5}, {pChord, 2}, {pBlend, 35}, {pDetune, 16}, {pSub, 15}, {pAttack, .006}, {pDecay, .6}, {pSustain, 10}, {pRelease, .5}, {pDrive, 9}, {pFilter, 1}, {pCutoff, 520}, {pReso, 34}, {pEnvAmt, 1.4}, {pEnvDec, .3}, {pLfoRate, .09}, {pLfoDepth, 2}, {pLfoShape, 1}, {pTime, 8}, {pSend, 80}, {pFeedback, 95}, {pEchoTone, 1500}, {pEchoLow, 180}, {pEchoDrive, 40}, {pWow, 52}, {pPlate, 60}, {pSize, 88}, {pDamp, 65}, {pWash, 35}, {pWashDec, 80}, {pWetLow, 160}, {pHiss, 55}, {pCrackle, 45}, {-1, 0}}},
@@ -91,6 +91,27 @@ static const Patch kPatches[kNumPatches] = {
     {"Night bus", {{pLevel, -3}, {pRhythm, 5}, {pGate, 1.2}, {pChord, 2}, {pInvert, 1}, {pBlend, 90}, {pDetune, 4}, {pSub, 55}, {pDecay, .28}, {pSustain, 20}, {pRelease, .12}, {pDrive, 4}, {pCutoff, 700}, {pReso, 22}, {pEnvAmt, 1.3}, {pLfoDepth, .3}, {pTime, 3}, {pSend, 28}, {pFeedback, 45}, {pEchoTone, 3000}, {pPlate, 22}, {pSize, 45}, {pWash, 0}, {pSwing, 57}, {pHiss, 10}, {pCrackle, 10}, {-1, 0}}},
     // not a stab but a bed: slow, wide, moving by itself
     {"Glow", {{pLevel, -6}, {pRhythm, 2}, {pLength, 3}, {pGate, 8}, {pChord, 3}, {pInvert, 1}, {pBlend, 25}, {pDetune, 20}, {pSub, 20}, {pAttack, .15}, {pDecay, 1.8}, {pSustain, 55}, {pRelease, 2.6}, {pDrive, 3}, {pCutoff, 380}, {pReso, 36}, {pEnvAmt, .6}, {pEnvDec, .9}, {pLfoShape, 1}, {pLfoRate, .12}, {pLfoDepth, 1.7}, {pTime, 9}, {pSend, 55}, {pFeedback, 70}, {pPlate, 50}, {pSize, 95}, {pWash, 65}, {pWashDec, 95}, {pPump, 55}, {-1, 0}}},
+    // ---- dark ones, added in 1.1: family of "Low stab", with the filter low and little above 800 Hz
+    // Low stab an octave deeper in feeling: more sub, slower, no dirt
+    {"Deep stab", {{pLevel, -2}, {pChord, 6}, {pSub, 50}, {pDetune, 9}, {pCutoff, 210}, {pReso, 34}, {pEnvAmt, 1.9}, {pEnvDec, .18}, {pDecay, .3}, {pRelease, .25}, {pEchoTone, 1300}, {pWow, 24}, {pPlate, 38}, {pDamp, 70}, {pHiss, 15}, {pCrackle, 10}, {-1, 0}}},
+    // busier, through a hot drive: a wall behind the kick
+    {"Basement", {{pLevel, -2}, {pRhythm, 5}, {pGate, .8}, {pChord, 2}, {pBlend, 45}, {pSub, 35}, {pDrive, 15}, {pCutoff, 230}, {pReso, 30}, {pEnvAmt, 1.7}, {pEnvDec, .11}, {pDecay, .18}, {pSustain, 0}, {pTime, 2}, {pSend, 45}, {pFeedback, 62}, {pEchoTone, 1200}, {pEchoDrive, 50}, {pPlate, 30}, {pSize, 50}, {pDamp, 75}, {pWash, 6}, {pPump, 40}, {-1, 0}}},
+    // the crackle of a fire that is nearly out: band-pass, no lows
+    {"Embers", {{pLevel, -5}, {pRhythm, 1}, {pGate, 1}, {pChord, 3}, {pInvert, 1}, {pBlend, 10}, {pDetune, 15}, {pSub, 0}, {pDrive, 11}, {pFilter, 1}, {pCutoff, 250}, {pReso, 42}, {pEnvAmt, 1.1}, {pEnvDec, .2}, {pDecay, .35}, {pRelease, .3}, {pLfoShape, 1}, {pLfoRate, .1}, {pLfoDepth, 1}, {pTime, 8}, {pSend, 70}, {pFeedback, 84}, {pEchoTone, 1100}, {pWow, 48}, {pPlate, 50}, {pSize, 80}, {pDamp, 72}, {pWash, 22}, {pHiss, 40}, {pCrackle, 75}, {-1, 0}}},
+    // off the beat and pushed down hard by the kick
+    {"Night shift", {{pLevel, 2}, {pRhythm, 3}, {pGate, 1.2}, {pChord, 3}, {pBlend, 30}, {pSub, 20}, {pCutoff, 260}, {pReso, 36}, {pEnvAmt, 1.8}, {pEnvDec, .15}, {pDecay, .26}, {pLfoDepth, .7}, {pTime, 5}, {pSend, 50}, {pFeedback, 70}, {pEchoTone, 1500}, {pPlate, 35}, {pDamp, 65}, {pWash, 20}, {pPump, 75}, {pPumpShape, 1.6}, {-1, 0}}},
+    // one stab in two bars that rolls out slowly
+    {"Black tide", {{pLevel, -8}, {pRhythm, 4}, {pLength, 1}, {pHits, 1}, {pGate, 4}, {pChord, 6}, {pDetune, 19}, {pSub, 35}, {pAttack, .01}, {pDecay, .9}, {pSustain, 20}, {pRelease, 1.2}, {pDrive, 9}, {pCutoff, 200}, {pReso, 44}, {pEnvAmt, 1.5}, {pEnvDec, .5}, {pLfoShape, 1}, {pLfoRate, .08}, {pLfoDepth, .9}, {pTime, 9}, {pSend, 78}, {pFeedback, 88}, {pEchoTone, 950}, {pEchoDrive, 40}, {pWow, 55}, {pPlate, 60}, {pSize, 92}, {pDamp, 78}, {pWash, 45}, {pWashDec, 85}, {pWetLow, 80}, {-1, 0}}},
+    // bare fifths with a ringing filter in a big hard room
+    {"Iron door", {{pLevel, -6}, {pRhythm, 8}, {pGate, .5}, {pChord, 5}, {pBlend, 80}, {pDetune, 5}, {pSub, 45}, {pDrive, 13}, {pCutoff, 165}, {pReso, 66}, {pEnvAmt, 2.1}, {pEnvDec, .08}, {pDecay, .15}, {pSustain, 0}, {pRelease, .1}, {pLfoDepth, 0}, {pTime, 5}, {pSend, 30}, {pFeedback, 55}, {pEchoTone, 1600}, {pWow, 12}, {pPlate, 72}, {pSize, 78}, {pDamp, 55}, {pWash, 10}, {pWetLow, 100}, {-1, 0}}},
+    // rolling and shuffled, always under the surface
+    {"Last train", {{pLevel, 0}, {pRhythm, 9}, {pLength, 1}, {pVary, 35}, {pGate, .6}, {pChord, 2}, {pInvert, 1}, {pBlend, 55}, {pDetune, 7}, {pSub, 25}, {pDrive, 8}, {pCutoff, 240}, {pReso, 46}, {pEnvAmt, 1.6}, {pEnvDec, .09}, {pDecay, .14}, {pSustain, 0}, {pRelease, .12}, {pLfoRate, .09}, {pLfoDepth, 1}, {pTime, 2}, {pSend, 38}, {pFeedback, 58}, {pEchoTone, 1400}, {pPlate, 25}, {pSize, 55}, {pDamp, 70}, {pWash, 8}, {pSwing, 58}, {pPump, 30}, {-1, 0}}},
+    // more sub than chord: can take the place of a bass line
+    {"Undertow", {{pLevel, -7}, {pRhythm, 5}, {pGate, 1.6}, {pChord, 1}, {pBlend, 0}, {pDetune, 8}, {pSub, 90}, {pDrive, 7}, {pCutoff, 140}, {pReso, 25}, {pEnvAmt, 1.5}, {pEnvDec, .2}, {pDecay, .4}, {pSustain, 25}, {pRelease, .16}, {pLfoDepth, .5}, {pTime, 5}, {pSend, 42}, {pFeedback, 66}, {pEchoTone, 1000}, {pEchoLow, 120}, {pPlate, 28}, {pDamp, 80}, {pWash, 10}, {pPump, 60}, {pHiss, 15}, {pCrackle, 15}, {-1, 0}}},
+    // no attack, no edges: only the echo of something
+    {"Smoke", {{pLevel, -3}, {pRhythm, 1}, {pGate, 2}, {pChord, 4}, {pDetune, 22}, {pBlend, 5}, {pSub, 10}, {pAttack, .06}, {pDecay, .6}, {pSustain, 20}, {pRelease, .9}, {pDrive, 4}, {pCutoff, 280}, {pReso, 20}, {pEnvAmt, .7}, {pEnvDec, .5}, {pLfoShape, 1}, {pLfoRate, .07}, {pLfoDepth, .8}, {pTime, 8}, {pSend, 85}, {pFeedback, 86}, {pEchoTone, 1000}, {pWow, 65}, {pCross, 50}, {pPlate, 60}, {pSize, 90}, {pDamp, 80}, {pWash, 40}, {pWashDec, 80}, {pDry, 45}, {pHiss, 45}, {-1, 0}}},
+    // one stab in four bars, and then you wait
+    {"Dead calm", {{pLevel, 0}, {pRhythm, 1}, {pLength, 3}, {pHits, 1}, {pGate, 1.5}, {pChord, 3}, {pDetune, 13}, {pSub, 40}, {pDecay, .5}, {pRelease, .5}, {pDrive, 8}, {pCutoff, 250}, {pReso, 40}, {pEnvAmt, 2}, {pEnvDec, .25}, {pTime, 8}, {pSend, 92}, {pFeedback, 96}, {pEchoTone, 1200}, {pEchoLow, 110}, {pEchoDrive, 35}, {pWow, 45}, {pCross, 70}, {pPlate, 55}, {pSize, 94}, {pDamp, 74}, {pWash, 38}, {pWashDec, 88}, {pWetLow, 90}, {-1, 0}}},
 };
 inline bool inPatch (int id) { return id != pPatch && id != pPattern && id != pRoot && id != pVolume && id != pSeed && id != pLearn && id != pClear && id != pClock; }
 inline void patchValues (int k, double* v) { for (int i = 0; i < kNumParams; i++) v[i] = kDefs[i].def; for (const Change* c = kPatches[k].c; c->id >= 0; c++) v[c->id] = c->v; v[pPatch] = k; }
@@ -120,13 +141,21 @@ public:
     }
     void write (const double* p) {
         Hit base[16]; int n = 0; const int seed = (int)p[pSeed], rhythm = (int)p[pRhythm]; const double vary = p[pVary] / 100;
-        if (rhythm == 0) n = motif ((int)p[pHits], p[pSync] / 100, seed, base); else n = fixed (rhythm, base);
-        const int nb = bars ((int)p[pLength]); length = nb * 16; for (double& s : steps) s = 0;
+        // Hits counts the stabs of the whole pattern. 0 is Auto: a fixed rhythm as written, or three per bar.
+        const int nb = bars ((int)p[pLength]), hits = (int)p[pHits]; int total = hits;
+        if (rhythm == 0) { if (hits == 0) total = 3 * nb; total = std::min (total, 16 * nb); n = motif ((total + nb - 1) / nb, p[pSync] / 100, seed, base); }
+        else { n = fixed (rhythm, base); total = hits == 0 ? n * nb : std::min (hits, n * nb); }
+        // which stabs of the bar go first when there are fewer: the soft ones, and then from the end
+        int rank[16]; for (int i = 0; i < n; i++) { rank[i] = 0; for (int k = 0; k < n; k++) if (k != i && (base[k].vel > base[i].vel || (base[k].vel == base[i].vel && k < i))) rank[i]++; }
+        length = nb * 16; for (double& s : steps) s = 0;
         for (int b = 0; b < nb; b++) {
-            bool taken[16] = {}; for (int i = 0; i < n; i++) taken[base[i].at] = true;
+            // share the stabs out evenly; the first bar always gets one
+            const int here = total / nb + (b * (total % nb) % nb < total % nb);
+            bool taken[16] = {}; for (int i = 0; i < n; i++) if (rank[i] < here) taken[base[i].at] = true;
             // the first bar is the anchor, the last one strays most
             const double chance = b ? std::pow (vary, b == nb - 1 ? .6 : 1.2) : 0;
             for (int i = 0; i < n; i++) {
+                if (rank[i] >= here) continue;
                 int at = base[i].at;
                 if (draw (seed, 17, b, i) < chance) { const int q = place (kind (at), taken, at, [&] (int x) { return draw (seed, 19, b, x); }); if (q >= 0) { taken[at] = false; taken[q] = true; at = q; } }
                 steps[b * 16 + at] = base[i].vel;

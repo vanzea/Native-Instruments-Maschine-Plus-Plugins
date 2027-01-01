@@ -31,7 +31,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace diep;
 
-#define DIEP_VERSION "1.0.1"
+#define DIEP_VERSION "1.0.2"
 static const FUID kDiepUID (0x9E2B70D4, 0x16C84FA3, 0xB05D7E19, 0x43AF68C2);
 
 // Parameter ids: 0..23 are the engine's (diep::Id), 24 is Preset. An id must never change meaning
@@ -250,6 +250,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kDiepUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Diep 808 Bass", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kDiepUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Diep - 808 Bass", 0,
                 PlugType::kInstrumentSynth, DIEP_VERSION, kVstVersionString, Diep::createInstance)
 END_FACTORY

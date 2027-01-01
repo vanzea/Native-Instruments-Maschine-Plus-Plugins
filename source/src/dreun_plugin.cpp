@@ -26,7 +26,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define DREUN_VERSION "1.0.1"
+#define DREUN_VERSION "1.0.2"
 static const FUID kDreunUID (0xC3582D9E, 0x71AF4B06, 0x8E4D13B7, 0xF260A95C);
 
 // Parameter ids: 0..kNumSound-1 are the sound parameters in the order of dreun::Id; the ones below
@@ -312,6 +312,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kDreunUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Dreun Kick", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kDreunUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Dreun - Kick", 0,
                 PlugType::kInstrumentDrum, DREUN_VERSION, kVstVersionString, Dreun::createInstance)
 END_FACTORY

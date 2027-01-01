@@ -8,22 +8,22 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 | Plug-in | Version | What it is | Needs notes? |
 |---|---|---|---|
-| **Slagwerk Drums** | 2.2.2 | Evolving drum generator with classic synthesized drum-machine voices | No |
-| **Lood Sub Drums** | 2.1.2 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
-| **Storing Glitch** | 1.0.2 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
-| **Vettigheid Breakbeat** | 1.2.2 | Half-time broken-beat groove generator | No |
-| **Kelder Dub Drums** | 1.1.1 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
-| **Veldwerk Ambience** | 2.0.1 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
-| **Huiver Drone** | 1.0.1 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
-| **Dreun Kick** | 1.0.1 | Kick drum synthesizer | Yes, or use its Groove knob |
-| **Gerommel Rumble** | 1.0.1 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
-| **Diep 808 Bass** | 1.0.1 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
-| **Rondzing Feedback** | 1.0.1 | Struck, scraped and bowed wood and springs with feedback | Yes |
-| **Gloed Dub Chords** | 1.0.1 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
-| **Zwaar Bass** | 1.3.1 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
-| **KROES Synth** | 1.2.1 | Synthesizer with 825 factory presets in 12 categories | Yes |
-| **Knijp Compressor** | 1.0.1 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |
-| **GerommelFX Rumble** | 1.0.1 | Effect: makes a techno rumble from a kick that is already there | Effect |
+| **Slagwerk - Drums** | 2.2.3 | Evolving drum generator with classic synthesized drum-machine voices | No |
+| **Lood - Sub Drums** | 2.1.3 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
+| **Storing - Glitch** | 1.0.3 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
+| **Vettigheid - Breakbeat** | 1.2.3 | Half-time broken-beat groove generator | No |
+| **Kelder - Dub Drums** | 1.1.2 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
+| **Veldwerk - Ambience** | 2.0.2 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
+| **Huiver - Drone** | 1.0.2 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
+| **Dreun - Kick** | 1.0.2 | Kick drum synthesizer | Yes, or use its Groove knob |
+| **Gerommel - Rumble** | 1.0.2 | Techno rumble kick: a kick drum and the rolling low end it leaves behind | Yes, or use its Kick Seq knob |
+| **Diep - 808 Bass** | 1.0.2 | Monophonic bass after the 808 kick: from pure sine to raw, without losing the lows | Yes |
+| **Rondzing - Feedback** | 1.0.2 | Struck, scraped and bowed wood and springs with feedback | Yes |
+| **Gloed - Dub Chords** | 1.1.1 | Dub chords with their own pattern, into tape echo, plate and wash | No, but it can |
+| **Zwaar - Bass** | 1.3.2 | Monophonic bass synthesizer with one sound: fat, heavy, overdriven | Yes |
+| **KROES - Synth** | 1.2.2 | Synthesizer with 825 factory presets in 12 categories | Yes |
+| **Knijp - Compressor** | 1.0.2 | Effect: compressor and limiter with fourteen types, a port of FCompressor (GPL-3.0) | Effect |
+| **GerommelFX - Rumble** | 1.0.2 | Effect: makes a techno rumble from a kick that is already there | Effect |
 
 ## Install
 
@@ -35,7 +35,7 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself. They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself, Gloed in version 1.0. They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 

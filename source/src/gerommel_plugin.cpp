@@ -30,7 +30,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace gerommel;
 
-#define GEROMMEL_VERSION "1.0.1"
+#define GEROMMEL_VERSION "1.0.2"
 static const FUID kGerommelUID (0xD15C7A34, 0x4E9B4F02, 0xA6E3B81D, 0x5F20C9E7);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it.
@@ -197,6 +197,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kGerommelUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Gerommel Rumble", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kGerommelUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Gerommel - Rumble", 0,
                 PlugType::kInstrumentDrum, GEROMMEL_VERSION, kVstVersionString, Gerommel::createInstance)
 END_FACTORY

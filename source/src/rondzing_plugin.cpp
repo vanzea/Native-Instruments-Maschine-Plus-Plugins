@@ -37,7 +37,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace rondzing;
 
-#define RONDZING_VERSION "1.0.1"
+#define RONDZING_VERSION "1.0.2"
 static const FUID kRondzingUID (0x2D7C5EB1, 0x8F034A96, 0xB1E260D8, 0x5A9C37F4);
 
 // Parameter ids: 0..21 are the engine's (rondzing::Id), the rest is added here. An id must never
@@ -313,6 +313,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kRondzingUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Rondzing Feedback", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kRondzingUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Rondzing - Feedback", 0,
                 PlugType::kInstrumentSynth, RONDZING_VERSION, kVstVersionString, Rondzing::createInstance)
 END_FACTORY

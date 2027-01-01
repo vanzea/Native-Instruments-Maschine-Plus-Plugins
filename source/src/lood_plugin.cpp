@@ -18,7 +18,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define LOOD_VERSION "2.1.2"
+#define LOOD_VERSION "2.1.3"
 static const FUID kLoodUID (0x7E44B2C9, 0x1F6A4D03, 0xA85C3B17, 0x2D9E60F1);
 
 // Parameter ids. Their order is the order in which the host shows them: Maschine puts eight on a
@@ -252,6 +252,6 @@ private:
 // The plug-in factory: what the host reads when it scans the file. Vendor name, then the class:
 // its unique id, category, name, sub-category ("Instrument|Drum"), version and constructor.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kLoodUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Lood Sub Drums", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kLoodUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Lood - Sub Drums", 0,
                 PlugType::kInstrumentDrum, LOOD_VERSION, kVstVersionString, Lood::createInstance)
 END_FACTORY

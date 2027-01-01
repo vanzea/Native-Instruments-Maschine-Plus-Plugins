@@ -18,7 +18,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define STORING_VERSION "1.0.2"
+#define STORING_VERSION "1.0.3"
 static const FUID kStoringUID (0x3B90D7A4, 0x62E14C58, 0x8F0A7D23, 0x41C6B9E5);
 
 // Parameter ids. Their order is the order in which the host shows them: Maschine puts eight on a
@@ -237,6 +237,6 @@ private:
 // The plug-in factory: what the host reads when it scans the file. Vendor name, then the class:
 // its unique id, category, name, sub-category ("Instrument|Drum"), version and constructor.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kStoringUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Storing Glitch", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kStoringUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Storing - Glitch", 0,
                 PlugType::kInstrumentDrum, STORING_VERSION, kVstVersionString, Storing::createInstance)
 END_FACTORY

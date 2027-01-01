@@ -30,11 +30,11 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace gloed;
 
-#define GLOED_VERSION "1.0.1"
+#define GLOED_VERSION "1.1.1"
 static const FUID kGloedUID (0x6A0D93F1, 0xB27C4E58, 0x9148E5AC, 0x37D2F06B);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it.
-static const uint32 kStateVersion = 1;
+static const uint32 kStateVersion = 2;
 
 static double defaultOf (int id) { static const struct T { double v[kNumParams]; T () { patchValues (0, v); for (int i = 0; i < kNumParams; i++) v[i] = toNorm (i, v[i]); } } t; return t.v[id]; }
 
@@ -45,6 +45,7 @@ static std::string textOf (int id, double n)
     if (id == pPatch) return kPatches[(int)v].name;
     if (d.curve == LIST) { size_t at = 0; for (int i = 0; i < (int)v; i++) at = u.find ('|', at) + 1; return u.substr (at, u.find ('|', at) - at); }
     // note names as Maschine writes them: 60 = C3
+    if (id == pHits && v < .5) return "Auto";
     if (id == pRoot) { static const char* const nm[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}; snprintf (s, sizeof (s), "%s%d", nm[(int)v % 12], (int)v / 12 - 2); return s; }
     if (id == pVolume && v <= -39.9) return "Off";
     if (id == pLfoRate) { snprintf (s, sizeof (s), "%.2f Hz", v); return s; }
@@ -168,8 +169,13 @@ public:
         if (!state) return kResultFalse;
         IBStreamer s (state, kLittleEndian); uint32 version = 0, count = 0;
         if (!s.readInt32u (version) || !s.readInt32u (count)) return kResultFalse;
-        if (version != kStateVersion || count != (uint32)kNumParams) return kResultOk;      // another layout: keep defaults
+        if (version < 1 || version > kStateVersion || count != (uint32)kNumParams) return kResultOk;      // another layout: keep defaults
         double v[kNumParams]; for (double& x : v) { if (!s.readDouble (x)) return kResultFalse; x = x >= 0 && x <= 1 ? x : 0; }
+        if (version == 1) {      // made with 1.0: ten patches, and Hits was 1 to 8 per bar and only for Generated
+            v[pPatch] = toNorm (pPatch, std::floor (v[pPatch] * 9 + .5));
+            const double perBar = 1 + std::floor (v[pHits] * 7 + .5); const int bars = Pattern::bars ((int)toPlain (pLength, v[pLength]));
+            v[pHits] = toPlain (pRhythm, v[pRhythm]) < .5 ? toNorm (pHits, std::min (kDefs[pHits].hi, perBar * bars)) : 0;
+        }
         int32 n = 0, iv[4] = {}; bool ok = s.readInt32 (n) && n >= 1 && n <= 4; for (int32& x : iv) ok = ok && s.readInt32 (x) && x >= 0 && x <= 127;
         if (ok) { for (int i = 0; i < 4; i++) engine->learned[i] = iv[i]; engine->learnedCount = n; }
         loaded = audioPatch = controlPatch = patchIndex (v[pPatch]);                         // restoring is not choosing a patch
@@ -208,6 +214,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kGloedUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Gloed Dub Chords", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kGloedUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Gloed - Dub Chords", 0,
                 PlugType::kInstrumentSynth, GLOED_VERSION, kVstVersionString, Gloed::createInstance)
 END_FACTORY

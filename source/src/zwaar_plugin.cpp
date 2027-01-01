@@ -17,7 +17,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
-#define ZWAAR_VERSION "1.3.1"
+#define ZWAAR_VERSION "1.3.2"
 static const FUID kZwaarUID (0x9D27E4B1, 0x5A3C4E86, 0xB1F09C62, 0x7E4A30D8);
 
 // Parameter ids, in the order the host shows them (Maschine: eight per page). An id must never
@@ -202,6 +202,6 @@ private:
 // The plug-in factory: what the host reads when it scans the file. Vendor name, then the class:
 // its unique id, category, name, sub-category ("Instrument|Synth"), version and constructor.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kZwaarUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Zwaar Bass", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kZwaarUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Zwaar - Bass", 0,
                 PlugType::kInstrumentSynth, ZWAAR_VERSION, kVstVersionString, Zwaar::createInstance)
 END_FACTORY

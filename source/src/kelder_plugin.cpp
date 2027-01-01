@@ -30,7 +30,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace kelder;
 
-#define KELDER_VERSION "1.1.1"
+#define KELDER_VERSION "1.1.2"
 static const FUID kKelderUID (0x4B9E21D7, 0xC0534F6A, 0x87A1D3E4, 0x2F6B5C90);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it: new ones go at the end of the list. kOrder decides how the host shows them.
@@ -199,6 +199,6 @@ private:
 
 // The plug-in factory: what the host reads when it scans the file.
 BEGIN_FACTORY_DEF ("MrJeroen", "", "")
-    DEF_CLASS2 (INLINE_UID_FROM_FUID (kKelderUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Kelder Dub Drums", 0,
+    DEF_CLASS2 (INLINE_UID_FROM_FUID (kKelderUID), PClassInfo::kManyInstances, kVstAudioEffectClass, "Kelder - Dub Drums", 0,
                 PlugType::kInstrumentDrum, KELDER_VERSION, kVstVersionString, Kelder::createInstance)
 END_FACTORY
