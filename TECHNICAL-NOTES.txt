@@ -1,7 +1,7 @@
 SLAGWERK - DRUMS 2.2.3, LOOD - SUB DRUMS 2.1.3, STORING - GLITCH 1.0.3 -
     evolving drum generators
 VETTIGHEID - BREAKBEAT 1.2.3 - half-time broken-beat groove generator
-KELDER - DUB DRUMS 1.1.2 - drum machine for minimal, dub-flavoured tech house
+KELDER - DUB DRUMS 1.2.0 - drum machine for minimal, dub-flavoured tech house
 VELDWERK - AMBIENCE 2.0.2 - synthetic stereo field recordings
 HUIVER - DRONE 1.0.2 - feedback drone synthesizer, a port of Audrey II
 DREUN - KICK 1.0.2 - kick drum synthesizer
@@ -15,7 +15,7 @@ KNIJP - COMPRESSOR 1.0.2 - effect: compressor and limiter with fourteen types
 GEROMMELFX - RUMBLE 1.0.2 - effect: rumble from a kick that is already there      (vendor: MrJeroen)
 By Jeroen van Zutphen, www.jeroenvanzutphen.nl. MIT licence, see LICENSE; parts made by others keep their
 own licence, see the folder "licences". KNIJP is not MIT but GPL 3: see licences/GPL-3.0-Knijp.txt.
-All sixteen plug-ins are verified on the Maschine+ itself.
+All sixteen plug-ins are verified on the Maschine+ itself (Kelder: version 1.1).
 VST3 plug-ins, Linux x86-64, no editor window. The generators assume the kick drum comes from
 another instrument, such as Dreun or Gerommel.
 
@@ -345,22 +345,30 @@ KROES - the KROES synth as a Linux VST3 instrument, with all 825 factory presets
   Changing the preset keeps every knob where it is.
 
 KELDER - a drum machine for minimal, dub-flavoured tech house. Eight sounds in the style of the TR-808, each
-  with a Euclidean sequencer (Hits, Steps, Rotate), into a tape echo and a dark chamber. 16 grooves.
+  with a Euclidean sequencer (Hits, Steps, Rotate), into a tape echo and a dark chamber. 22 grooves.
   Page 1: Groove, KickMode (On, Mute, Ghost), Density, Vary, Fill, Swing, Accent, Volume
   Page 2: Punch, Dive, Sigh, Attack, Click, ClickTone, Knock, KickVel
   Page 3: KickDrive, DriveType, DriveTone, Squash, Bias, Rumble, RumbTime, RumbTone
-  Pages 4-13: Level, Hits, Steps, Rotate, Tune, Decay, Tone, Shape, Pan, Echo send. A column is always the
+  Pages 4-14: Level, Hits, Steps, Rotate, Pattern, Tune, Decay, Tone, Shape, Pan, Echo send. A column is always the
   same sound: kick, closed hat, open hat, shaker, rim, clap, conga, tik (also MIDI notes 36 to 43)
-  Page 14: Duck, DuckTime, Drift, ToneDrift, VelDecay, ClapLate, Tops, Dust
-  Page 15: EchoTime, Feedback, EchoTone, EchoLevel, Wobble, Chamber, Size, Width
-  Page 16: Filter, Reso, Crunch, Glue, Choke, Reset, Seed, Clock
+  Page 15: Duck, DuckTime, Drift, ToneDrift, VelDecay, ClapLate, Tops, Dust
+  Page 16: EchoTime, Feedback, EchoTone, EchoLevel, Wobble, Chamber, Size, Width
+  Page 17: Filter, Reso, Crunch, Glue, Choke, Reset, Seed, Clock
+  Page 18: KickExtra, ExtraVel, ExtraStep, Phrase, Turn
+  1.2.0: pages 8 (Pattern) and 18, and six grooves are new. Pattern = Even is the old sequencer; each sound
+  also has twelve fixed bars that Hits, Steps and Rotate cannot make. Projects saved with 1.0.0 and 1.1.2
+  sound the same (1.1.2: bit for bit, 16 grooves); automation of Groove has to be set again.
+  Patterns of kick and hats, four of the clap, and the places where phrases change: taken from the WaivOps
+  drum loop collections by Patchbanks, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as measured
+  by Jeroen van Zutphen for his Endless Set. Changed: a small selection, rounded.
   1.1.0: pages 2 and 3, Tone, Shape, Pan, ToneDrift, VelDecay, ClapLate, Tops and two grooves are new.
   Projects saved with 1.0.0 open and sound the same (tested; only the hats start at another phase).
   KickMode = Mute silences the kick; Ghost too, but the rest still ducks as if it played.
   Sources of the patterns and sounds are listed at the top of source/src/kelder_engine.h.
-  Checks: Steinberg validator 47 of 47 tests; all Euclidean patterns up to 16 steps; 25 minutes of random
-  use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.8 % of one core. Verified
-  on the Maschine+ itself. Build: ./build.sh Kelder src/kelder_plugin.cpp
+  Checks: Steinberg validator 47 of 47 tests; all Euclidean patterns up to 16 steps; all
+  96 fixed patterns; 25 minutes of random
+  use at 22 to 192 kHz without a bad sample. Load on a test computer: about 2.8 % of one core. Version
+  1.1 verified on the Maschine+ itself, 1.2 not yet. Build: ./build.sh Kelder src/kelder_plugin.cpp
 
 GEROMMEL - a techno kick and the rumble it leaves between the beats. The engine is that of the Gerommel browser
   page, unchanged; gerommel_player.h adds notes, tempo and Kick Seq. Needs notes, or Kick Seq = 4 on floor.

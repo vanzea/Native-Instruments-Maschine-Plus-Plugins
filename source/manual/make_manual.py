@@ -20,6 +20,7 @@ F = '/usr/share/fonts/truetype/dejavu/'
 pdfmetrics.registerFont(TTFont('Body', F + 'DejaVuSans.ttf'))
 pdfmetrics.registerFont(TTFont('Body-Bold', F + 'DejaVuSans-Bold.ttf'))
 pdfmetrics.registerFont(TTFont('Body-Italic', F + 'DejaVuSans-Oblique.ttf'))
+pdfmetrics.registerFont(TTFont('Mono', F + 'DejaVuSansMono.ttf'))
 pdfmetrics.registerFont(TTFont('Head', F + 'DejaVuSansCondensed-Bold.ttf'))
 pdfmetrics.registerFontFamily('Body', normal='Body', bold='Body-Bold', italic='Body-Italic', boldItalic='Body-Bold')
 
@@ -76,7 +77,7 @@ story += [table(['Plug-in', 'Version', 'What it is', 'Needs notes?'], [
     ['Lood - Sub Drums', '2.1.3', 'Evolving generator for low, heavy, distorted grooves built around sub bass', 'No'],
     ['Storing - Glitch', '1.0.3', 'Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum', 'No'],
     ['Vettigheid - Breakbeat', '1.2.3', 'Half-time broken-beat groove generator, a port of the Vettigheid browser page', 'No'],
-    ['Kelder - Dub Drums', '1.1.2', 'Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo', 'No'],
+    ['Kelder - Dub Drums', '1.2.0', 'Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo', 'No'],
     ['Veldwerk - Ambience', '2.0.2', 'Synthetic stereo field recordings: forest, rain, pond, beach, polder, city', 'No'],
     ['Huiver - Drone', '1.0.2', 'Feedback drone synthesizer, a port of the open-source Audrey II', 'No, but it can'],
     ['Dreun - Kick', '1.0.2', 'Kick drum synthesizer, a port of the Open Kick Groove browser page', 'Yes *'],
@@ -110,7 +111,7 @@ story += bullets([
     '<b>No kick.</b> The generators assume the kick drum comes from another sound, such as Dreun or Gerommel. Slagwerk has one, with its level at 0 by default.',
     '<b>Saved projects.</b> Settings are saved with the Maschine project. After some updates a plug-in opens with default knobs once; this is noted per plug-in.',
 ])
-story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself.', 'note')]
+story += [P('Status: every plug-in passes Steinberg\u2019s VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself, Kelder in version 1.1.', 'note')]
 
 # ------------------------------------------------------------------ shared macros
 story += [PageBreak(), P('The shared macros', 'h1'), P('Page 1 of Slagwerk, Lood and Storing', 'tag')]
@@ -297,19 +298,21 @@ story += [P('Turning Density, Sync, Interlock, Vary, Fill or Seed rebuilds the g
             'A project saved with Vettigheid 1.0 or 1.1 opens with default knobs.', 'note')]
 
 # ------------------------------------------------------------------ Kelder
-story += plugin('Kelder - Dub Drums', '1.1.2', 'Drum machine', 'minimal, dub-flavoured tech house')
+story += plugin('Kelder - Dub Drums', '1.2.0', 'Drum machine', 'minimal, dub-flavoured tech house')
 story += [P('Eight drum sounds in the style of the TR-808, each with its own Euclidean sequencer, going into a tape echo and a dark chamber. It follows Maschine\u2019s tempo and transport. 118 to 126 BPM suits it best.')]
 story += bullets([
     '<b>Start with Groove.</b> It sets nearly all knobs at once. The KickMode switch, Volume, Seed and Clock stay as they are, so a muted kick stays muted while you try grooves.',
     '<b>Without the kick:</b> KickMode = <b>Mute</b> silences it. <b>Ghost</b> silences it too, but the other sounds keep ducking as if it were there: for a kick from another sound, or a break that keeps pumping.',
     '<b>A sequencer has three knobs.</b> Hits: how many notes. Steps: the length of its loop in 16ths. Rotate: moves it later. The hits are spread as evenly as possible. Four hits in 16 steps is four on the floor; rotated by 2 it is the off-beat hat.',
     '<b>Loops that don\u2019t fit the bar</b>, such as 3 hits in 7 steps, keep shifting against the kick. Reset brings them back to the start every few bars.',
-    '<b>On pages 4 to 13 a column is always the same sound:</b> kick, closed hat, open hat, shaker, rim, clap, conga, tik.',
-    '<b>New in 1.1:</b> two pages for the kick, a Tone, Shape and Pan for every sound, and four knobs on page 14. Projects made with 1.0 open and sound the same.',
+    '<b>On pages 4 to 14 a column is always the same sound:</b> kick, closed hat, open hat, shaker, rim, clap, conga, tik.',
+    '<b>Or pick a pattern</b> on page 8. Even means the three knobs above. Any other setting is a fixed bar that they can\u2019t make; Hits, Steps and Rotate then do nothing for that sound. The list is at the end of this chapter.',
+    '<b>For a groove that breathes</b> use page 18: extra kicks before the bar line, and phrases of two or four bars.',
+    '<b>New in 1.2:</b> pages 8 and 18, and six grooves. Older projects open and sound the same, but automation of Groove has to be set again, because the list is longer.',
     '<b>By hand:</b> notes 36 to 43 play the eight sounds in that order, also the kick when it is muted.',
 ])
 story += params('Page 1: groove', [
-    ['Groove', 'Dub house', 'Dub house, Basement, Hypnotic, Rolling, Tresillo, Bossa deep, Samba hats, Seven five, Twelve, Stripped, Loft, Rim in dub, Minimal tik, Broken, Rumble, Raw cellar. All but Broken have four on the floor.'],
+    ['Groove', 'Dub house', 'Dub house, Basement, Hypnotic, Rolling, Tresillo, Bossa deep, Samba hats, Seven five, Twelve, Stripped, Loft, Rim in dub, Minimal tik, Broken, Rumble, Raw cellar. New: Deep pulse, Slow burn, Undergrowth (sparse, for dub), Warehouse, Back room, Nine (fuller, for house). All but Broken have four on the floor.'],
     ['KickMode', 'On', '<b>On</b>, <b>Mute</b> or <b>Ghost</b>, see above.'],
     ['Density', '50 %', 'Under 50 % the least important notes disappear first; over 50 % soft ghost notes appear. The kick isn\u2019t affected.'],
     ['Vary', '25 %', 'Small changes per four bars: a shifted rhythm, a note more or less, ghost notes, or a sound that rests. Then it returns. 0 = always the same.'],
@@ -321,42 +324,81 @@ story += params('Page 2: kick, body', [
     ['Punch', '+14 st', 'How far the kick starts above its pitch.'], ['Dive', '7 ms', 'How long it stays there before it falls.'], ['Sigh', '+0.4 st', 'A slower fall of the pitch while it rings, for long 808 kicks.'],
     ['Attack', '0 ms', 'Fades the start in: softer, more like a pulse.'], ['Click', '18 %', 'The tick at the start.'], ['ClickTone', '1800 Hz', 'Its colour: a dull thud or a sharp tick.'],
     ['Knock', '0 %', 'A short, woody tone above the kick, so that it is heard on small speakers.'], ['KickVel', '70 %', 'How much softer notes are softer.']])
-story += [P('The kick also has a column on pages 4 to 13. The most useful ones: Tune, Decay, Tone and Shape.', 'note')]
+story += [P('The kick also has a column on pages 4 to 14. The most useful ones: Tune, Decay, Tone and Shape.', 'note')]
 story += params('Page 3: kick, dirt and rumble', [
     ['KickDrive', '12 %', 'Overtones, without losing the low end.'], ['DriveType', 'Warm', 'Warm, Hard, Fold, Octave or Crush.'], ['DriveTone', '1800 Hz', 'Cuts the overtones above this.'],
     ['Squash', '70 %', 'How much KickDrive also makes the kick fuller and longer.'], ['Bias', '+25', 'Lopsided distortion: other overtones.'],
     ['Rumble', '0 %', 'The low, rolling echo of the kick between the beats, as in dub techno. It makes room for each new kick.'], ['RumbTime', '700 ms', 'How long it rolls on.'], ['RumbTone', '110 Hz', 'How dark it is.']])
-story += params('Pages 4 to 13: the eight sounds', [
+story += params('Pages 4 to 14: the eight sounds', [
     ['4: Level', '', 'Kick 70, closed hat 70, open hat 60, shaker 55, rim 70 %. Clap, conga and tik start at 0: turn them up to add them.'],
     ['5: Hits', '', 'Notes per loop, 0 to 16. Kick 4, closed hat 4, open hat 1, shaker 12, rim 2, clap 2, conga 5, tik 3.'],
     ['6: Steps', '', 'Length of the loop, 1 to 16 sixteenths. All start at 16.'],
     ['7: Rot', '', 'Starting point, 0 to 15 steps later. Rim and clap 4 puts them on beats 2 and 4; closed hat 2 on the off-beats.'],
-    ['8: Tune', '0 st', 'An octave down or up.'],
-    ['9: Decay', '', 'Length: kick 0.1 to 4 s, hats from 20 ms, tik from 4 ms.'],
-    ['10: Tone', '0', 'Left darker, right brighter. For the rim: more of its low or its high tone. For the conga: rounder or harder.'],
-    ['11: Shape', '0', 'Different for each sound, see below.'],
-    ['12: Pan', '', 'Left or right. Width on page 15 decides how much of it you hear.'],
-    ['13: Echo', '', 'How much goes into the echo and the chamber. Rim 50 %, tik 40, clap and conga 35, open hat 20, closed hat 10, shaker 5, kick 0.']])
-story += params('Page 11: shape, per sound', [
+    ['8: Pat', 'Even', 'Even, or one of twelve fixed patterns of one bar, different for each sound.'],
+    ['9: Tune', '0 st', 'An octave down or up.'],
+    ['10: Decay', '', 'Length: kick 0.1 to 4 s, hats from 20 ms, tik from 4 ms.'],
+    ['11: Tone', '0', 'Left darker, right brighter. For the rim: more of its low or its high tone. For the conga: rounder or harder.'],
+    ['12: Shape', '0', 'Different for each sound, see below.'],
+    ['13: Pan', '', 'Left or right. Width on page 16 decides how much of it you hear.'],
+    ['14: Echo', '', 'How much goes into the echo and the chamber. Rim 50 %, tik 40, clap and conga 35, open hat 20, closed hat 10, shaker 5, kick 0.']])
+story += params('Page 12: shape, per sound', [
     ['KickShape', '0', 'Right: stays at full strength for longer, then falls. Left: shorter and tighter.'],
     ['CH Metal', '0', 'Right: more ringing metal. Left: more hiss.'], ['OH Metal', '0', 'The same for the open hat.'],
     ['Shk Swell', '0', 'Right: the shaker swells slowly. Left: it ticks.'], ['Rim Bite', '0', 'Right: harder and dirtier. Left: soft, almost a woodblock.'],
     ['ClapSpread', '0', 'Right: the hands come further apart. Left: one tight clap.'], ['Cga Bend', '0', 'Right: the pitch drops further. Left: a steady tone.'],
     ['Tik Grain', '0', 'Right: only noise. Left: a clean blip.']])
-story += params('Page 14: feel', [
+story += params('Page 15: feel', [
     ['Duck', '35 %', 'The kick pushes the other sounds and the echo aside.'], ['DuckTime', '160 ms', 'How long they take to come back.'],
     ['Drift', '30 %', 'Small differences in timing and loudness.'], ['ToneDrift', '0 %', 'Small differences in pitch, for all sounds but the kick.'],
     ['VelDecay', '0 %', 'Loud notes ring longer, soft ones shorter. Not for the kick.'], ['ClapLate', '4 ms', 'How far the clap drags behind the beat.'],
     ['Tops', '0.0 dB', 'Level of everything but the kick.'], ['Dust', '10 %', 'Hiss and crackle, only while the music plays.']])
-story += params('Page 15: dub', [
+story += params('Page 16: dub', [
     ['EchoTime', '3/16', 'In time with the tempo, from 1/16 to 1/2 and 1/8 triplet. Turning it bends the pitch, as with tape.'], ['Feedback', '52 %', 'How long the echo repeats. Around 100 % and above it doesn\u2019t stop by itself.'],
     ['EchoTone', '2200 Hz', 'How dark the repeats are.'], ['EchoLevel', '50 %', 'Level of the echo.'], ['Wobble', '25 %', 'Unsteady tape speed.'],
     ['Chamber', '30 %', 'Level of the reverb.'], ['Size', '50 %', 'Its size and length.'], ['Width', '60 %', 'How far the sounds are spread over left and right, see Pan.']])
-story += params('Page 16: bus and clock', [
+story += params('Page 17: bus and clock', [
     ['Filter', 'Off', 'Left: low-pass, right: high-pass. For everything but the kick.'], ['Reso', '15 %', 'Resonance of that filter.'], ['Crunch', '0 %', 'The coarse sound of an early sampler. Not for the kick.'], ['Glue', '30 %', 'Soft saturation of everything together.'],
     ['Choke', 'On', 'The closed hat cuts off the open one.'], ['Reset', 'Never', 'Loops that don\u2019t fit the bar start again every 1, 2, 4 or 8 bars.'], ['Seed', '1', 'Another choice of variations, fills and ghost notes, 1 to 64.'], ['Clock', 'Host', '<b>Free</b>: plays at Maschine\u2019s tempo, also while it is stopped.']])
+story += params('Page 18: extra kicks and phrases', [
+    ['KickExtra', '0 %', 'How often a soft extra kick is added: at most one per bar, most often in the last of every four bars. At 100 % that bar always has one.'],
+    ['ExtraVel', '60 %', 'How strong it is.'],
+    ['ExtraStep', 'Auto', 'On which 16th: 15, 16, 12, 3, 7, 10 or 4. <b>Auto</b> lets Seed choose, mostly 15 or 16.'],
+    ['Phrase', 'Off', '<b>2 bars</b> or <b>4 bars</b>: the first bar is the groove as you set it, the later ones differ a little. The same differences return each time. Of four bars, the last changes most and the third hardly.'],
+    ['Turn', '50 %', 'How much they differ: a note more or less per sound, mostly around the bar line. Kick and the claps on beats 2 and 4 stay. Seed chooses another set.']])
+story += [P('The fixed patterns', 'h2'), P('x is a note, . a rest; one bar of sixteen 16ths.')]
+story += [table(['', 'Kick', 'Closed hat', 'Open hat', 'Shaker'], [
+    ['1', '+15<br/><font name="Mono" size="7.6">x...x...x...x.x.</font>', 'Pickup<br/><font name="Mono" size="7.6">..x...x...x..xx.</font>', '3 15<br/><font name="Mono" size="7.6">..x...........x.</font>', 'Gaps<br/><font name="Mono" size="7.6">xxx.xx.xxxx.xx.x</font>'],
+    ['2', '+16<br/><font name="Mono" size="7.6">x...x...x...x..x</font>', 'Lift<br/><font name="Mono" size="7.6">..x.x.x...x.x.x.</font>', '3 7<br/><font name="Mono" size="7.6">..x...x.........</font>', 'Waves<br/><font name="Mono" size="7.6">x.xxx.xxxxx.xxx.</font>'],
+    ['3', '+12 15<br/><font name="Mono" size="7.6">x...x...x..xx.x.</font>', 'Pairs<br/><font name="Mono" size="7.6">..xx..xx..xx..xx</font>', '11 15<br/><font name="Mono" size="7.6">..........x...x.</font>', 'Half<br/><font name="Mono" size="7.6">........x.xxx.xx</font>'],
+    ['4', '+3<br/><font name="Mono" size="7.6">x.x.x...x...x...</font>', 'Hop<br/><font name="Mono" size="7.6">x.x...x.x.x...x.</font>', '7 11<br/><font name="Mono" size="7.6">......x...x.....</font>', 'Breath<br/><font name="Mono" size="7.6">xxxxxx..xxxxxx..</font>'],
+    ['5', '+12<br/><font name="Mono" size="7.6">x...x...x..xx...</font>', 'Push<br/><font name="Mono" size="7.6">xx..xx..xx..xx..</font>', '3 7 15<br/><font name="Mono" size="7.6">..x...x.......x.</font>', 'Late<br/><font name="Mono" size="7.6">...x...x...x..xx</font>'],
+    ['6', '+7<br/><font name="Mono" size="7.6">x...x.x.x...x...</font>', 'Off run<br/><font name="Mono" size="7.6">..x.x.x.x.x.x.x.</font>', '3 7 11<br/><font name="Mono" size="7.6">..x...x...x.....</font>', 'Skip<br/><font name="Mono" size="7.6">x.xx.x..x.xx.xxx</font>'],
+    ['7', '+10<br/><font name="Mono" size="7.6">x...x...xx..x...</font>', 'Beats 15<br/><font name="Mono" size="7.6">x...x...x...x.x.</font>', '3 11 15<br/><font name="Mono" size="7.6">..x.......x...x.</font>', 'Ends<br/><font name="Mono" size="7.6">......xx......xx</font>'],
+    ['8', '+4<br/><font name="Mono" size="7.6">x..xx...x...x...</font>', 'Step<br/><font name="Mono" size="7.6">x...x.x.x...x.x.</font>', '7 11 15<br/><font name="Mono" size="7.6">......x...x...x.</font>', 'Fours<br/><font name="Mono" size="7.6">xxxx....xxxx....</font>'],
+    ['9', '+11<br/><font name="Mono" size="7.6">x...x...x.x.x...</font>', 'Back<br/><font name="Mono" size="7.6">....x.x.....x.x.</font>', 'All +14<br/><font name="Mono" size="7.6">..x...x...x..xx.</font>', 'Answer<br/><font name="Mono" size="7.6">....xxxx....xxxx</font>'],
+    ['10', '+8<br/><font name="Mono" size="7.6">x...x..xx...x...</font>', 'Tail<br/><font name="Mono" size="7.6">x.x.x.x.x.x.xxx.</font>', 'Lift<br/><font name="Mono" size="7.6">..x.x.x...x.x.x.</font>', 'Lean<br/><font name="Mono" size="7.6">.xxx..xx.xxx..xx</font>'],
+    ['11', '+7 15<br/><font name="Mono" size="7.6">x...x.x.x...x.x.</font>', 'Gallop<br/><font name="Mono" size="7.6">x.xxx.x.x.xxx.x.</font>', 'All +5<br/><font name="Mono" size="7.6">..x.x.x...x...x.</font>', 'Few<br/><font name="Mono" size="7.6">..x..x....x..x..</font>'],
+    ['12', 'Broken<br/><font name="Mono" size="7.6">x.....x.x...x...</font>', 'Nine<br/><font name="Mono" size="7.6">xxx.xxx.xxx..xx.</font>', 'All +1<br/><font name="Mono" size="7.6">x.x...x...x...x.</font>', 'Roll<br/><font name="Mono" size="7.6">x.x.x.xxx.x.xxxx</font>'],
+], [.06, .235, .235, .235, .235])]
+story += [Spacer(1, 8)]
+story += [table(['', 'Rim', 'Clap', 'Conga', 'Tik'], [
+    ['1', '5 13 16<br/><font name="Mono" size="7.6">....x.......x..x</font>', '5 13 15<br/><font name="Mono" size="7.6">....x.......x.x.</font>', 'Talk<br/><font name="Mono" size="7.6">..x..xx....x..x.</font>', 'Dots<br/><font name="Mono" size="7.6">.x....x......x..</font>'],
+    ['2', '4 11<br/><font name="Mono" size="7.6">...x......x.....</font>', '5 11 13<br/><font name="Mono" size="7.6">....x.....x.x...</font>', 'Turn<br/><font name="Mono" size="7.6">...x......x..x..</font>', 'Morse<br/><font name="Mono" size="7.6">.x.x......x..x..</font>'],
+    ['3', '4 7 11<br/><font name="Mono" size="7.6">...x..x...x.....</font>', '5 12 13<br/><font name="Mono" size="7.6">....x......xx...</font>', 'Low<br/><font name="Mono" size="7.6">......xx......x.</font>', 'Ends<br/><font name="Mono" size="7.6">.............x.x</font>'],
+    ['4', '12 15<br/><font name="Mono" size="7.6">...........x..x.</font>', '5 8 13<br/><font name="Mono" size="7.6">....x..x....x...</font>', 'Son<br/><font name="Mono" size="7.6">x..x..x...x.x...</font>', 'Limp<br/><font name="Mono" size="7.6">...x.x.....x.x..</font>'],
+    ['5', '8 15<br/><font name="Mono" size="7.6">.......x......x.</font>', '5 8 10 13<br/><font name="Mono" size="7.6">....x..x.x..x...</font>', 'Rumba<br/><font name="Mono" size="7.6">x..x...x..x.x...</font>', 'Web<br/><font name="Mono" size="7.6">.x..x..x...x.x.x</font>'],
+    ['6', '7 10<br/><font name="Mono" size="7.6">......x..x......</font>', '5 13 16<br/><font name="Mono" size="7.6">....x.......x..x</font>', 'Pairs<br/><font name="Mono" size="7.6">...x..xx...x..xx</font>', 'Sparse<br/><font name="Mono" size="7.6">.......x.....x..</font>'],
+    ['7', '4 12 15<br/><font name="Mono" size="7.6">...x.......x..x.</font>', '5 16<br/><font name="Mono" size="7.6">....x..........x</font>', 'Late<br/><font name="Mono" size="7.6">..........x..xx.</font>', 'Chain<br/><font name="Mono" size="7.6">.xx..xx..xx..xx.</font>'],
+    ['8', '5 12<br/><font name="Mono" size="7.6">....x......x....</font>', '5 13 14<br/><font name="Mono" size="7.6">....x.......xx..</font>', 'Push<br/><font name="Mono" size="7.6">...x...x...x..x.</font>', 'Late<br/><font name="Mono" size="7.6">...x...x.......x</font>'],
+    ['9', '4 6 15<br/><font name="Mono" size="7.6">...x.x........x.</font>', '4 5 13<br/><font name="Mono" size="7.6">...xx.......x...</font>', 'Call<br/><font name="Mono" size="7.6">..xx......x.....</font>', 'Tumble<br/><font name="Mono" size="7.6">.....x.x.x......</font>'],
+    ['10', '8 11<br/><font name="Mono" size="7.6">.......x..x.....</font>', '5 10<br/><font name="Mono" size="7.6">....x....x......</font>', 'Reply<br/><font name="Mono" size="7.6">.......x..xx....</font>', 'Clock<br/><font name="Mono" size="7.6">.x...x...x...x.x</font>'],
+    ['11', '5 8 13<br/><font name="Mono" size="7.6">....x..x....x...</font>', '13 16<br/><font name="Mono" size="7.6">............x..x</font>', 'Walk<br/><font name="Mono" size="7.6">..x...xx..x...x.</font>', 'Two<br/><font name="Mono" size="7.6">...........x.x..</font>'],
+    ['12', '3 6 11 14<br/><font name="Mono" size="7.6">..x..x....x..x..</font>', '8 13<br/><font name="Mono" size="7.6">.......x....x...</font>', 'One<br/><font name="Mono" size="7.6">..............xx</font>', 'Rain<br/><font name="Mono" size="7.6">.x.xx.x..x.xx..x</font>'],
+], [.06, .235, .235, .235, .235])]
+story += [Spacer(1, 6)]
 story += [P('The patterns follow published dub techno and tech house grids and G. Toussaint\u2019s article on Euclidean rhythms; the hats use the TR-808\u2019s oscillator and filter frequencies as published by Werner, Abel and Smith. The kick is the one from Diep. '
-            'Verified on the Maschine+ itself.', 'note')]
+            'The fixed patterns of kick, closed and open hat, four of the clap, and the places where phrases change come from the WaivOps drum loop collections by Patchbanks (CC BY 4.0), as measured for Jeroen\u2019s Endless Set; changed: a small selection, rounded. The others were made for Kelder. '
+            'Version 1.1 has been verified on the Maschine+ itself; 1.2 not yet.', 'note')]
 
 # ------------------------------------------------------------------ Veldwerk
 story += plugin('Veldwerk - Ambience', '2.0.2', 'Ambience generator', 'synthetic stereo field recordings, no samples')

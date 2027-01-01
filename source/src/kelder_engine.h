@@ -13,6 +13,8 @@
 //     straight; clap slightly late.
 //   - G. Toussaint, "The Euclidean Algorithm Generates Traditional Musical Rhythms" (2005): hits spread as
 //     evenly as possible. E(3,8) is the tresillo, E(5,16) the bossa nova necklace.
+//   - 1.2: WaivOps drum loops by Patchbanks (CC BY 4.0), as measured by Jeroen for his Endless Set: which
+//     steps the kick, the hats and the clap really use, and where a phrase changes (see kPatterns and turnWeight).
 //   - K.J. Werner, J.S. Abel, J.O. Smith, "The TR-808 Cymbal" (2014): six square waves at 205, 304, 370,
 //     523, 540 and 800 Hz, band-passes at 3440 and 7100 Hz, a high-pass that resonates near 10.5 kHz.
 // The kick is the 808 model of Diep (diep_engine.h). The other voices follow the way the 808 makes them, not
@@ -48,12 +50,15 @@ enum Id {
     pSigh, pAttack, pClickTone, pKnock, pKickVel, pKickType, pKickEdge, pSquash, pBias, pRumble, pRumbTime, pRumbTone,
     pTone, pShape = pTone + NV, pPan = pShape + NV,
     pToneDrift = pPan + NV, pVelDecay, pClapLate, pTops,
+    // ---- added in 1.2
+    pPattern, pExtra = pPattern + NV, pExtraVel, pExtraStep, pPhrase, pTurn,
     kNumParams };
+static const int kNumParams11 = pPattern;   // how many there were in 1.1
 static const int kNumParams10 = pSigh;      // how many there were in 1.0
 enum Curve { LIN, LOG, INT, LIST };
 struct Def { const char* name; double lo, hi, def; const char* unit; Curve curve; };
 static const Def kDefs[kNumParams] = {
-    {"Groove", 0, 15, 0, "", LIST}, {"KickMode", 0, 2, 0, "On|Mute|Ghost", LIST}, {"Density", 0, 100, 50, "%", LIN}, {"Vary", 0, 100, 25, "%", LIN},
+    {"Groove", 0, 21, 0, "", LIST}, {"KickMode", 0, 2, 0, "On|Mute|Ghost", LIST}, {"Density", 0, 100, 50, "%", LIN}, {"Vary", 0, 100, 25, "%", LIN},
     {"Fill", 0, 100, 35, "%", LIN}, {"Swing", 50, 75, 56, "%", LIN}, {"Accent", 0, 100, 60, "%", LIN}, {"Volume", -40, 6, -4, "dB", LIN},
     // page 2: level
     {"Kick", 0, 100, 70, "%", LIN}, {"ClosedHat", 0, 100, 70, "%", LIN}, {"OpenHat", 0, 100, 60, "%", LIN}, {"Shaker", 0, 100, 55, "%", LIN},
@@ -99,6 +104,11 @@ static const Def kDefs[kNumParams] = {
     {"Kick Pan", -100, 100, 0, "", LIN}, {"CH Pan", -100, 100, 35, "", LIN}, {"OH Pan", -100, 100, -30, "", LIN}, {"Shk Pan", -100, 100, 55, "", LIN},
     {"Rim Pan", -100, 100, -25, "", LIN}, {"Clap Pan", -100, 100, 0, "", LIN}, {"Cga Pan", -100, 100, 40, "", LIN}, {"Tik Pan", -100, 100, -60, "", LIN},
     {"ToneDrift", 0, 100, 0, "%", LIN}, {"VelDecay", 0, 100, 0, "%", LIN}, {"ClapLate", 0, 40, 4, "ms", LIN}, {"Tops", -24, 6, 0, "dB", LIN},
+    // ---- 1.2: patterns (0 = Even: Hits, Steps and Rotate, as before), extra kicks, and phrases
+    {"Kick Pat", 0, 12, 0, "", LIST}, {"CH Pat", 0, 12, 0, "", LIST}, {"OH Pat", 0, 12, 0, "", LIST}, {"Shk Pat", 0, 12, 0, "", LIST},
+    {"Rim Pat", 0, 12, 0, "", LIST}, {"Clap Pat", 0, 12, 0, "", LIST}, {"Cga Pat", 0, 12, 0, "", LIST}, {"Tik Pat", 0, 12, 0, "", LIST},
+    {"KickExtra", 0, 100, 0, "%", LIN}, {"ExtraVel", 0, 100, 60, "%", LIN}, {"ExtraStep", 0, 7, 0, "Auto|15|16|12|3|7|10|4", LIST},
+    {"Phrase", 0, 2, 0, "Off|2 bars|4 bars", LIST}, {"Turn", 0, 100, 50, "%", LIN},
 };
 // The order in the host, eight per page.
 static const int kOrder[kNumParams] = {
@@ -106,12 +116,13 @@ static const int kOrder[kNumParams] = {
     pPunch, pDive, pSigh, pAttack, pClick, pClickTone, pKnock, pKickVel,                       // 2 kick: body
     pKickDrive, pKickType, pKickEdge, pSquash, pBias, pRumble, pRumbTime, pRumbTone,           // 3 kick: dirt and rumble
 #define ROW(p) p, p + 1, p + 2, p + 3, p + 4, p + 5, p + 6, p + 7
-    ROW (pLevel), ROW (pHits), ROW (pSteps), ROW (pRotate),                                    // 4-7
-    ROW (pTune), ROW (pDecay), ROW (pTone), ROW (pShape), ROW (pPan), ROW (pSend),             // 8-13
+    ROW (pLevel), ROW (pHits), ROW (pSteps), ROW (pRotate), ROW (pPattern),                    // 4-8
+    ROW (pTune), ROW (pDecay), ROW (pTone), ROW (pShape), ROW (pPan), ROW (pSend),             // 9-14
 #undef ROW
-    pDuck, pDuckTime, pDrift, pToneDrift, pVelDecay, pClapLate, pTops, pDust,                  // 14 feel
-    pEchoTime, pFeedback, pEchoTone, pEchoLevel, pWobble, pChamber, pSize, pWidth,             // 15 dub
-    pFilter, pReso, pCrunch, pGlue, pChoke, pReset, pSeed, pClock };                           // 16 bus and clock
+    pDuck, pDuckTime, pDrift, pToneDrift, pVelDecay, pClapLate, pTops, pDust,                  // 15 feel
+    pEchoTime, pFeedback, pEchoTone, pEchoLevel, pWobble, pChamber, pSize, pWidth,             // 16 dub
+    pFilter, pReso, pCrunch, pGlue, pChoke, pReset, pSeed, pClock,                             // 17 bus and clock
+    pExtra, pExtraVel, pExtraStep, pPhrase, pTurn };                                           // 18 variation
 inline double toPlain (int id, double n) {
     const Def& d = kDefs[id]; n = std::min (1.0, std::max (0.0, n));
     if (d.curve == LIST || d.curve == INT) return d.lo + std::floor (n * (d.hi - d.lo) + .5);
@@ -119,13 +130,45 @@ inline double toPlain (int id, double n) {
 }
 inline double toNorm (int id, double v) { const Def& d = kDefs[id]; return d.curve == LOG ? std::log (v / d.lo) / std::log (d.hi / d.lo) : (v - d.lo) / (d.hi - d.lo); }
 
+// ================================================================== patterns
+// A Euclidean rhythm is always even; many real ones are not. Twelve fixed patterns per voice fill that gap.
+// Kick, closed hat and open hat: common bars from the WaivOps tables that Hits, Steps and Rotate can't make,
+// the most used first. The clap's first four too; the tables' other claps, and all percussion, are mostly the
+// kick leaking in, so those patterns and the ones of shaker, rim, conga and tik were written for Kelder.
+struct Pattern { const char* name; const char* steps; };
+static const int kNumPatterns = 12;
+static const Pattern kPatterns[NV][kNumPatterns] = {
+    // kick: four on the floor and the extra steps in the name; the last one is broken
+    {{"+15", "x...x...x...x.x."}, {"+16", "x...x...x...x..x"}, {"+12 15", "x...x...x..xx.x."}, {"+3", "x.x.x...x...x..."}, {"+12", "x...x...x..xx..."}, {"+7", "x...x.x.x...x..."},
+     {"+10", "x...x...xx..x..."}, {"+4", "x..xx...x...x..."}, {"+11", "x...x...x.x.x..."}, {"+8", "x...x..xx...x..."}, {"+7 15", "x...x.x.x...x.x."}, {"Broken", "x.....x.x...x..."}},
+    {{"Pickup", "..x...x...x..xx."}, {"Lift", "..x.x.x...x.x.x."}, {"Pairs", "..xx..xx..xx..xx"}, {"Hop", "x.x...x.x.x...x."}, {"Push", "xx..xx..xx..xx.."}, {"Off run", "..x.x.x.x.x.x.x."},
+     {"Beats 15", "x...x...x...x.x."}, {"Step", "x...x.x.x...x.x."}, {"Back", "....x.x.....x.x."}, {"Tail", "x.x.x.x.x.x.xxx."}, {"Gallop", "x.xxx.x.x.xxx.x."}, {"Nine", "xxx.xxx.xxx..xx."}},
+    {{"3 15", "..x...........x."}, {"3 7", "..x...x........."}, {"11 15", "..........x...x."}, {"7 11", "......x...x....."}, {"3 7 15", "..x...x.......x."}, {"3 7 11", "..x...x...x....."},
+     {"3 11 15", "..x.......x...x."}, {"7 11 15", "......x...x...x."}, {"All +14", "..x...x...x..xx."}, {"Lift", "..x.x.x...x.x.x."}, {"All +5", "..x.x.x...x...x."}, {"All +1", "x.x...x...x...x."}},
+    {{"Gaps", "xxx.xx.xxxx.xx.x"}, {"Waves", "x.xxx.xxxxx.xxx."}, {"Half", "........x.xxx.xx"}, {"Breath", "xxxxxx..xxxxxx.."}, {"Late", "...x...x...x..xx"}, {"Skip", "x.xx.x..x.xx.xxx"},
+     {"Ends", "......xx......xx"}, {"Fours", "xxxx....xxxx...."}, {"Answer", "....xxxx....xxxx"}, {"Lean", ".xxx..xx.xxx..xx"}, {"Few", "..x..x....x..x.."}, {"Roll", "x.x.x.xxx.x.xxxx"}},
+    {{"5 13 16", "....x.......x..x"}, {"4 11", "...x......x....."}, {"4 7 11", "...x..x...x....."}, {"12 15", "...........x..x."}, {"8 15", ".......x......x."}, {"7 10", "......x..x......"},
+     {"4 12 15", "...x.......x..x."}, {"5 12", "....x......x...."}, {"4 6 15", "...x.x........x."}, {"8 11", ".......x..x....."}, {"5 8 13", "....x..x....x..."}, {"3 6 11 14", "..x..x....x..x.."}},
+    {{"5 13 15", "....x.......x.x."}, {"5 11 13", "....x.....x.x..."}, {"5 12 13", "....x......xx..."}, {"5 8 13", "....x..x....x..."}, {"5 8 10 13", "....x..x.x..x..."}, {"5 13 16", "....x.......x..x"},
+     {"5 16", "....x..........x"}, {"5 13 14", "....x.......xx.."}, {"4 5 13", "...xx.......x..."}, {"5 10", "....x....x......"}, {"13 16", "............x..x"}, {"8 13", ".......x....x..."}},
+    {{"Talk", "..x..xx....x..x."}, {"Turn", "...x......x..x.."}, {"Low", "......xx......x."}, {"Son", "x..x..x...x.x..."}, {"Rumba", "x..x...x..x.x..."}, {"Pairs", "...x..xx...x..xx"},
+     {"Late", "..........x..xx."}, {"Push", "...x...x...x..x."}, {"Call", "..xx......x....."}, {"Reply", ".......x..xx...."}, {"Walk", "..x...xx..x...x."}, {"One", "..............xx"}},
+    {{"Dots", ".x....x......x.."}, {"Morse", ".x.x......x..x.."}, {"Ends", ".............x.x"}, {"Limp", "...x.x.....x.x.."}, {"Web", ".x..x..x...x.x.x"}, {"Sparse", ".......x.....x.."},
+     {"Chain", ".xx..xx..xx..xx."}, {"Late", "...x...x.......x"}, {"Tumble", ".....x.x.x......"}, {"Clock", ".x...x...x...x.x"}, {"Two", "...........x.x.."}, {"Rain", ".x.xx.x..x.xx..x"}},
+};
+// Where a phrase changes, per step: how often bars 2 to 4 of a loop differ from its first bar there. Rounded
+// from the 2- and 4-bar phrases of the same tables; nearly everything happens around the bar line.
+static const double turnWeight[16] = {10, 4, 15, 1, 1, 1, 4, 1, 3, 4, 2, 7, 2, 4, 34, 12};
+static const double extraWeight[7] = {34, 30, 12, 8, 7, 5, 4};      // the steps of ExtraStep, in its order
+static const int extraStep[7] = {14, 15, 11, 2, 6, 9, 3};
+
 // ================================================================== grooves
 // A groove is the defaults above plus these changes. It leaves the Kick switch, Volume and Clock alone.
 struct Change { int id; double v; };
 struct Groove { const char* name; Change c[48]; };      // a list ends at {-1, 0}
 #define LANE(v, level, hits, steps, rot) {pLevel + v, level}, {pHits + v, hits}, {pSteps + v, steps}, {pRotate + v, rot}
 #define OFF(v) {pLevel + v, 0}
-static const int kNumGrooves = 16;
+static const int kNumGrooves = 22;
 static const Groove kGrooves[kNumGrooves] = {
     // the dub techno pattern of the sources: rim on 2 and 4, hats between the beats, one open hat at the end
     {"Dub house", {{-1, 0}}},
@@ -152,6 +195,18 @@ static const Groove kGrooves[kNumGrooves] = {
     {"Rumble", {OFF (SHAKER), LANE (CHAT, 60, 4, 16, 2), OFF (OHAT), LANE (RIM, 45, 3, 16, 3), LANE (TIK, 45, 5, 16, 1), {pRumble, 65}, {pRumbTime, .8}, {pRumbTone, 95}, {pDecay + KICK, .45}, {pClick, 28}, {pClickTone, 2600}, {pKnock, 25}, {pSwing, 52}, {pDuck, 50}, {pChamber, 40}, {pSize, 70}, {-1, 0}}},
     // a dirty, short kick and dry, noisy tops
     {"Raw cellar", {{pLevel + KICK, 50}, LANE (CLAP, 55, 2, 16, 4), OFF (RIM), LANE (CHAT, 55, 8, 16, 1), LANE (OHAT, 55, 4, 16, 2), OFF (SHAKER), LANE (TIK, 50, 3, 8, 1), {pChoke, 0}, {pKickDrive, 55}, {pKickType, 1}, {pKickEdge, 2600}, {pShape + KICK, 15}, {pDecay + KICK, .42}, {pKnock, 40}, {pClick, 35}, {pShape + CHAT, -45}, {pShape + OHAT, -30}, {pShape + CLAP, -35}, {pTone + CLAP, 25}, {pSwing, 54}, {pCrunch, 25}, {pGlue, 40}, {pChamber, 15}, {pEchoLevel, 30}, {pDust, 25}, {-1, 0}}},
+    // ---- 1.2: grooves on the real patterns. The first three are for dub: few hits, long spaces.
+    // hats between the beats that only pick up before the bar line; the rim answers once
+    {"Deep pulse", {LANE (CHAT, 48, 4, 16, 2), {pPattern + CHAT, 1}, LANE (RIM, 55, 2, 16, 4), {pPattern + RIM, 4}, LANE (OHAT, 0, 1, 16, 14), LANE (SHAKER, 28, 12, 16, 1), {pPattern + SHAKER, 7}, {pSend + RIM, 80}, {pFeedback, 66}, {pEchoTone, 1500}, {pChamber, 40}, {pSwing, 54}, {pExtra, 25}, {pPhrase, 2}, {pTurn, 35}, {pFill, 0}, {pVary, 10}, {-1, 0}}},
+    // almost nothing but kick, one hat and its echo
+    {"Slow burn", {OFF (SHAKER), LANE (CHAT, 40, 4, 16, 2), LANE (OHAT, 42, 1, 16, 14), {pPattern + OHAT, 1}, LANE (RIM, 50, 2, 16, 4), {pPattern + RIM, 2}, {pSend + RIM, 90}, {pSend + OHAT, 45}, {pFeedback, 74}, {pEchoTone, 1200}, {pEchoTime, 2}, {pChamber, 50}, {pSize, 75}, {pSwing, 53}, {pExtra, 15}, {pExtraStep, 2}, {pPhrase, 2}, {pTurn, 25}, {pFill, 0}, {pVary, 0}, {pDust, 30}, {-1, 0}}},
+    // no backbeat: soft double hats and wooden taps
+    {"Undergrowth", {OFF (RIM), OFF (OHAT), LANE (CHAT, 38, 8, 16, 2), {pPattern + CHAT, 3}, LANE (TIK, 50, 3, 16, 1), {pPattern + TIK, 1}, LANE (CONGA, 45, 3, 16, 3), {pPattern + CONGA, 2}, OFF (SHAKER), {pTone + CHAT, -25}, {pSend + CONGA, 55}, {pFeedback, 60}, {pChamber, 42}, {pSwing, 55}, {pExtra, 20}, {pPhrase, 2}, {pTurn, 45}, {pFill, 0}, {pVary, 15}, {-1, 0}}},
+    // house: hats lift over the backbeat, clap with a pickup, the kick stumbles into the next bar
+    {"Warehouse", {OFF (RIM), LANE (CLAP, 62, 2, 16, 4), {pPattern + CLAP, 1}, LANE (CHAT, 52, 6, 16, 2), {pPattern + CHAT, 2}, LANE (OHAT, 52, 4, 16, 2), LANE (SHAKER, 30, 12, 16, 1), {pChoke, 0}, {pSwing, 57}, {pExtra, 45}, {pPhrase, 1}, {pTurn, 50}, {pChamber, 18}, {pEchoLevel, 22}, {-1, 0}}},
+    {"Back room", {LANE (CLAP, 55, 2, 16, 4), LANE (RIM, 42, 2, 16, 7), {pPattern + RIM, 6}, LANE (CHAT, 50, 7, 16, 2), {pPattern + CHAT, 4}, LANE (OHAT, 50, 2, 16, 2), {pPattern + OHAT, 3}, LANE (CONGA, 50, 5, 16, 3), {pPattern + CONGA, 1}, {pSwing, 58}, {pExtra, 30}, {pPhrase, 2}, {pTurn, 60}, {pChamber, 22}, {-1, 0}}},
+    // straight and busy, after the 909 loops
+    {"Nine", {OFF (RIM), OFF (SHAKER), LANE (CLAP, 60, 2, 16, 4), LANE (CHAT, 50, 11, 16, 0), {pPattern + CHAT, 12}, LANE (OHAT, 55, 4, 16, 2), LANE (TIK, 40, 2, 16, 11), {pPattern + TIK, 11}, {pSwing, 51}, {pExtra, 40}, {pExtraStep, 2}, {pPhrase, 2}, {pTurn, 50}, {pKickDrive, 30}, {pClick, 30}, {pEchoLevel, 20}, {pChamber, 15}, {-1, 0}}},
 };
 #undef LANE
 #undef OFF
@@ -233,14 +288,29 @@ public:
         }
         counted = true;
         const bool end4 = bar % 4 == 3, end8 = bar % 8 == 7;
+        // ---- the phrase: which bar of it is this, and how much may change here (bars 2, 3 and 4: see turnWeight)
+        const int plen = p[pPhrase] < .5 ? 1 : p[pPhrase] < 1.5 ? 2 : 4, pbar = bar % plen; static const double share[4] = {0, .7, .15, 1};
+        const double turn = p[pTurn] / 100 * (plen == 2 ? pbar : plen == 4 ? share[pbar] : 0);
         int n = 0;
         for (int v = 0; v < NV; v++) {
             const Mut& m = mut[v];
-            const int len = (int)p[pSteps + v], hits = std::min (len, std::max (0, (int)p[pHits + v] + (p[pHits + v] > 0 ? m.hits : 0))), rot = (int)p[pRotate + v] + m.rot;
-            bool pat[16]; euclid (hits, len, pat);
+            int len = (int)p[pSteps + v], hits = std::min (len, std::max (0, (int)p[pHits + v] + (p[pHits + v] > 0 ? m.hits : 0))), rot = (int)p[pRotate + v] + m.rot;
+            bool pat[16]; const int fixed = (int)p[pPattern + v];
+            // a fixed pattern has its own hits and is a bar long; Hits, Steps and Rotate don't count then
+            if (fixed > 0) { len = 16; rot = 0; hits = 0; const char* x = kPatterns[v][fixed - 1].steps; for (int k = 0; k < 16; k++) hits += pat[k] = x[k] == 'x'; }
+            else euclid (hits, len, pat);
             // lengths that fit in a bar follow the bar; the others run on through it
             const long long at = 16 % len == 0 ? inBar : count; const int i = (int)(((at - rot) % len + len) % len);
-            bool hit = pat[i]; double vel = 1 - acc * (1 - weight (v, inBar)); bool ghost = false;
+            bool hit = pat[i];
+            // ---- the turn: one or two steps of this bar are switched over. The same ones every time the phrase
+            // comes round, so that it is heard as a phrase. The kick is left to KickExtra.
+            if (turn > 0 && v != KICK && hits > 0) for (int k = 0; k < 2; k++) {
+                if (hash (v + 300 + 20 * k, (uint32_t)pbar, seed) >= turn * (k ? .45 : 1)) continue;
+                if (pick (turnWeight, 16, hash (v + 350 + 20 * k, (uint32_t)pbar, seed)) != inBar) continue;
+                if (v == CLAP && (inBar == 4 || inBar == 12)) continue;      // the backbeat stays
+                if (!hit || hits > 1) hit = !hit;
+            }
+            bool extra = false; double vel = 1 - acc * (1 - weight (v, inBar)); bool ghost = false;
             // Density under 50 % takes the least important hits away first, over 50 % it adds ghost notes.
             if (hit && v != KICK && dens < .5) { const double rank = .65 * weight (v, inBar) + .35 * hash (v, i, seed); if (rank < (.5 - dens) * 2.04 && !(v == CLAP && dens > .1)) hit = false; }
             const bool soft = v == CHAT || v == SHAKER || v == RIM || v == CONGA || v == TIK;
@@ -249,9 +319,15 @@ public:
                 if (hash (v + 40 * m.ghosts, inBar, seed + 7) < more) { hit = ghost = true; }
             }
             if (m.rest && v != KICK) hit = false;
+            // ---- an extra kick, mostly just before the next bar and mostly in the last of four bars
+            if (v == KICK && !hit && hits > 0 && p[pExtra] > 0) {
+                static const double often[4] = {.45, .7, .4, 1}; const uint32_t b4 = (uint32_t)(bar & 3);
+                const int want = p[pExtraStep] < .5 ? extraStep[pick (extraWeight, 7, hash (401, b4, seed))] : extraStep[(int)p[pExtraStep] - 1];
+                if (inBar == want && hash (400, b4, seed) < p[pExtra] / 100 * often[b4] + (b4 == 3 && p[pExtra] > 99 ? 1 : 0)) hit = extra = true;
+            }
             double send = -1;
             // the source pattern's soft rim just before the bar line, every other bar
-            if (v == RIM && !hit && hits == 2 && len == 16 && inBar == 15 && (bar & 1)) { hit = ghost = true; }
+            if (v == RIM && !fixed && !hit && hits == 2 && len == 16 && inBar == 15 && (bar & 1)) { hit = ghost = true; }
             // ---- fills: the end of every 4 bars, more at the end of every 8
             if (fill > 0 && end4 && inBar >= (end8 ? 10 : 13)) {
                 const double h = hash (v + 100, inBar + 16 * (bar & 63), seed);
@@ -261,6 +337,7 @@ public:
                 if (v == OHAT && end8 && inBar == 14 && hits > 0) hit = true;
             }
             if (!hit) continue;
+            if (extra) vel = p[pExtraVel] / 100;
             if (ghost && vel == 1 - acc * (1 - weight (v, inBar))) vel *= .45;
             // ---- timing: swing on every second 16th, the clap a little late, and drift
             double delay = 0; if (inBar & 1) delay = (p[pSwing] / 50 - 1) * stepLen;
@@ -279,6 +356,8 @@ public:
     }
     long long count = 0; int bar = 0;
 private:
+    // picks a place from a list of weights; x from 0 to 1
+    static int pick (const double* w, int n, double x) { double t = 0; for (int i = 0; i < n; i++) t += w[i]; x *= t; for (int i = 0; i < n; i++) { x -= w[i]; if (x < 0) return i; } return n - 1; }
     struct Mut { int hits = 0, rot = 0; int ghosts = 0; bool rest = false; };
     // One small change to a voice for the next four bars. Voices that carry the pulse (hits evenly on the
     // beat grid, such as off-beat hats) are never moved; they only get ghost notes. After four bars the
@@ -287,7 +366,7 @@ private:
         mut[v] = Mut (); const double a = rng.uni (), b = rng.uni ();
         if (bar == 0 || a >= vary * .7) return;
         const int len = (int)p[pSteps + v], hits = (int)p[pHits + v]; if (hits <= 0) return;
-        const bool pulse = v == CLAP || v == OHAT || (len % 4 == 0 && hits % (len / 4) == 0 && (int)p[pRotate + v] % 2 == 0);
+        const bool pulse = v == CLAP || v == OHAT || p[pPattern + v] > .5 || (len % 4 == 0 && hits % (len / 4) == 0 && (int)p[pRotate + v] % 2 == 0);
         if (v == CLAP || v == OHAT) { mut[v].rest = vary > .5 && b < .3; return; }
         if (vary > .6 && b > .88) mut[v].rest = true;
         else if (pulse || b < .35) mut[v].ghosts = 1 + (int)(rng.uni () * 4);

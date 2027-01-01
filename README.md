@@ -12,7 +12,7 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 | **Lood - Sub Drums** | 2.1.3 | Evolving generator for low, heavy, distorted grooves built around sub bass | No |
 | **Storing - Glitch** | 1.0.3 | Evolving generator for glitch percussion: ticks, crackle, CD skips, cable hum | No |
 | **Vettigheid - Breakbeat** | 1.2.3 | Half-time broken-beat groove generator | No |
-| **Kelder - Dub Drums** | 1.1.2 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
+| **Kelder - Dub Drums** | 1.2.0 | Drum machine for minimal, dub-flavoured tech house: 808 sounds, Euclidean sequencers, tape echo, kick mute | No |
 | **Veldwerk - Ambience** | 2.0.2 | Synthetic stereo field recordings: forest, rain, pond, beach, polder, city | No |
 | **Huiver - Drone** | 1.0.2 | Feedback drone synthesizer, a port of the open-source Audrey II | No, but it can |
 | **Dreun - Kick** | 1.0.2 | Kick drum synthesizer | Yes, or use its Groove knob |
@@ -35,7 +35,7 @@ By **Jeroen van Zutphen** - [www.jeroenvanzutphen.nl](https://www.jeroenvanzutph
 
 ## Status
 
-Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself. They are Linux x86-64 builds and do not load on macOS or Windows.
+Every plug-in passes Steinberg's VST3 validator and a test host on a computer. All sixteen have been verified on the Maschine+ itself (Kelder in version 1.1; 1.2 not yet). They are Linux x86-64 builds and do not load on macOS or Windows.
 
 ## What is in here
 
@@ -78,6 +78,7 @@ This covers the author's own work. Third-party parts keep their own licence (tex
 ## Credits
 
 - **Huiver** is a port of [Audrey II](https://github.com/Synthux-Academy/Audrey-II) by Synthux Academy (concept and firmware: Nick Donaldson; MIT). It uses DaisySP by Electrosmith (MIT, with a reverb under LGPL 2.1). See `licences/HUIVER-CREDITS.txt`.
+- **Kelder**: its fixed patterns for kick and hats, four of those for the clap, and the places where phrases change come from the WaivOps drum loop collections by Patchbanks ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Changed: a small selection, rounded.
 - **Knijp** is [FCompressor](https://github.com/Snipet/FCompressor) by Sean Funk (GPL-3.0), adapted for the Maschine+. `source/knijp/fcompressor/CHANGES-FOR-KNIJP.txt` lists the changed files. It is not made or endorsed by him.
 - **Gerommel** and **GerommelFX** take their idea from [xRumbleVersio](https://github.com/nikoleterrible/xRumbleVersio) by Nicolas Boureau, a firmware for the Noise Engineering Versio. The engine is newly written and contains none of its code.
 - **Gloed** does the same job as the plug-ins Radiance and Enforcement by Vartio. It is newly written, contains none of their code, and is not affiliated with them.

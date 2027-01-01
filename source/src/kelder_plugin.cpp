@@ -30,7 +30,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace kelder;
 
-#define KELDER_VERSION "1.1.2"
+#define KELDER_VERSION "1.2.0"
 static const FUID kKelderUID (0x4B9E21D7, 0xC0534F6A, 0x87A1D3E4, 0x2F6B5C90);
 // A parameter's id is its place in kDefs. An id must never change meaning between versions, because
 // projects refer to it: new ones go at the end of the list. kOrder decides how the host shows them.
@@ -43,6 +43,7 @@ static std::string textOf (int id, double n)
 {
     const Def& d = kDefs[id]; const double v = toPlain (id, n); char s[40]; const std::string u = d.unit;
     if (id == pGroove) return kGrooves[(int)v].name;
+    if (id >= pPattern && id < pPattern + NV) return v < .5 ? "Even" : kPatterns[id - pPattern][(int)v - 1].name;
     if (d.curve == LIST) { size_t at = 0; for (int i = 0; i < (int)v; i++) at = u.find ('|', at) + 1; return u.substr (at, u.find ('|', at) - at); }
     if (id == pFilter) { if (std::fabs (v) <= 1.5) return "Off"; snprintf (s, sizeof (s), "%s %.0f", v < 0 ? "LP" : "HP", std::fabs (v)); return s; }
     if (id >= pPan && id < pPan + NV) { if (std::fabs (v) < .5) return "Middle"; snprintf (s, sizeof (s), "%s %.0f", v < 0 ? "L" : "R", std::fabs (v)); return s; }
@@ -160,11 +161,12 @@ public:
         if (!state) return kResultFalse;
         IBStreamer s (state, kLittleEndian); uint32 version = 0, count = 0;
         if (!s.readInt32u (version) || !s.readInt32u (count)) return kResultFalse;
-        // Version 1.0 saved fewer values. The new knobs then get their neutral defaults, which sound as 1.0 did.
-        if (version != kStateVersion || (count != (uint32)kNumParams && count != (uint32)kNumParams10)) return kResultOk;      // another layout: keep defaults
+        // Versions 1.0 and 1.1 saved fewer values. The new knobs then get their neutral defaults, which sound as before.
+        if (version != kStateVersion || (count != (uint32)kNumParams && count != (uint32)kNumParams11 && count != (uint32)kNumParams10)) return kResultOk;      // another layout: keep defaults
         double v[kNumParams]; for (int i = 0; i < kNumParams; i++) v[i] = toNorm (i, kDefs[i].def);
         for (uint32 i = 0; i < count; i++) { double x; if (!s.readDouble (x)) return kResultFalse; v[i] = x >= 0 && x <= 1 ? x : 0; }
         if (count == (uint32)kNumParams10) v[pGroove] = toNorm (pGroove, std::floor (v[pGroove] * 13 + .5));      // there were 14 grooves
+        if (count == (uint32)kNumParams11) v[pGroove] = toNorm (pGroove, std::floor (v[pGroove] * 15 + .5));      // and 16 in 1.1
         loaded = audioGroove = controlGroove = grooveIndex (v[pGroove]);                     // restoring is not choosing a groove
         for (int i = 0; i < kNumParams; i++) setParamNormalized ((ParamID)i, v[i]);
         return kResultOk;
